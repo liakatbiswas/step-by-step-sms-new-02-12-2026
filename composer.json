@@ -1,12 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "nasirabad/sms",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "Student management system for Nasirabad Girls' High School, Mymensingh",
+    "keywords": ["laravel", "sms", "school", "education", "bangladesh"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "laravel/fortify": "^1.43",
         "laravel/framework": "^13.0",
         "laravel/tinker": "^3.0"
     },
