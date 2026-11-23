@@ -49,7 +49,7 @@
         class="fixed inset-0 z-30 bg-slate-900/60 backdrop-blur-sm lg:hidden"></div>
 
 
-    @include('layouts.app-parts.sidbar')
+    @include('layouts.app-parts.sidebar')
 
     <!-- Main content area -->
     <div id="main-wrapper" class="flex min-h-screen flex-col transition-[padding] duration-300 lg:pl-64">
