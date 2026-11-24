@@ -4,7 +4,7 @@
         &copy; {{ now()->year }} {{ config('app.name') }} &mdash; All rights reserved.
     </p>
     <p>
-        Developed by
+        {{ __('Developed by') }}
         <span class="font-medium text-slate-700 dark:text-slate-300">
             Nusrat Jahan
         </span>

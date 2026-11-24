@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="csrf-token" content="{{ csrf_token() }}" />
 
-    <meta name="description" content="{{ config('app.name') }} — administration dashboard." />
+    <meta name="description" content="{{ __(config('app.name')) }} — {{ __('administration dashboard.') }}" />
 
     <!-- App favicon -->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
 
     <!-- title -->
-    <title>{{ __($title) }} | {{ config('app.name', 'MyApp') }}</title>
+    <title>{{ __($title) }} | {{ __(config('app.name', 'MyApp')) }}</title>
 
     <script>
         (function() {

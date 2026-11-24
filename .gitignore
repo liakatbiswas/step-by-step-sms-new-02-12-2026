@@ -1,26 +1,115 @@
-*.log
-.DS_Store
+
+# ==========================================
+# Environment & Secrets
+# ==========================================
 .env
-.env.backup
-.env.production
-.phpactor.json
-.phpunit.result.cache
-/.fleet
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
+.env.*
+!.env.example
+
 /auth.json
+
+# ==========================================
+# Dependencies
+# ==========================================
+/vendor
 /node_modules
+
+# ==========================================
+# Laravel Build & Public Files
+# ==========================================
 /public/build
 /public/hot
 /public/storage
+
+# ==========================================
+# Laravel Bootstrap Cache
+# ==========================================
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+# ==========================================
+# Laravel Storage
+# ==========================================
 /storage/*.key
 /storage/pail
-/vendor
-Homestead.json
-Homestead.yaml
+
+# Storage App
+/storage/app/*
+!/storage/app/.gitignore
+!/storage/app/private/
+!/storage/app/public/
+
+/storage/app/private/*
+!/storage/app/private/.gitignore
+
+/storage/app/public/*
+!/storage/app/public/.gitignore
+
+# Storage Framework
+/storage/framework/*
+!/storage/framework/.gitignore
+!/storage/framework/cache/
+!/storage/framework/sessions/
+!/storage/framework/testing/
+!/storage/framework/views/
+
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+!/storage/framework/cache/data/
+
+/storage/framework/cache/data/*
+!/storage/framework/cache/data/.gitignore
+
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+
+# Storage Logs
+/storage/logs/*
+!/storage/logs/.gitignore
+
+# ==========================================
+# Laravel Development Tools
+# ==========================================
+/storage/framework/lsp-*.php
+/.phpunit.cache
+/.phpunit.result.cache
+
+# ==========================================
+# IDE & Editors
+# ==========================================
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+.phpactor.json
+
+# ==========================================
+# Operating System
+# ==========================================
+.DS_Store
 Thumbs.db
 desktop.ini
-/storage/framework/lsp-*.php
+
+# ==========================================
+# Logs
+# ==========================================
+*.log
+
+# ==========================================
+# Development & Temporary Files
+# ==========================================
+*.tmp
+*.temp
+
+# ==========================================
+# Homestead
+# ==========================================
+Homestead.json
+Homestead.yaml

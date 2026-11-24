@@ -1,16 +1,16 @@
 <aside id="sidebar"
     class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 lg:translate-x-0"
-    :class="{ '-translate-x-full': !sidebarOpen }" @click="onSidebarClick($event)" aria-label="Sidebar">
+    :class="{ '-translate-x-full': !sidebarOpen }" @click="onSidebarClick($event)" aria-label="{{ __('Sidebar') }}">
     <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
         <a href="{{ route('dashboard') }}" class="brand flex items-center gap-2.5 overflow-hidden">
-            <img src="{{ asset('logo.jpg') }}" alt="{{ config('app.name') }}" class="h-9 w-auto shrink-0 rounded-[10px]">
+            <img src="{{ asset('logo.jpg') }}" alt="{{ __(config('app.name')) }}" class="h-9 w-auto shrink-0 rounded-[10px]">
             <span
                 class="sidebar-label brand-text line-clamp-2 text-sm leading-tight font-bold tracking-tight text-slate-800 dark:text-white"
-                title="{{ config('app.name') }}">{{ config('app.name') }}</span>
+                title="{{ __(config('app.name')) }}">{{ __(config('app.name')) }}</span>
         </a>
         <button id="sidebar-close" type="button"
             class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
-            aria-label="Close sidebar" @click="closeSidebar()">
+            aria-label="{{ __('Close sidebar') }}" @click="closeSidebar()">
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                 stroke-linecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
@@ -21,7 +21,7 @@
     <div class="flex-1 overflow-y-auto px-3 py-4">
         <p
             class="sidebar-label sidebar-extra px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Menu</p>
+            {{ __('Menu') }}</p>
         <nav class="space-y-1">
             <a href="{{ route('dashboard') }}" @class([
                 'nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm',
@@ -37,7 +37,7 @@
                     <rect x="14" y="12" width="7" height="9" rx="1" />
                     <rect x="3" y="16" width="7" height="5" rx="1" />
                 </svg>
-                <span class="sidebar-label">Dashboard</span>
+                <span class="sidebar-label">{{ __('Dashboard') }}</span>
             </a>
             <a href="#"
                 class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white">
@@ -45,13 +45,13 @@
                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 20V10M18 20V4M6 20v-4" />
                 </svg>
-                <span class="sidebar-label">Analytics</span>
+                <span class="sidebar-label">{{ __('Analytics') }}</span>
             </a>
         </nav>
 
         <p
             class="sidebar-label sidebar-extra mt-6 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Management</p>
+            {{ __('Management') }}</p>
         <nav class="space-y-1">
             <a href="#"
                 class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white">
@@ -61,7 +61,7 @@
                     <circle cx="9" cy="7" r="4" />
                     <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
-                <span class="sidebar-label">Teachers</span>
+                <span class="sidebar-label">{{ __('Teachers') }}</span>
             </a>
             <!-- Students dropdown -->
             <button id="students-toggle" type="button" data-submenu-toggle :aria-expanded="openSubmenu === 'students'"
@@ -72,7 +72,7 @@
                     <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
                     <path d="M6 12v5c3 3 9 3 12 0v-5" />
                 </svg>
-                <span class="sidebar-label flex-1">Students</span>
+                <span class="sidebar-label flex-1">{{ __('Students') }}</span>
                 <svg class="sidebar-label submenu-chevron h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200"
                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                     stroke-linejoin="round" aria-hidden="true">
@@ -80,13 +80,13 @@
                 </svg>
             </button>
             <div id="students-submenu" data-submenu x-cloak x-show="openSubmenu === 'students'" x-transition
-                class="sidebar-submenu" aria-label="Students submenu">
+                class="sidebar-submenu" aria-label="{{ __('Students submenu') }}">
                 <a href="" data-student-nav>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
                     </svg>
-                    <span>Student List</span>
+                    <span>{{ __('Student List') }}</span>
                 </a>
                 <a href="" data-student-nav>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -95,7 +95,7 @@
                         <circle cx="8.5" cy="7" r="4" />
                         <path d="M20 8v6M23 11h-6" />
                     </svg>
-                    <span>Add Student</span>
+                    <span>{{ __('Add Student') }}</span>
                 </a>
                 <a href="" data-student-nav>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -103,14 +103,14 @@
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
                         <circle cx="12" cy="12" r="3" />
                     </svg>
-                    <span>Show Student</span>
+                    <span>{{ __('Show Student') }}</span>
                 </a>
             </div>
         </nav>
 
         <p
             class="sidebar-label sidebar-extra mt-6 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-            Pages</p>
+            {{ __('Pages') }}</p>
         <nav class="space-y-1">
             <a href=""
                 class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white">
@@ -119,7 +119,7 @@
                     <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                     <circle cx="12" cy="7" r="4" />
                 </svg>
-                <span class="sidebar-label">My Profile</span>
+                <span class="sidebar-label">{{ __('My Profile') }}</span>
             </a>
             <!-- Settings dropdown -->
             <button id="settings-toggle" type="button" data-submenu-toggle
@@ -132,7 +132,7 @@
                     <path
                         d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                 </svg>
-                <span class="sidebar-label flex-1">Settings</span>
+                <span class="sidebar-label flex-1">{{ __('Settings') }}</span>
                 <svg class="sidebar-label submenu-chevron h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200"
                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -140,13 +140,13 @@
                 </svg>
             </button>
             <div id="settings-submenu" data-submenu x-cloak x-show="openSubmenu === 'settings'" x-transition
-                class="sidebar-submenu" aria-label="Settings submenu">
+                class="sidebar-submenu" aria-label="{{ __('Settings submenu') }}">
                 <a href="#">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
                     </svg>
-                    <span>General</span>
+                    <span>{{ __('General') }}</span>
                     <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6" />
@@ -158,7 +158,7 @@
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                         <path d="m9 12 2 2 4-4" />
                     </svg>
-                    <span>Security</span>
+                    <span>{{ __('Security') }}</span>
                     <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6" />
@@ -173,7 +173,7 @@
                         <circle cx="10.5" cy="7.5" r=".6" fill="currentColor" stroke="none" />
                         <circle cx="15.5" cy="8" r=".6" fill="currentColor" stroke="none" />
                     </svg>
-                    <span>Preferences</span>
+                    <span>{{ __('Preferences') }}</span>
                     <svg class="submenu-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m9 18 6-6-6-6" />
@@ -194,7 +194,7 @@
                     <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                     <path d="m16 17 5-5-5-5M21 12H9" />
                 </svg>
-                <span class="sidebar-label">Logout</span>
+                <span class="sidebar-label">{{ __('Logout') }}</span>
             </button>
         </form>
     </div>

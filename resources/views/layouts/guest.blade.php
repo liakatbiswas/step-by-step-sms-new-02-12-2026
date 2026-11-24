@@ -5,8 +5,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta name="description" content="{{ config('app.name') }} — Knowledge, Character, Creativity." />
-    <title>{{ $title !== '' ? $title . ' | ' : '' }}{{ config('app.name') }}</title>
+    <meta name="description" content="{{ __(config('app.name')) }} — {{ __('Knowledge, Character, Creativity.') }}" />
+    <title>{{ $title !== '' ? $title . ' | ' : '' }}{{ __(config('app.name')) }}</title>
 
     <!-- App favicon -->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
@@ -36,19 +36,19 @@
                 <span><span class="font-semibold text-amber-400">EIN:</span> <span
                         class="font-bold text-white">111846</span></span>
                 <span class="h-3 w-px bg-white/20"></span>
-                <span><span class="font-semibold text-amber-400">School code:</span> <span
+                <span><span class="font-semibold text-amber-400">{{ __('School code:') }}</span> <span
                         class="font-bold text-white">1084</span></span>
                 <span class="h-3 w-px bg-white/20"></span>
-                <span><span class="font-semibold text-amber-400">Established:</span> <span
+                <span><span class="font-semibold text-amber-400">{{ __('Established:') }}</span> <span
                         class="font-bold text-white">1964</span></span>
             </div>
 
-            <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Utility">
-                <a href="#" class="transition hover:text-white">Notice board</a>
-                <a href="#" class="transition hover:text-white">Exam results</a>
+            <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="{{ __('Utility') }}">
+                <a href="#" class="transition hover:text-white">{{ __('Notice board') }}</a>
+                <a href="#" class="transition hover:text-white">{{ __('Exam results') }}</a>
                 <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                    class="transition hover:text-white">Online admission</a>
-                <a href="#" class="transition hover:text-white">Contact</a>
+                    class="transition hover:text-white">{{ __('Online admission') }}</a>
+                <a href="#" class="transition hover:text-white">{{ __('Contact') }}</a>
                 <span class="hidden h-3 w-px bg-white/20 sm:block"></span>
 
                 @auth
@@ -59,7 +59,7 @@
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                             <path d="m9 12 2 2 4-4" />
                         </svg>
-                        Dashboard
+                        {{ __('Dashboard') }}
                     </a>
                 @else
                     <a href="{{ Route::has('login') ? route('login') : '#' }}"
@@ -69,7 +69,7 @@
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                             <path d="m9 12 2 2 4-4" />
                         </svg>
-                        Login
+                        {{ __('Login') }}
                     </a>
                 @endauth
             </nav>
@@ -83,21 +83,21 @@
             {{-- Brand --}}
             <a href="{{ route('home') }}" class="group flex shrink-0 items-center gap-3.5">
 
-                <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0" alt="School Logo">
+                <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0" alt="{{ __('School Logo') }}">
 
                 <div class="min-w-0">
                     <h1
                         class="font-display text-base mb-1 leading-tight font-bold text-emerald-950 sm:text-xl dark:text-white">
-                        Nasirabad Girls' High School
+                        {{ __('Nasirabad Girls\' High School') }}
                     </h1>
                     <p
                         class="mt-0.5 text-[9px] font-semibold tracking-[0.2em] text-slate-500 uppercase sm:text-[10px] dark:text-slate-400">
-                        High School <span class="text-amber-600 dark:text-amber-400">&middot;</span> Mymensingh
+                        {{ __('High School') }} <span class="text-amber-600 dark:text-amber-400">&middot;</span> {{ __('Mymensingh') }}
                     </p>
                     <p
                         class="mt-1.5 flex items-center gap-2 text-[10px] font-medium text-amber-700 sm:text-[11px] dark:text-amber-400">
                         <span class="h-px w-5 shrink-0 bg-amber-600 dark:bg-amber-400"></span>
-                        Knowledge &middot; Character &middot; Creativity
+                        {{ __('Knowledge') }} &middot; {{ __('Character') }} &middot; {{ __('Creativity') }}
                     </p>
                 </div>
             </a>
@@ -114,7 +114,7 @@
                         </svg>
                     </div>
                     <div>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400">Hotline (8 AM &ndash; 4 PM)</p>
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400">{{ __('Hotline (8 AM – 4 PM)') }}</p>
                         <p class="font-display text-sm font-bold whitespace-nowrap text-emerald-950 dark:text-white">
                             01571719052
                         </p>
@@ -123,8 +123,10 @@
 
                 <span class="hidden h-8 w-px bg-stone-200 lg:block dark:bg-white/10"></span>
 
+                @include('layouts.app-parts.locale-switcher')
+
                 {{-- Theme toggle --}}
-                <button type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle dark mode"
+                <button type="button" data-theme-toggle aria-label="{{ __('Toggle dark mode') }}" title="{{ __('Toggle dark mode') }}"
                     class="grid h-10 w-10 place-items-center rounded-full border border-stone-300 text-slate-500 transition-all duration-200 hover:border-amber-500 hover:text-amber-600 hover:shadow-md dark:border-white/15 dark:text-slate-300 dark:hover:border-amber-400 dark:hover:text-amber-400">
                     <svg class="size-4.5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -139,7 +141,7 @@
                 </button>
 
                 {{-- Search --}}
-                <button type="button" aria-label="Search"
+                <button type="button" aria-label="{{ __('Search') }}"
                     class="grid h-10 w-10 place-items-center rounded-full border border-stone-300 text-slate-500 transition-all duration-200 hover:border-amber-500 hover:text-amber-600 hover:shadow-md dark:border-white/15 dark:text-slate-300 dark:hover:border-amber-400 dark:hover:text-amber-400">
                     <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -151,7 +153,7 @@
                 {{-- Apply now --}}
                 <a href="#"
                     class="group inline-flex items-center gap-2 rounded-full bg-emerald-800 px-4 py-2.5 text-xs font-semibold whitespace-nowrap text-white shadow-lg shadow-emerald-900/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-xl hover:shadow-emerald-900/30 sm:px-5 sm:py-3 sm:text-sm dark:bg-amber-500 dark:text-emerald-950 dark:shadow-amber-500/20 dark:hover:bg-amber-400 dark:hover:shadow-amber-500/30">
-                    Apply now
+                    {{ __('Apply now') }}
                     <svg class="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5"
                         viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -166,7 +168,7 @@
     <div class="border-b border-stone-200 bg-white dark:border-white/10 dark:bg-emerald-950">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
-            <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="Main">
+            <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="{{ __('Main') }}">
                 {{-- Home (active) --}}
                 <a href="{{ url('/') }}" @class([
                     'relative py-4 text-sm',
@@ -174,7 +176,7 @@
                     'font-medium transition hover:text-amber-600 dark:hover:text-amber-400' => !request()->is(
                         '/'),
                 ])>
-                    Home
+                    {{ __('Home') }}
                     @if (request()->is('/'))
                         <span class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-amber-500"></span>
                     @endif
@@ -184,7 +186,7 @@
                 <div class="group relative">
                     <a href="#"
                         class="inline-flex items-center gap-1 py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">
-                        About us
+                        {{ __('About us') }}
                         <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180"
                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -194,13 +196,11 @@
                     <div
                         class="invisible absolute top-full left-0 z-30 w-52 translate-y-2 rounded-xl border border-stone-200 bg-white p-1.5 opacity-0 shadow-xl transition-all duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 dark:border-white/10 dark:bg-emerald-900">
                         <a href="#"
-                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">Our
-                            history</a>
+                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">{{ __('Our history') }}</a>
                         <a href="#"
-                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">Mission
-                            &amp; vision</a>
+                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">{{ __('Mission & vision') }}</a>
                         <a href="#"
-                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">Faculty</a>
+                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">{{ __('Faculty') }}</a>
                     </div>
                 </div>
 
@@ -208,7 +208,7 @@
                 <div class="group relative">
                     <a href="#"
                         class="inline-flex items-center gap-1 py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">
-                        Academics
+                        {{ __('Academics') }}
                         <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180"
                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -218,25 +218,24 @@
                     <div
                         class="invisible absolute top-full left-0 z-30 w-52 translate-y-2 rounded-xl border border-stone-200 bg-white p-1.5 opacity-0 shadow-xl transition-all duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 dark:border-white/10 dark:bg-emerald-900">
                         <a href="#"
-                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">Curriculum</a>
+                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">{{ __('Curriculum') }}</a>
                         <a href="#"
-                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">Class
-                            schedule</a>
+                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">{{ __('Class schedule') }}</a>
                         <a href="#"
-                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">Examinations</a>
+                            class="block rounded-lg px-3 py-2 text-sm transition hover:bg-stone-50 hover:text-emerald-950 dark:hover:bg-white/5 dark:hover:text-white">{{ __('Examinations') }}</a>
                     </div>
                 </div>
 
                 <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">Admission</a>
+                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Admission') }}</a>
                 <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">Notices</a>
+                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Notices') }}</a>
                 <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">Gallery</a>
+                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Gallery') }}</a>
                 <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">Events</a>
+                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Events') }}</a>
                 <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">Contact</a>
+                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Contact') }}</a>
             </nav>
 
             <div class="hidden items-center gap-5 lg:flex">
@@ -258,7 +257,7 @@
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
                         <path d="M14 2v6h6M8 13h8M8 17h6" />
                     </svg>
-                    Admission guide
+                    {{ __('Admission guide') }}
                 </a>
             </div>
 
@@ -275,38 +274,37 @@
         {{-- Mobile navigation panel --}}
         <div id="mobileNav"
             class="hidden border-t border-stone-200 bg-white px-4 py-3 lg:hidden dark:border-white/10 dark:bg-emerald-950">
-            <nav class="grid gap-1 text-sm" aria-label="Mobile">
+            <nav class="grid gap-1 text-sm" aria-label="{{ __('Mobile') }}">
                 <a href="{{ url('/') }}" @class([
                     'rounded-lg px-3 py-2',
                     'bg-amber-500/10 font-semibold text-amber-600 dark:text-amber-400' => request()->is(
                         '/'),
                     'transition hover:bg-stone-50 dark:hover:bg-white/5' => !request()->is('/'),
-                ])>Home</a>
+                ])>{{ __('Home') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">About us</a>
+                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('About us') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">Academics</a>
+                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Academics') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">Admission</a>
+                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Admission') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">Notices</a>
+                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Notices') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">Gallery</a>
+                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Gallery') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">Events</a>
+                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Events') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">Contact</a>
+                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Contact') }}</a>
             </nav>
             <div class="mt-3 grid grid-cols-2 gap-2 border-t border-stone-200 pt-3 dark:border-white/10">
                 <a href="#"
-                    class="rounded-lg bg-stone-100 px-3 py-2 text-center text-sm font-semibold text-emerald-950 dark:bg-white/5 dark:text-white">Results</a>
+                    class="rounded-lg bg-stone-100 px-3 py-2 text-center text-sm font-semibold text-emerald-950 dark:bg-white/5 dark:text-white">{{ __('Results') }}</a>
                 <a href="#"
-                    class="rounded-lg bg-stone-100 px-3 py-2 text-center text-sm font-semibold text-emerald-950 dark:bg-white/5 dark:text-white">Admission
-                    guide</a>
+                    class="rounded-lg bg-stone-100 px-3 py-2 text-center text-sm font-semibold text-emerald-950 dark:bg-white/5 dark:text-white">{{ __('Admission guide') }}</a>
             </div>
             <div
                 class="mt-3 border-t border-stone-200 pt-3 text-xs text-slate-500 dark:border-white/10 dark:text-slate-400">
-                <p class="font-semibold text-amber-600 dark:text-amber-400">Hotline (8 AM &ndash; 4 PM)</p>
+                <p class="font-semibold text-amber-600 dark:text-amber-400">{{ __('Hotline (8 AM – 4 PM)') }}</p>
                 <p class="font-display mt-0.5 text-sm font-bold text-emerald-950 dark:text-white">
                     01571719052
                 </p>
@@ -336,11 +334,11 @@
                 <div>
                     <div class="flex items-center gap-3">
 
-                        <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0" alt="School Logo">
+                        <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0" alt="{{ __('School Logo') }}">
 
                         <div>
                             <p class="font-display mb-1 text-sm leading-tight font-bold text-white">
-                                Nasirabad Girls' High School
+                                {{ __('Nasirabad Girls\' High School') }}
                             </p>
                             <p class="text-[10px] tracking-[0.18em] text-emerald-200/70 uppercase dark:text-slate-400">
                                 High School &middot; Mymensingh
@@ -348,35 +346,34 @@
                         </div>
                     </div>
                     <p class="mt-4 max-w-xs text-sm leading-relaxed">
-                        Nurturing curious minds since 1964. We believe in shaping character alongside knowledge, with
-                        creativity at the heart of everything we do.
+                        {{ __('Nurturing curious minds since 1964. We believe in shaping character alongside knowledge, with creativity at the heart of everything we do.') }}
                     </p>
                 </div>
 
                 <div>
-                    <h2 class="font-display text-sm font-semibold text-white">Quick links</h2>
+                    <h2 class="font-display text-sm font-semibold text-white">{{ __('Quick links') }}</h2>
                     <ul class="mt-4 space-y-2.5 text-sm">
-                        <li><a href="{{ url('/') }}" class="transition hover:text-amber-400">Home</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">About us</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">Academics</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">Admission</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">Notices</a></li>
+                        <li><a href="{{ url('/') }}" class="transition hover:text-amber-400">{{ __('Home') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('About us') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Academics') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Admission') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Notices') }}</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h2 class="font-display text-sm font-semibold text-white">Explore</h2>
+                    <h2 class="font-display text-sm font-semibold text-white">{{ __('Explore') }}</h2>
                     <ul class="mt-4 space-y-2.5 text-sm">
-                        <li><a href="#" class="transition hover:text-amber-400">Gallery</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">Events</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">Results</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">Admission guide</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">Contact</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Gallery') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Events') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Results') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Admission guide') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Contact') }}</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h2 class="font-display text-sm font-semibold text-white">Get in touch</h2>
+                    <h2 class="font-display text-sm font-semibold text-white">{{ __('Get in touch') }}</h2>
                     <ul class="mt-4 space-y-3 text-sm">
                         <li class="flex items-start gap-2.5">
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none"
@@ -385,7 +382,7 @@
                                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z" />
                                 <circle cx="12" cy="10" r="3" />
                             </svg>
-                            Mymensingh, Bangladesh
+                            {{ __('Mymensingh, Bangladesh') }}
                         </li>
                         <li class="flex items-start gap-2.5">
                             <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-400" viewBox="0 0 24 24" fill="none"
@@ -411,9 +408,9 @@
 
             <div
                 class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs sm:flex-row">
-                <p>&copy; {{ now()->year }} Nasirabad Girls' High School. All rights reserved.</p>
-                <p>Knowledge <span class="text-amber-400">&middot;</span> Character <span
-                        class="text-amber-400">&middot;</span> Creativity</p>
+                <p>&copy; {{ now()->year }} {{ __('Nasirabad Girls\' High School') }}. {{ __('All rights reserved.') }}</p>
+                <p>{{ __('Knowledge') }} <span class="text-amber-400">&middot;</span> {{ __('Character') }} <span
+                        class="text-amber-400">&middot;</span> {{ __('Creativity') }}</p>
             </div>
         </div>
     </footer>
