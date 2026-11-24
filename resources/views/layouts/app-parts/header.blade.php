@@ -58,8 +58,9 @@
                 <span class="hidden text-left sm:block">
                     <span
                         class="block text-xs font-semibold leading-tight text-slate-800 dark:text-white">{{ auth()->user()->name ?? 'User' }}</span>
-                    <span
-                        class="block text-[11px] leading-tight text-slate-500 dark:text-slate-400">{{ auth()->user()->email ?? config('mail.from.address') }}</span>
+                    <span class="block text-[11px] leading-tight text-slate-500 dark:text-slate-400">
+                        {{ auth()->user()?->getRoleNames()->map(fn($role) => ucwords(str_replace('-', ' ', $role)))->implode(', ') ?: __('User') }}
+                    </span>
                 </span>
                 <svg class="hidden h-4 w-4 text-slate-400 sm:block" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -70,17 +71,6 @@
 
             <div id="profile-menu" x-cloak x-show="openMenu === 'profile'" x-transition
                 class="absolute right-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
-                <div class="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-                    <span
-                        class="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-indigo-500 to-purple-500 text-xs font-bold text-white">{{ Str::of(auth()->user()->name ?? 'User')->explode(' ')->map(fn($word) => mb_substr($word, 0, 1))->join('') }}</span>
-                    <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-slate-800 dark:text-white">
-                            {{ auth()->user()->name ?? 'User' }}
-                        </p>
-                        <p class="truncate text-xs text-slate-500 dark:text-slate-400">
-                            {{ auth()->user()->email ?? config('mail.from.address') }}</p>
-                    </div>
-                </div>
                 <div class="p-1.5">
                     <a href=""
                         class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">

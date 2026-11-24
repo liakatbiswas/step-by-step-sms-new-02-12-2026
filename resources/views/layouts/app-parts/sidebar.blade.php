@@ -3,8 +3,7 @@
     :class="{ '-translate-x-full': !sidebarOpen }" @click="onSidebarClick($event)" aria-label="Sidebar">
     <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
         <a href="{{ route('dashboard') }}" class="brand flex items-center gap-2.5 overflow-hidden">
-            <img src="{{ asset('logo.jpg') }}" alt="{{ config('app.name') }}"
-                class="h-9 w-9 shrink-0 rounded-[10px] object-cover">
+            <img src="{{ asset('logo.jpg') }}" alt="{{ config('app.name') }}" class="h-9 w-auto shrink-0 rounded-[10px]">
             <span
                 class="sidebar-label brand-text line-clamp-2 text-sm leading-tight font-bold tracking-tight text-slate-800 dark:text-white"
                 title="{{ config('app.name') }}">{{ config('app.name') }}</span>

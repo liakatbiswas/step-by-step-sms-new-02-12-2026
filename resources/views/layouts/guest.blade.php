@@ -52,7 +52,8 @@
             <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="Utility">
                 <a href="#" class="transition hover:text-white">Notice board</a>
                 <a href="#" class="transition hover:text-white">Exam results</a>
-                <a href="{{ Route::has('register') ? route('register') : '#' }}" class="transition hover:text-white">Online admission</a>
+                <a href="{{ Route::has('register') ? route('register') : '#' }}"
+                    class="transition hover:text-white">Online admission</a>
                 <a href="#" class="transition hover:text-white">Contact</a>
                 <span class="hidden h-3 w-px bg-white/20 sm:block"></span>
 
@@ -86,9 +87,9 @@
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-5 px-4 py-4 sm:px-6 lg:px-8">
 
             {{-- Brand --}}
-            <a href="{{ route('home') }}" class="group flex shrink-0 items-center gap-3.5" aria-label="School home">
+            <a href="{{ route('home') }}" class="group flex shrink-0 items-center gap-3.5">
 
-                <img src="{{ asset('logo.jpg') }}" class="size-13 shrink-0" alt="School Logo">
+                <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0" alt="School Logo">
 
                 <div class="min-w-0">
                     <h1
@@ -100,7 +101,7 @@
                         High School <span class="text-amber-600 dark:text-amber-400">&middot;</span> Mymensingh
                     </p>
                     <p
-                        class="mt-1.5 flex items-center gap-2 text-[10px] font-medium text-amber-600 sm:text-[11px] dark:text-amber-400">
+                        class="mt-1.5 flex items-center gap-2 text-[10px] font-medium text-amber-700 sm:text-[11px] dark:text-amber-400">
                         <span class="h-px w-5 shrink-0 bg-amber-600 dark:bg-amber-400"></span>
                         Knowledge &middot; Character &middot; Creativity
                     </p>
@@ -341,14 +342,15 @@
                 <div>
                     <div class="flex items-center gap-3">
 
-                        <img src="{{ asset('logo.jpg') }}" class="size-13 shrink-0" alt="School Logo">
+                        <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0" alt="School Logo">
 
                         <div>
                             <p class="font-display mb-1 text-sm leading-tight font-bold text-white">
                                 Nasirabad Girls' High School
                             </p>
-                            <p class="text-[10px] tracking-[0.18em] text-emerald-200/50 uppercase dark:text-slate-500">
-                                High School &middot; Mymensingh</p>
+                            <p class="text-[10px] tracking-[0.18em] text-emerald-200/70 uppercase dark:text-slate-400">
+                                High School &middot; Mymensingh
+                            </p>
                         </div>
                     </div>
                     <p class="mt-4 max-w-xs text-sm leading-relaxed">

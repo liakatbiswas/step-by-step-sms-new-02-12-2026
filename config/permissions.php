@@ -1,0 +1,29 @@
+<?php
+
+return [
+    'super_admin' => [
+        'name' => env('SUPER_ADMIN_NAME', 'Super Admin'),
+        'email' => env('SUPER_ADMIN_EMAIL', 'superadmin@example.com'),
+        'password' => env('SUPER_ADMIN_PASSWORD', 'password'),
+    ],
+
+    // Protected system roles that cannot be deleted or renamed.
+    'protected_roles' => [
+        'super-admin',
+        'admin',
+        'teacher',
+        'clerk',
+        'student',
+        'guardian',
+        'staff',
+    ],
+
+    // Permissions will be added incrementally as each module is built.
+    'permissions' => [
+        'users.view' => 'View User List',
+        'users.create' => 'Create Users',
+        'users.edit' => 'Edit Users',
+        'users.delete' => 'Delete Users',
+        'roles.manage' => 'Manage Roles and Permissions',
+    ],
+];
