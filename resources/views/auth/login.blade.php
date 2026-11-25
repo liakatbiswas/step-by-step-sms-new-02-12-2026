@@ -24,7 +24,7 @@
                         @csrf
 
                         <div>
-                            <label for="email"
+                            {{-- <label for="email"
                                 class="mb-1 block font-medium text-emerald-950 dark:text-slate-200">{{ __('Email Address') }}</label>
                             <input id="email" type="email" name="email" value="{{ old('email') }}" required
                                 autofocus autocomplete="username" @class([
@@ -37,6 +37,17 @@
                                 ])>
                             @error('email')
                                 <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
+                            @enderror --}}
+
+                            <label for="login"
+                                class="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-200">
+                                {{ __('Email or Verified Mobile Number') }}
+                            </label>
+                            <input id="login" type="text" name="login" value="{{ old('login') }}"
+                                placeholder="you@example.com / 01712345678" autocomplete="username" required autofocus
+                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                            @error('login')
+                                <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
                             @enderror
                         </div>
 

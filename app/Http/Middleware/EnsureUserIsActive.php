@@ -33,8 +33,8 @@ class EnsureUserIsActive
                 $request->session()->regenerateToken();
             }
 
-            return redirect()->route('login')
-                ->withErrors(['email' => $message]);
+            // return redirect()->route('login')->withErrors(['email' => $message]);
+            return redirect()->route('login')->withErrors(['login' => $message]);
         }
 
         return $next($request);

@@ -24,6 +24,7 @@ return [
         'users.create' => 'Create Users',
         'users.edit' => 'Edit Users',
         'users.delete' => 'Delete Users',
+        'users.verify' => 'Verify User Contact Details',
         'roles.manage' => 'Manage Roles and Permissions',
     ],
 ];

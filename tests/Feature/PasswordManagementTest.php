@@ -62,6 +62,7 @@ class PasswordManagementTest extends TestCase
         $this->actingAs($user)->put('/user/profile-information', [
             'name' => 'Updated Name',
             'email' => 'updated@example.com',
+            'current_password' => 'password',
         ])->assertSessionDoesntHaveErrors([], null, 'updateProfileInformation');
 
         $this->assertDatabaseHas('users', [

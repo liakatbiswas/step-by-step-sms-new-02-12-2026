@@ -123,13 +123,23 @@
                     <span class="sidebar-label">{{ __('Users') }}</span>
                 </a>
             @endcan
+            @can('users.verify')
+                <a href="{{ route('admin.contact-verifications.index') }}" @if (request()->routeIs('admin.contact-verifications.*')) aria-current="page" @endif
+                    class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('admin.contact-verifications.*') ? 'bg-indigo-50 font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400' : 'font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span class="sidebar-label">{{ __('Contact Verification') }}</span>
+                </a>
+            @endcan
         </nav>
 
         <p
             class="sidebar-label sidebar-extra mt-6 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {{ __('Pages') }}</p>
         <nav class="space-y-1">
-            <a href=""
+            <a href="{{ route('profile.edit') }}"
                 class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white">
                 <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

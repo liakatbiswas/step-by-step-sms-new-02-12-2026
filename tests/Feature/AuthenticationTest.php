@@ -82,7 +82,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->post('/login', [
-            'email' => 'teacher@example.com',
+            'login' => 'teacher@example.com',
             'password' => 'Str0ng!Passphrase2026',
         ])->assertRedirect('/dashboard');
 
@@ -94,11 +94,11 @@ class AuthenticationTest extends TestCase
         User::factory()->create(['email' => 'teacher@example.com']);
 
         $this->from('/login')->post('/login', [
-            'email' => 'teacher@example.com',
+            'login' => 'teacher@example.com',
             'password' => 'wrong-password',
         ])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('login');
 
         $this->assertGuest();
     }
@@ -130,12 +130,12 @@ class AuthenticationTest extends TestCase
     public function test_login_attempts_are_rate_limited(): void
     {
         $payload = [
-            'email' => 'nobody@example.com',
+            'login' => 'nobody@example.com',
             'password' => 'wrong-password',
         ];
 
         for ($attempt = 1; $attempt <= 5; $attempt++) {
-            $this->post('/login', $payload)->assertSessionHasErrors('email');
+            $this->post('/login', $payload)->assertSessionHasErrors('login');
         }
 
         $this->post('/login', $payload)->assertStatus(429);

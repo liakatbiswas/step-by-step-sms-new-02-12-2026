@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 /** Public Routes */
@@ -39,4 +41,14 @@ Route::middleware(['auth'])->group(function () {
         });
 
     });
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+
+    Route::get('/admin/contact-verifications', [ContactVerificationController::class, 'index'])
+        ->middleware('can:users.verify')
+        ->name('admin.contact-verifications.index');
+
+    Route::post('/admin/contact-verifications/{user}', [ContactVerificationController::class, 'store'])
+        ->middleware(['can:users.verify', 'throttle:20,1'])
+        ->name('admin.contact-verifications.store');
 });

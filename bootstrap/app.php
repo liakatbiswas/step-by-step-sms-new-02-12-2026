@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsurePasswordIsChanged;
+use App\Http\Middleware\EnsureProfileIsReady;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Append custom middleware to the web middleware group
         $middleware->appendToGroup('web', EnsureUserIsActive::class);
         $middleware->appendToGroup('web', EnsurePasswordIsChanged::class);
+        $middleware->appendToGroup('web', EnsureProfileIsReady::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

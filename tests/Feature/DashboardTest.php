@@ -30,6 +30,7 @@ class DashboardTest extends TestCase
 
         $user = User::factory()->create(['name' => 'Setara Khatun']);
         $user->assignRole('teacher');
+        $user = $this->markContactsVerified($user, '01711111111');
 
         $this->actingAs($user)
             ->get('/dashboard')
@@ -44,6 +45,7 @@ class DashboardTest extends TestCase
 
         $superAdmin = User::whereEmail(config('permissions.super_admin.email'))->firstOrFail();
         $superAdmin->forceFill(['must_change_password' => false])->save();
+        $superAdmin = $this->markContactsVerified($superAdmin, '01722222222');
 
         $this->withSession(['locale' => 'bn'])
             ->actingAs($superAdmin)

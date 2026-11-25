@@ -40,10 +40,10 @@ class LocaleTest extends TestCase
     public function test_auth_error_message_is_bengali(): void
     {
         $this->withSession(['locale' => 'bn'])->post('/login', [
-            'email' => 'wrong@example.com',
+            'login' => 'wrong@example.com',
             'password' => 'wrong-password',
         ])->assertSessionHasErrors([
-            'email' => 'এই তথ্যগুলো আমাদের রেকর্ডের সাথে মিলছে না।',
+            'login' => 'এই তথ্যগুলো আমাদের রেকর্ডের সাথে মিলছে না।',
         ]);
     }
 

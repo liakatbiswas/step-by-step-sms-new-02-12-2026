@@ -2,17 +2,15 @@
 
 namespace App\Providers;
 
+use App\Actions\Fortify\AuthenticateUser;
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
-use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -41,28 +39,13 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
-        // 3. Rate limit login attempts (max 5 per minute per email + IP)
+        // 3. Unified email / verified-mobile login with per-identifier throttling.
+        Fortify::authenticateUsing(app(AuthenticateUser::class));
+
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+            $throttleKey = AuthenticateUser::normalizeIdentifier($request->input('login')).'|'.$request->ip();
 
             return Limit::perMinute(5)->by($throttleKey);
-        });
-
-        Fortify::authenticateUsing(function (Request $request): ?User {
-            $email = Str::lower(trim((string) $request->input(Fortify::username())));
-
-            $user = User::query()
-                ->where('email', $email)
-                ->where('is_active', true)
-                ->first();
-
-            if (! $user || $user->temporaryPasswordHasExpired()) {
-                return null;
-            }
-
-            return Hash::check((string) $request->input('password'), $user->password)
-                ? $user
-                : null;
         });
     }
 }
