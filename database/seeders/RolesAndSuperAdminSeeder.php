@@ -43,11 +43,20 @@ class RolesAndSuperAdminSeeder extends Seeder
             [
                 'name' => config('permissions.super_admin.name'),
                 'password' => $password,
+                'is_active' => true,
             ]
         );
 
         if (! $user->hasRole('super-admin')) {
             $user->assignRole('super-admin');
+        }
+
+        // Require password change on first login without a 24-hour expiration for seeded Super Admin.
+        if ($user->wasRecentlyCreated) {
+            $user->forceFill([
+                'must_change_password' => true,
+                'temporary_password_expires_at' => null,
+            ])->saveQuietly();
         }
     }
 }

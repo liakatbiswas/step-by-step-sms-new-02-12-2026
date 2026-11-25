@@ -43,6 +43,7 @@ class DashboardTest extends TestCase
         $this->seed(RolesAndSuperAdminSeeder::class);
 
         $superAdmin = User::whereEmail(config('permissions.super_admin.email'))->firstOrFail();
+        $superAdmin->forceFill(['must_change_password' => false])->save();
 
         $this->withSession(['locale' => 'bn'])
             ->actingAs($superAdmin)

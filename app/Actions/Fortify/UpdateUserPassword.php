@@ -5,7 +5,6 @@ namespace App\Actions\Fortify;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserPasswords;
 
 class UpdateUserPassword implements UpdatesUserPasswords
@@ -16,8 +15,6 @@ class UpdateUserPassword implements UpdatesUserPasswords
      * Validate and update the user's password.
      *
      * @param  array<string, string>  $input
-     *
-     * @throws ValidationException
      */
     public function update(User $user, array $input): void
     {
@@ -30,6 +27,14 @@ class UpdateUserPassword implements UpdatesUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'must_change_password' => false,
+            'temporary_password_expires_at' => null,
+            'auth_version' => $user->auth_version + 1,
         ])->save();
+
+        // Keep the current browser session valid while invalidating all older sessions.
+        if (request()->hasSession()) {
+            request()->session()->put('auth.version', (int) $user->auth_version);
+        }
     }
 }
