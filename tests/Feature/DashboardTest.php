@@ -57,7 +57,7 @@ class DashboardTest extends TestCase
 
     public function test_dashboard_is_available_over_the_locale_switcher_flow(): void
     {
-        $this->post('/locale', ['locale' => 'bn'])->assertRedirect();
+        $this->post('/language', ['locale' => 'bn'])->assertRedirect();
 
         $this->actingAs(User::factory()->create())
             ->get('/dashboard')

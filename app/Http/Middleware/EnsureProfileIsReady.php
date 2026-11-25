@@ -20,7 +20,8 @@ class EnsureProfileIsReady
                 'user-profile-information.update',
                 'password.change.required',
                 'user-password.update',
-                'logout'
+                'logout',
+                'locale.update'
             )
         ) {
             return redirect()->route('profile.edit');

@@ -8,17 +8,14 @@ use Illuminate\Validation\Rule;
 
 class LocaleController extends Controller
 {
-    /**
-     * Store the chosen language and return to the previous page.
-     */
-    public function update(Request $request): RedirectResponse
+    public function __invoke(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
+        $data = $request->validate([
             'locale' => ['required', Rule::in(['en', 'bn'])],
         ]);
 
-        $request->session()->put('locale', $validated['locale']);
+        $request->session()->put('locale', $data['locale']);
 
-        return back();
+        return back()->withCookie(cookie('locale', $data['locale'], 60 * 24 * 365));
     }
 }

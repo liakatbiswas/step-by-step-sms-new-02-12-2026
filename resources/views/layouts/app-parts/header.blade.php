@@ -22,7 +22,9 @@
     </div>
 
     <div class="ml-auto flex items-center gap-0.5 sm:gap-1.5">
+        <!-- Language Switcher -->
         @include('layouts.app-parts.locale-switcher')
+
 
         <button id="theme-toggle" type="button" @click="toggleTheme()"
             class="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"

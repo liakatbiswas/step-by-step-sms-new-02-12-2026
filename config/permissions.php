@@ -27,4 +27,9 @@ return [
         'users.verify' => 'Verify User Contact Details',
         'roles.manage' => 'Manage Roles and Permissions',
     ],
+
+    'groups' => [
+        'users' => 'User Management',
+        'roles' => 'Roles',
+    ],
 ];

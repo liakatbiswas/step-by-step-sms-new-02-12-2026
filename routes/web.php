@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
@@ -12,8 +13,7 @@ use Illuminate\Support\Facades\Route;
 /** Public Routes */
 Route::get('/', HomeController::class)->name('home');
 
-Route::post('/locale', [LocaleController::class, 'update'])
-    ->name('locale.update');
+Route::post('/language', LocaleController::class)->name('locale.update');
 
 /** Authenticated Routes */
 Route::middleware(['auth'])->group(function () {
@@ -51,4 +51,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/admin/contact-verifications/{user}', [ContactVerificationController::class, 'store'])
         ->middleware(['can:users.verify', 'throttle:20,1'])
         ->name('admin.contact-verifications.store');
+
+    Route::middleware('can:roles.manage')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::resource('roles', RoleController::class)->except('show');
+        });
 });

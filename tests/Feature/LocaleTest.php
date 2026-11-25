@@ -11,7 +11,7 @@ class LocaleTest extends TestCase
 
     public function test_user_can_switch_to_bengali(): void
     {
-        $this->post('/locale', ['locale' => 'bn'])->assertRedirect();
+        $this->post('/language', ['locale' => 'bn'])->assertRedirect();
 
         $this->assertSame('bn', session('locale'));
 
@@ -21,7 +21,7 @@ class LocaleTest extends TestCase
 
     public function test_invalid_locale_is_rejected(): void
     {
-        $response = $this->from('/')->post('/locale', ['locale' => 'fr']);
+        $response = $this->from('/')->post('/language', ['locale' => 'fr']);
 
         $response->assertRedirect('/');
         $response->assertSessionHasErrors('locale');
