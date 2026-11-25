@@ -28,6 +28,15 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('super-admin') ? true : null;
         });
 
+        // Hard boundary: only Super Admin can manage administrative users and roles.
+        Gate::before(function (User $user, string $ability): ?bool {
+            if (in_array($ability, ['users.create', 'users.edit', 'users.delete', 'roles.manage'], true)) {
+                return $user->hasRole('super-admin');
+            }
+
+            return null;
+        });
+
         Event::listen(Login::class, function (Login $event): void {
             if ($event->guard === 'web' && request()->hasSession()) {
                 request()->session()->put('auth.version', (int) $event->user->auth_version);

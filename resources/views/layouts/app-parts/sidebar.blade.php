@@ -3,7 +3,8 @@
     :class="{ '-translate-x-full': !sidebarOpen }" @click="onSidebarClick($event)" aria-label="{{ __('Sidebar') }}">
     <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
         <a href="{{ route('dashboard') }}" class="brand flex items-center gap-2.5 overflow-hidden">
-            <img src="{{ asset('logo.jpg') }}" alt="{{ __(config('app.name')) }}" class="h-9 w-auto shrink-0 rounded-[10px]">
+            <img src="{{ asset('logo.jpg') }}" alt="{{ __(config('app.name')) }}"
+                class="h-9 w-auto shrink-0 rounded-[10px]">
             <span
                 class="sidebar-label brand-text line-clamp-2 text-sm leading-tight font-bold tracking-tight text-slate-800 dark:text-white"
                 title="{{ __(config('app.name')) }}">{{ __(config('app.name')) }}</span>
@@ -106,6 +107,22 @@
                     <span>{{ __('Show Student') }}</span>
                 </a>
             </div>
+
+
+
+
+            @can('users.view')
+                <a href="{{ route('admin.users.index') }}" @if (request()->routeIs('admin.users.*')) aria-current="page" @endif
+                    class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('admin.users.*') ? 'bg-indigo-50 font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400' : 'font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span class="sidebar-label">{{ __('Users') }}</span>
+                </a>
+            @endcan
         </nav>
 
         <p
