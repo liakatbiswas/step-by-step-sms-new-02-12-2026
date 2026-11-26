@@ -4,6 +4,9 @@ use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SchoolClassController;
+use App\Http\Controllers\Admin\SectionController;
+use App\Http\Controllers\Admin\ShiftController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
@@ -44,6 +47,23 @@ Route::middleware(['auth'])->group(function () {
                 ->name('temporary-password');
         });
 
+        Route::middleware('can:academics.manage')->group(function () {
+            Route::resource('school-classes', SchoolClassController::class)
+                ->except(['show']);
+
+            Route::patch('school-classes/{school_class}/toggle-status', [SchoolClassController::class, 'toggleStatus'])
+                ->name('school-classes.toggle-status');
+
+            Route::resource('shifts', ShiftController::class)
+                ->except(['show']);
+            Route::patch('shifts/{shift}/toggle-status', [ShiftController::class, 'toggleStatus'])
+                ->name('shifts.toggle-status');
+
+            Route::resource('sections', SectionController::class)
+                ->except(['show']);
+            Route::patch('sections/{section}/toggle-status', [SectionController::class, 'toggleStatus'])
+                ->name('sections.toggle-status');
+        });
     });
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

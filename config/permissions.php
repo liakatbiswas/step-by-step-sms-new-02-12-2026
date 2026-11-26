@@ -27,11 +27,13 @@ return [
         'users.verify' => 'Verify User Contact Details',
         'roles.manage' => 'Manage Roles and Permissions',
         'admission.manage' => 'Enable or Disable Admissions',
+        'academics.manage' => 'Manage school classes, academic years, and classrooms',
     ],
 
     'groups' => [
         'users' => 'User Management',
         'roles' => 'Roles',
         'admission' => 'Admissions',
+        'academics' => 'Academic Structure',
     ],
 ];
