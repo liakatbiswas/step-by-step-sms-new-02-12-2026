@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\RoleController;
@@ -8,12 +9,15 @@ use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegisterController;
 use Illuminate\Support\Facades\Route;
 
 /** Public Routes */
 Route::get('/', HomeController::class)->name('home');
 
 Route::post('/language', LocaleController::class)->name('locale.update');
+
+Route::get('/register', RegisterController::class)->name('register');
 
 /** Authenticated Routes */
 Route::middleware(['auth'])->group(function () {
@@ -57,5 +61,15 @@ Route::middleware(['auth'])->group(function () {
         ->name('admin.')
         ->group(function () {
             Route::resource('roles', RoleController::class)->except('show');
+        });
+
+    Route::prefix('admin/settings/admission')
+        ->name('admin.settings.admission.')
+        ->middleware('can:admission.manage')
+        ->controller(AdmissionSettingController::class)
+        ->group(function () {
+            Route::get('/', 'edit')->name('edit');
+            Route::post('/toggle', 'toggle')->name('toggle');
+            Route::post('/deadline', 'updateDeadline')->name('deadline');
         });
 });

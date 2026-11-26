@@ -20,25 +20,10 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('login') }}" class="space-y-4 text-sm">
+                    <form method="POST" action="{{ route('login') }}" class="space-y-4 text-sm mb-4">
                         @csrf
 
                         <div>
-                            {{-- <label for="email"
-                                class="mb-1 block font-medium text-emerald-950 dark:text-slate-200">{{ __('Email Address') }}</label>
-                            <input id="email" type="email" name="email" value="{{ old('email') }}" required
-                                autofocus autocomplete="username" @class([
-                                    'w-full rounded-lg border bg-white px-3 py-2 text-slate-800 transition focus:ring-2 focus:outline-none dark:bg-emerald-900 dark:text-white',
-                                    '[&:-webkit-autofill]:[-webkit-text-fill-color:var(--color-slate-800)] [&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_var(--color-white)] dark:[&:-webkit-autofill]:[-webkit-text-fill-color:var(--color-white)] dark:[&:-webkit-autofill]:shadow-[inset_0_0_0_1000px_var(--color-emerald-900)]',
-                                    'border-stone-300 focus:border-amber-500 focus:ring-amber-500/20 dark:border-white/15 dark:focus:border-amber-400' => !$errors->has(
-                                        'email'),
-                                    'border-red-400 focus:border-red-500 focus:ring-red-500/20 dark:border-red-400/60' => $errors->has(
-                                        'email'),
-                                ])>
-                            @error('email')
-                                <p class="mt-1 text-xs text-red-600 dark:text-red-400">{{ $message }}</p>
-                            @enderror --}}
-
                             <label for="login"
                                 class="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-200">
                                 {{ __('Email or Verified Mobile Number') }}
@@ -83,11 +68,16 @@
                         </button>
                     </form>
 
-                    @if (Route::has('register'))
-                        <p class="mt-5 text-center text-sm text-slate-500 dark:text-slate-400">
-                            {{ __('New here?') }}
-                            <a href="{{ route('register') }}"
-                                class="font-medium text-amber-600 hover:underline dark:text-amber-400">{{ __('Create an account') }}</a>
+                    @if (\App\Models\AdmissionOnOff::isOn())
+                        <p class="mt-4 text-center text-sm text-slate-500">
+                            <a href="{{ route('register') }}" class="font-medium text-indigo-600 hover:underline">
+                                {{ __('Apply for admission') }}
+                            </a>
+                        </p>
+                    @else
+                        <p
+                            class="w-full text-center cursor-pointer rounded-lg bg-emerald-800 px-4 py-2.5 font-semibold text-yellow-300 hover:text-gray-900 shadow-lg shadow-emerald-900/20 transition-all duration-200 hover:-translate-y-0.5 hover:bg-emerald-700 dark:bg-amber-500 dark:text-emerald-950 dark:shadow-amber-500/20 dark:hover:bg-amber-400">
+                            {{ __('The registration period has ended.') }}
                         </p>
                     @endif
                 </div>

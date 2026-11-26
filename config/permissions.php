@@ -26,10 +26,12 @@ return [
         'users.delete' => 'Delete Users',
         'users.verify' => 'Verify User Contact Details',
         'roles.manage' => 'Manage Roles and Permissions',
+        'admission.manage' => 'Enable or Disable Admissions',
     ],
 
     'groups' => [
         'users' => 'User Management',
         'roles' => 'Roles',
+        'admission' => 'Admissions',
     ],
 ];

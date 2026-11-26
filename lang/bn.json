@@ -141,5 +141,15 @@
     "Role created successfully.": "রোল সফলভাবে তৈরি হয়েছে।",
     "Role updated successfully.": "রোল সফলভাবে আপডেট হয়েছে।",
     "Role deleted successfully.": "রোল সফলভাবে মুছে ফেলা হয়েছে।",
-    "Cannot delete a role that is still assigned to users.": "ব্যবহারকারীর সাথে যুক্ত থাকা রোল মুছে ফেলা যাবে না।"
+    "Cannot delete a role that is still assigned to users.": "ব্যবহারকারীর সাথে যুক্ত থাকা রোল মুছে ফেলা যাবে না।",
+    "The registration period has ended.": "রেজিস্ট্রেশন এর সময় শেষ।",
+    "Admission Settings": "ভর্তি সেটিংস",
+    "Public Admission Settings": "পাবলিক ভর্তি সেটিংস",
+    "Apply for admission": "ভর্তির জন্য আবেদন করুন",
+    "Open for Applications": "আবেদন গ্রহণ চলছে",
+    "Closed": "বন্ধ আছে",
+    "Turn ON Admissions": "ভর্তি চালু করুন",
+    "Turn OFF Admissions": "ভর্তি বন্ধ করুন",
+    "Save Deadline": "শেষ সময় সংরক্ষণ করুন",
+    "Clear Deadline": "শেষ সময় মুছুন"
 }

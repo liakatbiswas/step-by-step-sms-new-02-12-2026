@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Hard boundary: only Super Admin can manage administrative users and roles.
         Gate::before(function (User $user, string $ability): ?bool {
-            if (in_array($ability, ['users.create', 'users.edit', 'users.delete', 'roles.manage'], true)) {
+            if (in_array($ability, ['users.create', 'users.edit', 'users.delete', 'roles.manage', 'admission.manage'], true)) {
                 return $user->hasRole('super-admin');
             }
 

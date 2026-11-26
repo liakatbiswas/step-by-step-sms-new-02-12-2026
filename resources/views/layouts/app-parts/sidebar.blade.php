@@ -216,6 +216,12 @@
                         <path d="m9 18 6-6-6-6" />
                     </svg>
                 </a>
+                @can('admission.manage')
+                    <a href="{{ route('admin.settings.admission.edit') }}"
+                        class="{{ request()->routeIs('admin.settings.admission.*') ? 'is-active' : '' }}">
+                        <span>{{ __('Admission Settings') }}</span>
+                    </a>
+                @endcan
             </div>
         </nav>
 
