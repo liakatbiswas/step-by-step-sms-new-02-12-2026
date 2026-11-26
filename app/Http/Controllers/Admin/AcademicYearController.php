@@ -18,6 +18,7 @@ class AcademicYearController extends Controller
         $search = trim((string) $request->string('search'));
 
         $academicYears = AcademicYear::query()
+            ->withCount('classrooms')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($subQuery) use ($search) {
                     $subQuery->where('academic_year_name', 'like', "%{$search}%");

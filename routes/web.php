@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AdmissionSettingController;
+use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\RoleController;
@@ -71,6 +72,11 @@ Route::middleware(['auth'])->group(function () {
                 ->name('academic-years.set-current');
             Route::patch('academic-years/{academic_year}/toggle-status', [AcademicYearController::class, 'toggleStatus'])
                 ->name('academic-years.toggle-status');
+
+            Route::resource('classrooms', ClassroomController::class)
+                ->except(['show']);
+            Route::patch('classrooms/{classroom}/toggle-status', [ClassroomController::class, 'toggleStatus'])
+                ->name('classrooms.toggle-status');
         });
     });
 

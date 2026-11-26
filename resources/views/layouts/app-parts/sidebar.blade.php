@@ -168,6 +168,16 @@
                     </svg>
                     <span>{{ __('Academic Years') }}</span>
                 </a>
+
+                <a
+                    href="{{ route('admin.classrooms.index') }}"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('admin.classrooms.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white' }}"
+                >
+                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
+                    </svg>
+                    <span>{{ __('Classrooms') }}</span>
+                </a>
             @endcan
             @can('users.verify')
                 <a href="{{ route('admin.contact-verifications.index') }}" @if (request()->routeIs('admin.contact-verifications.*')) aria-current="page" @endif

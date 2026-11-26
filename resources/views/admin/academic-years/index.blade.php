@@ -64,6 +64,7 @@
                             <th class="px-4 py-3">{{ __('Academic Year Name') }}</th>
                             <th class="px-4 py-3">{{ __('Year') }}</th>
                             <th class="px-4 py-3">{{ __('Duration') }}</th>
+                            <th class="px-4 py-3">{{ __('Classrooms') }}</th>
                             <th class="px-4 py-3">{{ __('Status') }}</th>
                             <th class="px-4 py-3 text-right">{{ __('Actions') }}</th>
                         </tr>
@@ -86,6 +87,14 @@
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3.5 text-slate-700 dark:text-slate-300">
                                     {{ $academicYear->formattedDateRange() ?? '—' }}
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3.5 text-slate-700 dark:text-slate-300">
+                                    <a
+                                        href="{{ route('admin.classrooms.index', ['academic_year_id' => $academicYear->id]) }}"
+                                        class="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                                    >
+                                        {{ $academicYear->classrooms_count }}
+                                    </a>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3.5">
                                     @if ($academicYear->is_active)
@@ -169,7 +178,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                                <td colspan="6" class="px-4 py-10 text-center text-sm text-slate-500 dark:text-slate-400">
                                     {{ __('No academic years found.') }}
                                 </td>
                             </tr>

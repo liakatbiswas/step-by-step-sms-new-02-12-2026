@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             ShiftSeeder::class,
             SectionSeeder::class,
             AcademicYearSeeder::class,
+            ClassroomSeeder::class,
         ]);
 
     }
