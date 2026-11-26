@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -63,6 +64,13 @@ Route::middleware(['auth'])->group(function () {
                 ->except(['show']);
             Route::patch('sections/{section}/toggle-status', [SectionController::class, 'toggleStatus'])
                 ->name('sections.toggle-status');
+
+            Route::resource('academic-years', AcademicYearController::class)
+                ->except(['show']);
+            Route::patch('academic-years/{academic_year}/set-current', [AcademicYearController::class, 'setCurrent'])
+                ->name('academic-years.set-current');
+            Route::patch('academic-years/{academic_year}/toggle-status', [AcademicYearController::class, 'toggleStatus'])
+                ->name('academic-years.toggle-status');
         });
     });
 
