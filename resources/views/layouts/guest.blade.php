@@ -48,6 +48,8 @@
                 <a href="#" class="transition hover:text-white">{{ __('Exam results') }}</a>
                 <a href="{{ Route::has('register') ? route('register') : '#' }}"
                     class="transition hover:text-white">{{ __('Online admission') }}</a>
+                <a href="{{ route('admission.selected-list') }}"
+                    class="font-semibold text-amber-400 transition hover:text-amber-300">{{ __('Selected List') }}</a>
                 <a href="#" class="transition hover:text-white">{{ __('Contact') }}</a>
                 <span class="hidden h-3 w-px bg-white/20 sm:block"></span>
 

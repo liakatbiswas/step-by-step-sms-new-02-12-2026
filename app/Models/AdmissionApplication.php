@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AcademicGroup;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -12,12 +13,20 @@ class AdmissionApplication extends Model
 
     public const STATUS_PENDING = 'pending';
 
+    public const STATUS_SELECTED = 'selected';
+
+    public const STATUS_REJECTED = 'rejected';
+
+    public const STATUS_ADMITTED = 'admitted';
+
     protected $fillable = [
         'application_number',
         'academic_year_id',
         'school_class_id',
         'preferred_shift_id',
+        'selected_shift_id',
         'preferred_group',
+        'selected_group',
         'student_name_bn',
         'student_name_en',
         'gender',
@@ -36,6 +45,10 @@ class AdmissionApplication extends Model
         'guardian_occupation',
         'guardian_address',
         'status',
+        'review_note',
+        'reviewed_by',
+        'reviewed_at',
+        'selected_published_at',
         'submitted_at',
     ];
 
@@ -43,7 +56,10 @@ class AdmissionApplication extends Model
     {
         return [
             'preferred_group' => AcademicGroup::class,
+            'selected_group' => AcademicGroup::class,
             'date_of_birth' => 'date',
+            'reviewed_at' => 'datetime',
+            'selected_published_at' => 'datetime',
             'submitted_at' => 'datetime',
         ];
     }
@@ -61,5 +77,37 @@ class AdmissionApplication extends Model
     public function preferredShift(): BelongsTo
     {
         return $this->belongsTo(Shift::class, 'preferred_shift_id');
+    }
+
+    public function selectedShift(): BelongsTo
+    {
+        return $this->belongsTo(Shift::class, 'selected_shift_id');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function scopePublishedSelected(Builder $query): Builder
+    {
+        return $query
+            ->whereIn('status', [self::STATUS_SELECTED, self::STATUS_ADMITTED])
+            ->whereNotNull('selected_published_at');
+    }
+
+    public function isEditable(): bool
+    {
+        return $this->status !== self::STATUS_ADMITTED;
+    }
+
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            self::STATUS_SELECTED => __('Selected'),
+            self::STATUS_REJECTED => __('Rejected'),
+            self::STATUS_ADMITTED => __('Admitted'),
+            default => __('Pending'),
+        };
     }
 }

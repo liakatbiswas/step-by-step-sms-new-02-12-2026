@@ -28,6 +28,9 @@ return [
         'roles.manage' => 'Manage Roles and Permissions',
         'admission.manage' => 'Enable or Disable Admissions',
         'academics.manage' => 'Manage school classes, academic years, and classrooms',
+        'admissions.view' => 'View admission applications',
+        'admissions.edit' => 'Edit admission application details',
+        'admissions.select' => 'Review, select/reject applicants, and publish selected list',
     ],
 
     'groups' => [
@@ -35,5 +38,6 @@ return [
         'roles' => 'Roles',
         'admission' => 'Admissions',
         'academics' => 'Academic Structure',
+        'admissions' => 'Admission Applications',
     ],
 ];

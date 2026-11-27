@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademicYearController;
+use App\Http\Controllers\Admin\AdmissionApplicationController;
 use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ContactVerificationController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
+use App\Http\Controllers\PublicSelectedListController;
 use Illuminate\Support\Facades\Route;
 
 /** Public Routes */
@@ -33,6 +35,13 @@ Route::post('/register', [PublicAdmissionController::class, 'store'])
 Route::get('/admission/receipt/{application:application_number}', [PublicAdmissionController::class, 'receipt'])
     ->middleware('signed')
     ->name('admission.receipt');
+
+// Public Selected List — available even when public admissions are switched OFF.
+Route::get('/admission/selected-list', [PublicSelectedListController::class, 'index'])
+    ->name('admission.selected-list');
+
+Route::get('/admission/selected-list/pdf', [PublicSelectedListController::class, 'downloadPdf'])
+    ->name('admission.selected-list.pdf');
 
 /** Authenticated Routes */
 Route::middleware(['auth'])->group(function () {
@@ -87,6 +96,32 @@ Route::middleware(['auth'])->group(function () {
                 ->except(['show']);
             Route::patch('classrooms/{classroom}/toggle-status', [ClassroomController::class, 'toggleStatus'])
                 ->name('classrooms.toggle-status');
+        });
+
+        // Admission Application Review & Selection
+        Route::prefix('admissions')->name('admissions.')->group(function () {
+            Route::middleware('permission:admissions.select')->group(function () {
+                Route::post('/publish-selected', [AdmissionApplicationController::class, 'publishSelected'])
+                    ->name('publish-selected');
+                Route::post('/unpublish-selected', [AdmissionApplicationController::class, 'unpublishSelected'])
+                    ->name('unpublish-selected');
+                Route::patch('/{admissionApplication}/review', [AdmissionApplicationController::class, 'review'])
+                    ->name('review');
+            });
+
+            Route::middleware('permission:admissions.edit')->group(function () {
+                Route::get('/{admissionApplication}/edit', [AdmissionApplicationController::class, 'edit'])
+                    ->name('edit');
+                Route::put('/{admissionApplication}', [AdmissionApplicationController::class, 'update'])
+                    ->name('update');
+            });
+
+            Route::middleware('permission:admissions.view')->group(function () {
+                Route::get('/', [AdmissionApplicationController::class, 'index'])
+                    ->name('index');
+                Route::get('/{admissionApplication}', [AdmissionApplicationController::class, 'show'])
+                    ->name('show');
+            });
         });
     });
 

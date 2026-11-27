@@ -30,6 +30,16 @@ class RolesAndSuperAdminSeeder extends Seeder
             ]);
         }
 
+        // Default permissions for office roles. Super Admin bypasses all gates via Gate::before.
+        $rolePermissions = [
+            'admin' => ['admissions.view', 'admissions.edit', 'admissions.select'],
+            'clerk' => ['admissions.view', 'admissions.edit'],
+        ];
+
+        foreach ($rolePermissions as $roleName => $permissionNames) {
+            Role::findByName($roleName, 'web')->givePermissionTo($permissionNames);
+        }
+
         $email = config('permissions.super_admin.email');
         $password = config('permissions.super_admin.password');
 
