@@ -1,10 +1,21 @@
 <x-app-layout :title="__('Students')">
     <div class="space-y-6">
-        <div>
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Students') }}</h1>
-            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                {{ __('View admitted students, permanent Student IDs, and current classroom allocations.') }}
-            </p>
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Students') }}</h1>
+                <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    {{ __('View admitted students, permanent Student IDs, and current classroom allocations.') }}
+                </p>
+            </div>
+
+            @can('students.create-old')
+                <a
+                    href="{{ route('admin.students.old.create') }}"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                >
+                    <span>+ {{ __('Add Old Student') }}</span>
+                </a>
+            @endcan
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">

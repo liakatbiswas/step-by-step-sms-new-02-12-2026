@@ -33,6 +33,7 @@ return [
         'admissions.select' => 'Review, select/reject applicants, and publish selected list',
         'admissions.confirm' => 'Confirm selected admission applications and create student accounts',
         'students.view' => 'View student directory and profiles',
+        'students.create-old' => 'Add existing/old students from school records',
         'students.reset-password' => 'Reset temporary password for student and non-admin guardian accounts',
         'guardians.view' => 'View guardian directory and linked students',
         'guardians.manage' => 'Verify guardian details, create guardian accounts, and link students',

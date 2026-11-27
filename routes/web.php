@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\OldStudentController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SectionController;
@@ -137,6 +138,11 @@ Route::middleware(['auth'])->group(function () {
         });
 
         Route::prefix('students')->name('students.')->group(function () {
+            Route::middleware('permission:students.create-old')->group(function () {
+                Route::get('/old/create', [OldStudentController::class, 'create'])->name('old.create');
+                Route::post('/old', [OldStudentController::class, 'store'])->name('old.store');
+            });
+
             Route::middleware('permission:students.view')->group(function () {
                 Route::get('/', [StudentController::class, 'index'])->name('index');
                 Route::get('/{student}', [StudentController::class, 'show'])->name('show');
