@@ -26,7 +26,7 @@
                         <div>
                             <label for="login"
                                 class="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-200">
-                                {{ __('Email or Verified Mobile Number') }}
+                                {{ __('Email, Mobile Number, or Student ID') }}
                             </label>
                             <input id="login" type="text" name="login" value="{{ old('login') }}"
                                 placeholder="you@example.com / 01712345678" autocomplete="username" required autofocus

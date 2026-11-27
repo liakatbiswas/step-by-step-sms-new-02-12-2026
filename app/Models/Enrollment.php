@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AcademicGroup;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class Enrollment extends Model
+{
+    protected $table = 'enrollments';
+
+    public const STATUS_ACTIVE = 'active';
+
+    public const STATUS_TRANSFERRED = 'transferred';
+
+    public const STATUS_PROMOTED = 'promoted';
+
+    public const STATUS_LEFT = 'left';
+
+    public const STATUS_COMPLETED = 'completed';
+
+    protected $fillable = [
+        'student_id',
+        'academic_year_id',
+        'classroom_id',
+        'class_roll',
+        'academic_group',
+        'status',
+        'enrolled_at',
+        'is_capacity_override',
+        'capacity_override_reason',
+        'capacity_override_by',
+        'capacity_override_at',
+        'created_by',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'class_roll' => 'integer',
+            'academic_group' => AcademicGroup::class,
+            'enrolled_at' => 'date',
+            'is_capacity_override' => 'boolean',
+            'capacity_override_at' => 'datetime',
+        ];
+    }
+
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function academicYear(): BelongsTo
+    {
+        return $this->belongsTo(AcademicYear::class);
+    }
+
+    public function classroom(): BelongsTo
+    {
+        return $this->belongsTo(Classroom::class);
+    }
+
+    public function capacityOverrideBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'capacity_override_by');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_ACTIVE);
+    }
+}

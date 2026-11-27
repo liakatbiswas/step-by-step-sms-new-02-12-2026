@@ -49,6 +49,9 @@ class AdmissionApplication extends Model
         'reviewed_by',
         'reviewed_at',
         'selected_published_at',
+        'admitted_student_id',
+        'admitted_by',
+        'admitted_at',
         'submitted_at',
     ];
 
@@ -60,6 +63,7 @@ class AdmissionApplication extends Model
             'date_of_birth' => 'date',
             'reviewed_at' => 'datetime',
             'selected_published_at' => 'datetime',
+            'admitted_at' => 'datetime',
             'submitted_at' => 'datetime',
         ];
     }
@@ -109,5 +113,15 @@ class AdmissionApplication extends Model
             self::STATUS_ADMITTED => __('Admitted'),
             default => __('Pending'),
         };
+    }
+
+    public function admittedStudent(): BelongsTo
+    {
+        return $this->belongsTo(Student::class, 'admitted_student_id');
+    }
+
+    public function admittedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'admitted_by');
     }
 }

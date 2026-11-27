@@ -31,6 +31,8 @@ return [
         'admissions.view' => 'View admission applications',
         'admissions.edit' => 'Edit admission application details',
         'admissions.select' => 'Review, select/reject applicants, and publish selected list',
+        'admissions.confirm' => 'Confirm selected admission applications and create student accounts',
+        'students.view' => 'View student directory and profiles',
     ],
 
     'groups' => [
@@ -39,5 +41,6 @@ return [
         'admission' => 'Admissions',
         'academics' => 'Academic Structure',
         'admissions' => 'Admission Applications',
+        'students' => 'Students',
     ],
 ];

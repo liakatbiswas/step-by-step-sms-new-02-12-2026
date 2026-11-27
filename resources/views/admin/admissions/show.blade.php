@@ -24,6 +24,28 @@
                         </a>
                     @endif
                 @endcan
+
+                @can('admissions.confirm')
+                    @if ($application->status === \App\Models\AdmissionApplication::STATUS_SELECTED)
+                        <a
+                            href="{{ route('admin.admissions.confirm.create', $application) }}"
+                            class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
+                        >
+                            {{ __('Confirm Admission') }}
+                        </a>
+                    @endif
+                @endcan
+
+                @can('students.view')
+                    @if ($application->admitted_student_id)
+                        <a
+                            href="{{ route('admin.students.show', $application->admitted_student_id) }}"
+                            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                        >
+                            {{ __('View Student Profile') }}
+                        </a>
+                    @endif
+                @endcan
             </div>
         </div>
 

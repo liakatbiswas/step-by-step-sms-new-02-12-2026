@@ -82,13 +82,23 @@
             </button>
             <div id="students-submenu" data-submenu x-cloak x-show="openSubmenu === 'students'" x-transition
                 class="sidebar-submenu" aria-label="{{ __('Students submenu') }}">
-                <a href="" data-student-nav>
+                <a href="{{ route('admin.students.index') }}" data-student-nav>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
                     </svg>
                     <span>{{ __('Student List') }}</span>
                 </a>
+                @can('admissions.view')
+                    <a href="{{ route('admin.admissions.index') }}" data-student-nav>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <path d="M14 2v6h6M9 15l2 2 4-4" />
+                        </svg>
+                        <span>{{ __('Admission Applications') }}</span>
+                    </a>
+                @endcan
                 <a href="" data-student-nav>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -177,18 +187,6 @@
                         <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
                     </svg>
                     <span>{{ __('Classrooms') }}</span>
-                </a>
-            @endcan
-            @can('admissions.view')
-                <a
-                    href="{{ route('admin.admissions.index') }}"
-                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('admin.admissions.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white' }}"
-                >
-                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <path d="M14 2v6h6M9 15l2 2 4-4" />
-                    </svg>
-                    <span>{{ __('Admission Applications') }}</span>
                 </a>
             @endcan
             @can('users.verify')

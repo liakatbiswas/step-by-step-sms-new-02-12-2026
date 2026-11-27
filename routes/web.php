@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AdmissionApplicationController;
+use App\Http\Controllers\Admin\AdmissionConfirmationController;
 use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ContactVerificationController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\ShiftController;
+use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
@@ -109,6 +111,13 @@ Route::middleware(['auth'])->group(function () {
                     ->name('review');
             });
 
+            Route::middleware('permission:admissions.confirm')->group(function () {
+                Route::get('/{admissionApplication}/confirm', [AdmissionConfirmationController::class, 'create'])
+                    ->name('confirm.create');
+                Route::post('/{admissionApplication}/confirm', [AdmissionConfirmationController::class, 'store'])
+                    ->name('confirm.store');
+            });
+
             Route::middleware('permission:admissions.edit')->group(function () {
                 Route::get('/{admissionApplication}/edit', [AdmissionApplicationController::class, 'edit'])
                     ->name('edit');
@@ -122,6 +131,11 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/{admissionApplication}', [AdmissionApplicationController::class, 'show'])
                     ->name('show');
             });
+        });
+
+        Route::middleware('permission:students.view')->prefix('students')->name('students.')->group(function () {
+            Route::get('/', [StudentController::class, 'index'])->name('index');
+            Route::get('/{student}', [StudentController::class, 'show'])->name('show');
         });
     });
 
