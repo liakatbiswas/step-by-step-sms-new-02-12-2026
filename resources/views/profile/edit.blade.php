@@ -1,4 +1,4 @@
-<x-app-layout title="My Profile">
+<x-app-layout :title="__('My Profile')" :crumbs="['My Profile' => null]">
     <div class="mx-auto max-w-3xl space-y-5">
         @if (session('status') === 'profile-information-updated')
             <div
@@ -25,7 +25,6 @@
         @endif
 
         <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-            <h1 class="text-lg font-semibold text-slate-900 dark:text-white">{{ __('Profile Information') }}</h1>
             <p class="mt-1 mb-5 text-xs text-slate-500 dark:text-slate-400">
                 {{ __('Update your personal details. Changing your email or mobile number requires re-verification.') }}
             </p>

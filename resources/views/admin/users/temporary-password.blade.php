@@ -1,8 +1,7 @@
-<x-app-layout title="Temporary Password">
+<x-app-layout :title="$heading" :crumbs="['Users' => route('admin.users.index'), 'Temporary Password' => null]">
     <div class="mx-auto max-w-xl">
         <div
             class="rounded-xl border border-amber-300 bg-white p-6 shadow-xs dark:border-amber-500/40 dark:bg-slate-900">
-            <h1 class="text-lg font-semibold text-slate-900 dark:text-white">{{ $heading }}</h1>
             <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 {{ __('Share this temporary password privately with the user. It is shown only once and cannot be retrieved again.') }}
             </p>

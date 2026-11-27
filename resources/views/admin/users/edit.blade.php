@@ -1,8 +1,7 @@
-<x-app-layout title="Edit User">
+<x-app-layout :title="__('Edit User')" :crumbs="['Users' => route('admin.users.index'), 'Edit User' => null]">
     <div class="mx-auto max-w-3xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
-                <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Edit User') }}</h1>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $user->email }}</p>
             </div>
             <a href="{{ route('admin.users.index') }}"

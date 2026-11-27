@@ -1,10 +1,9 @@
-<x-app-layout :title="__('Confirm Admission')">
+<x-app-layout :title="__('Confirm Admission')" :crumbs="['Admission Applications' => route('admin.admissions.index'), 'Confirm Admission' => null]">
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
             <a href="{{ route('admin.admissions.show', $application) }}" class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                 ← {{ __('Back to Application') }}
             </a>
-            <h1 class="mt-1 text-xl font-bold text-slate-900 dark:text-white">{{ __('Confirm Admission') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ $application->application_number }} — {{ $application->student_name_en }} ({{ $application->student_name_bn }})
             </p>

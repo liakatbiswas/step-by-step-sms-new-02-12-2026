@@ -1,10 +1,9 @@
-<x-app-layout :title="__('Verify & Link Guardian')">
+<x-app-layout :title="__('Verify & Link Guardian')" :crumbs="['Students' => route('admin.students.index'), 'Verify & Link Guardian' => null]">
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
             <a href="{{ route('admin.students.show', $student) }}" class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                 ← {{ __('Back to Student Profile') }}
             </a>
-            <h1 class="mt-1 text-xl font-bold text-slate-900 dark:text-white">{{ __('Verify & Link Guardian') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ $student->student_id }} — {{ $student->student_name_en }} ({{ $student->student_name_bn }})
             </p>

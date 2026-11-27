@@ -1,7 +1,6 @@
-<x-app-layout title="Create Role">
+<x-app-layout :title="__('Create Role')" :crumbs="['Roles' => route('admin.roles.index'), 'Create Role' => null]">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex items-center justify-between">
-            <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Create Role') }}</h1>
             <a href="{{ route('admin.roles.index') }}"
                 class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
                 {{ __('Cancel') }}

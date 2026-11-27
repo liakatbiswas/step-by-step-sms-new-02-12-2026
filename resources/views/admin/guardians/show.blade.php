@@ -1,11 +1,10 @@
-<x-app-layout :title="$guardian->user->name">
+<x-app-layout :title="$guardian->user->name" :crumbs="['Guardians' => route('admin.guardians.index'), $guardian->user->name => null]">
     <div class="space-y-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <a href="{{ route('admin.guardians.index') }}" class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                     ← {{ __('Back to Guardians') }}
                 </a>
-                <h1 class="mt-1 text-xl font-bold text-slate-900 dark:text-white">{{ $guardian->user->name }}</h1>
                 <p class="font-mono text-sm text-slate-500 dark:text-slate-400">{{ $guardian->user->verified_phone }}</p>
             </div>
 

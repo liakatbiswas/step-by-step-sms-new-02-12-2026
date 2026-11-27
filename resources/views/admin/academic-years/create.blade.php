@@ -1,7 +1,6 @@
-<x-app-layout :title="__('Add Academic Year')">
+<x-app-layout :title="__('Add Academic Year')" :crumbs="['Academic Years' => route('admin.academic-years.index'), 'Add Academic Year' => null]">
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Add Academic Year') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ __('Create a new academic year for the school.') }}
             </p>

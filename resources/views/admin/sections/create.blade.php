@@ -1,7 +1,6 @@
-<x-app-layout :title="__('Add Section')">
+<x-app-layout :title="__('Add Section')" :crumbs="['Sections' => route('admin.sections.index'), 'Add Section' => null]">
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Add Section') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ __('Create a new section for classrooms.') }}
             </p>

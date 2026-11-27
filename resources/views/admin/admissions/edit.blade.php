@@ -1,10 +1,7 @@
-<x-app-layout :title="__('Edit Application')">
+<x-app-layout :title="__('Edit Application')" :crumbs="['Admission Applications' => route('admin.admissions.index'), 'Edit Application' => null]">
     <div class="mx-auto max-w-4xl space-y-6">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-xl font-bold text-slate-900 dark:text-white">
-                    {{ __('Edit Application') }}: <span class="font-mono">{{ $application->application_number }}</span>
-                </h1>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     {{ __('Academic Year') }}: {{ $application->academicYear?->academic_year_name }} ({{ __('Application Number and Academic Year cannot be changed.') }})
                 </p>

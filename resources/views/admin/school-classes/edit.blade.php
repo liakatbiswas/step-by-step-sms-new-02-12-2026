@@ -1,9 +1,6 @@
-<x-app-layout :title="__('Edit School Class')">
+<x-app-layout :title="__('Edit School Class')" :crumbs="['School Classes' => route('admin.school-classes.index'), 'Edit School Class' => null]">
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white">
-                {{ __('Edit School Class') }}: {{ $schoolClass->school_class_name }}
-            </h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ __('Update the details of this academic class.') }}
             </p>

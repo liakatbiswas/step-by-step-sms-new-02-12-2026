@@ -1,7 +1,6 @@
-<x-app-layout :title="__('Guardians')">
+<x-app-layout :title="__('Guardians')" :crumbs="['Guardians' => null]">
     <div class="space-y-6">
         <div>
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Guardians') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ __('View verified guardian accounts and their linked students.') }}
             </p>

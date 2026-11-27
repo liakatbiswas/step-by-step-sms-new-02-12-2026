@@ -1,7 +1,6 @@
-<x-app-layout title="Admission Settings">
+<x-app-layout :title="__('Public Admission Settings')" :crumbs="['Settings' => null, 'Public Admission Settings' => null]">
     <div class="mx-auto max-w-2xl space-y-5">
         <div>
-            <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Public Admission Settings') }}</h1>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {{ __('Control whether new students can submit public admission applications. All deadlines use Bangladesh time (Asia/Dhaka).') }}
             </p>

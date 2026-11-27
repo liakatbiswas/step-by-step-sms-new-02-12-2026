@@ -1,7 +1,6 @@
-<x-app-layout :title="__('Add Classroom')">
+<x-app-layout :title="__('Add Classroom')" :crumbs="['Classrooms' => route('admin.classrooms.index'), 'Add Classroom' => null]">
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
-            <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Add Classroom') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ __('Allocate a classroom for a specific academic year, class, shift, and section.') }}
             </p>

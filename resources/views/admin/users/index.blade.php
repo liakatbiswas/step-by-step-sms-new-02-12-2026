@@ -1,7 +1,6 @@
-<x-app-layout title="Users">
+<x-app-layout :title="__('Users')" :crumbs="['Users' => null]">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Users') }}</h1>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {{ __('Manage school accounts, roles, status, and temporary passwords.') }}
             </p>

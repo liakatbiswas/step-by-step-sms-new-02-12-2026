@@ -1,8 +1,7 @@
-<x-app-layout title="Edit Role">
+<x-app-layout :title="__('Edit Role')" :crumbs="['Roles' => route('admin.roles.index'), 'Edit Role' => null]">
     <div class="mx-auto max-w-4xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
-                <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Edit Role') }}</h1>
                 <p class="mt-1 text-xs text-slate-500">{{ ucwords(str_replace('-', ' ', $role->name)) }}</p>
             </div>
             <a href="{{ route('admin.roles.index') }}"

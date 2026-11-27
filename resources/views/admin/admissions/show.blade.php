@@ -1,13 +1,10 @@
-<x-app-layout :title="$application->application_number">
+<x-app-layout :title="$application->application_number" :crumbs="['Admission Applications' => route('admin.admissions.index'), $application->application_number => null]">
     <div class="space-y-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <a href="{{ route('admin.admissions.index') }}" class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                     ← {{ __('Back to Applications') }}
                 </a>
-                <h1 class="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">
-                    {{ $application->application_number }}
-                </h1>
                 <p class="text-sm text-slate-500 dark:text-slate-400">
                     {{ $application->student_name_en }} ({{ $application->student_name_bn }})
                 </p>

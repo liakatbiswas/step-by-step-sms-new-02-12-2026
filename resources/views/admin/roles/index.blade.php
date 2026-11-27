@@ -1,7 +1,6 @@
-<x-app-layout title="Roles">
+<x-app-layout :title="__('Roles')" :crumbs="['Roles' => null]">
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Roles') }}</h1>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {{ __('Assign granular permissions to each school role.') }}
             </p>

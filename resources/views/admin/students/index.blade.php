@@ -1,8 +1,7 @@
-<x-app-layout :title="__('Students')">
+<x-app-layout :title="__('Students')" :crumbs="['Students' => null]">
     <div class="space-y-6">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Students') }}</h1>
                 <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                     {{ __('View admitted students, permanent Student IDs, and current classroom allocations.') }}
                 </p>

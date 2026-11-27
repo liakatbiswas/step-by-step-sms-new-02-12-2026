@@ -13,7 +13,7 @@
 
 
     <!-- title -->
-    <title>{{ __($title) }} | {{ __(config('app.name', 'MyApp')) }}</title>
+    <title>{{ __($title ?? 'Dashboard') }} | {{ config('app.name', 'NGHS') }}</title>
 
     <script>
         (function() {

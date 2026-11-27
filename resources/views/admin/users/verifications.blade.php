@@ -1,6 +1,5 @@
-<x-app-layout title="Contact Verification">
+<x-app-layout :title="__('Manual Contact Verification')" :crumbs="['Contact Verification' => null]">
     <div class="mb-5">
-        <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Manual Contact Verification') }}</h1>
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {{ __('Verify user email addresses and Bangladeshi mobile numbers after confirming identity.') }}
         </p>

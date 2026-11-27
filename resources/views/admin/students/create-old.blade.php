@@ -1,4 +1,4 @@
-<x-app-layout :title="__('Add Old Student')">
+<x-app-layout :title="__('Add Old Student')" :crumbs="['Students' => route('admin.students.index'), 'Add Old Student' => null]">
     @php
         $classCodes = $schoolClasses->mapWithKeys(fn ($c) => [$c->id => $c->studentIdClassCode()]);
         $classroomMeta = $classrooms->mapWithKeys(fn ($c) => [
@@ -16,7 +16,6 @@
             <a href="{{ route('admin.students.index') }}" class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                 ← {{ __('Back to Students') }}
             </a>
-            <h1 class="mt-1 text-xl font-bold text-slate-900 dark:text-white">{{ __('Add Old / Existing Student') }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ __('Verify official school admission records before assigning an admission serial and creating a student account. Do not guess admission year or class.') }}
             </p>

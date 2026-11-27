@@ -11,6 +11,8 @@
     <!-- App favicon -->
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
 
+    <title>{{ __($title ?? 'Home') }} | {{ config('app.name', 'NGHS') }}</title>
+
     <script>
         (function() {
             try {
@@ -94,7 +96,8 @@
                     </h1>
                     <p
                         class="mt-0.5 text-[9px] font-semibold tracking-[0.2em] text-slate-500 uppercase sm:text-[10px] dark:text-slate-400">
-                        {{ __('High School') }} <span class="text-amber-600 dark:text-amber-400">&middot;</span> {{ __('Mymensingh') }}
+                        {{ __('High School') }} <span class="text-amber-600 dark:text-amber-400">&middot;</span>
+                        {{ __('Mymensingh') }}
                     </p>
                     <p
                         class="mt-1.5 flex items-center gap-2 text-[10px] font-medium text-amber-700 sm:text-[11px] dark:text-amber-400">
@@ -128,7 +131,8 @@
                 @include('layouts.app-parts.locale-switcher')
 
                 {{-- Theme toggle --}}
-                <button type="button" data-theme-toggle aria-label="{{ __('Toggle dark mode') }}" title="{{ __('Toggle dark mode') }}"
+                <button type="button" data-theme-toggle aria-label="{{ __('Toggle dark mode') }}"
+                    title="{{ __('Toggle dark mode') }}"
                     class="grid h-10 w-10 place-items-center rounded-full border border-stone-300 text-slate-500 transition-all duration-200 hover:border-amber-500 hover:text-amber-600 hover:shadow-md dark:border-white/15 dark:text-slate-300 dark:hover:border-amber-400 dark:hover:text-amber-400">
                     <svg class="size-4.5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -336,7 +340,8 @@
                 <div>
                     <div class="flex items-center gap-3">
 
-                        <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0" alt="{{ __('School Logo') }}">
+                        <img src="{{ asset('logo.jpg') }}" class="h-13 w-auto shrink-0"
+                            alt="{{ __('School Logo') }}">
 
                         <div>
                             <p class="font-display mb-1 text-sm leading-tight font-bold text-white">
@@ -355,7 +360,8 @@
                 <div>
                     <h2 class="font-display text-sm font-semibold text-white">{{ __('Quick links') }}</h2>
                     <ul class="mt-4 space-y-2.5 text-sm">
-                        <li><a href="{{ url('/') }}" class="transition hover:text-amber-400">{{ __('Home') }}</a></li>
+                        <li><a href="{{ url('/') }}"
+                                class="transition hover:text-amber-400">{{ __('Home') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('About us') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Academics') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Admission') }}</a></li>
@@ -369,7 +375,8 @@
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Gallery') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Events') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Results') }}</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Admission guide') }}</a></li>
+                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Admission guide') }}</a>
+                        </li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Contact') }}</a></li>
                     </ul>
                 </div>
@@ -410,7 +417,8 @@
 
             <div
                 class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/10 pt-6 text-xs sm:flex-row">
-                <p>&copy; {{ now()->year }} {{ __('Nasirabad Girls\' High School') }}. {{ __('All rights reserved.') }}</p>
+                <p>&copy; {{ now()->year }} {{ __('Nasirabad Girls\' High School') }}.
+                    {{ __('All rights reserved.') }}</p>
                 <p>{{ __('Knowledge') }} <span class="text-amber-400">&middot;</span> {{ __('Character') }} <span
                         class="text-amber-400">&middot;</span> {{ __('Creativity') }}</p>
             </div>

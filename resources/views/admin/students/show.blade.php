@@ -1,11 +1,10 @@
-<x-app-layout :title="$student->student_id">
+<x-app-layout :title="$student->student_id" :crumbs="['Students' => route('admin.students.index'), $student->student_id => null]">
     <div class="space-y-6">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <a href="{{ route('admin.students.index') }}" class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
                     ← {{ __('Back to Students') }}
                 </a>
-                <h1 class="mt-1 font-mono text-xl font-bold text-slate-900 dark:text-white">{{ $student->student_id }}</h1>
                 <p class="text-sm text-slate-500 dark:text-slate-400">
                     {{ $student->student_name_en }} ({{ $student->student_name_bn }})
                 </p>

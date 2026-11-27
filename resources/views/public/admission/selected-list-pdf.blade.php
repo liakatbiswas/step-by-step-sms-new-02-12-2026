@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <style>
@@ -8,47 +9,57 @@
             font-size: 11px;
             color: #1e293b;
         }
+
         .header {
             text-align: center;
             border-bottom: 1.5px solid #334155;
             padding-bottom: 10px;
             margin-bottom: 14px;
         }
+
         .header h1 {
             margin: 0;
             font-size: 17px;
             color: #0f172a;
         }
+
         .header p {
             margin: 3px 0 0;
             font-size: 11px;
             color: #475569;
         }
+
         .meta {
             margin-bottom: 10px;
             font-size: 10px;
             color: #475569;
         }
+
         table {
             width: 100%;
             border-collapse: collapse;
         }
-        th, td {
+
+        th,
+        td {
             border: 1px solid #cbd5e1;
             padding: 6px 8px;
             text-align: left;
             vertical-align: top;
         }
+
         th {
             background-color: #f1f5f9;
             font-weight: bold;
             font-size: 10px;
             text-transform: uppercase;
         }
+
         .mono {
             font-family: kalpurush, monospace;
             font-weight: bold;
         }
+
         .footer {
             margin-top: 14px;
             font-size: 9.5px;
@@ -56,15 +67,22 @@
         }
     </style>
 </head>
+
 <body>
     <div class="header">
         <h1>Nasirabad Girls' High School</h1>
         <p>Admission Selected Applicants List — Academic Year: {{ $selectedYear?->academic_year_name ?? 'All' }}</p>
         @if ($selectedClass || $selectedShift)
             <p>
-                @if ($selectedClass) Class: {{ $selectedClass->school_class_name }} @endif
-                @if ($selectedClass && $selectedShift) | @endif
-                @if ($selectedShift) Shift: {{ $selectedShift->shift_name }} @endif
+                @if ($selectedClass)
+                    Class: {{ $selectedClass->school_class_name }}
+                @endif
+                @if ($selectedClass && $selectedShift)
+                    |
+                @endif
+                @if ($selectedShift)
+                    Shift: {{ $selectedShift->shift_name }}
+                @endif
             </p>
         @endif
     </div>
@@ -107,7 +125,9 @@
     </table>
 
     <div class="footer">
-        Note: Selection does not complete admission. Selected applicants must bring their printed Application Form and original documents to the school office for verification.
+        Note: Selection does not complete admission. Selected applicants must bring their printed Application Form and
+        original documents to the school office for verification.
     </div>
 </body>
+
 </html>

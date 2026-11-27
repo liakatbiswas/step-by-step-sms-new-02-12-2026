@@ -1,9 +1,7 @@
-<x-app-layout title="Create User">
+<x-app-layout :title="__('Create User')" :crumbs="['Users' => route('admin.users.index'), 'Create User' => null]">
     <div class="mx-auto max-w-3xl">
         <div class="mb-5 flex items-center justify-between">
             <div>
-                <h1 class="text-xl font-semibold text-slate-800 dark:text-white">{{ __('Create Administrative User') }}
-                </h1>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                     {{ __('Create an Admin, Teacher, Clerk, or Staff account.') }}
                 </p>
