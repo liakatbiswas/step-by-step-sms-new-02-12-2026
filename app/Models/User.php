@@ -20,6 +20,11 @@ class User extends Authenticatable
         'password',
         'is_active',
         'phone',
+        'verified_phone',
+        'phone_verified_at',
+        'must_change_password',
+        'temporary_password_expires_at',
+        'auth_version',
         'avatar',
         'address',
         'bio',
@@ -119,5 +124,10 @@ class User extends Authenticatable
     public function student(): HasOne
     {
         return $this->hasOne(Student::class);
+    }
+
+    public function guardian(): HasOne
+    {
+        return $this->hasOne(Guardian::class);
     }
 }

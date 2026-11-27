@@ -11,9 +11,38 @@
                 </p>
             </div>
 
-            <span class="inline-flex self-start rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-                {{ $student->status->label() }}
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex self-start rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                    {{ $student->status->label() }}
+                </span>
+
+                @can('students.reset-password')
+                    <div x-data="{ confirmReset: false }">
+                        <template x-if="!confirmReset">
+                            <button
+                                type="button"
+                                @click="confirmReset = true"
+                                class="cursor-pointer rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-amber-950/30 dark:text-amber-300"
+                            >
+                                {{ __('Reset Temporary Password') }}
+                            </button>
+                        </template>
+                        <template x-if="confirmReset">
+                            <div class="inline-flex items-center gap-1.5">
+                                <form method="POST" action="{{ route('admin.students.reset-password', $student) }}">
+                                    @csrf
+                                    <button type="submit" class="cursor-pointer rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">
+                                        {{ __('Confirm Reset') }}
+                                    </button>
+                                </form>
+                                <button type="button" @click="confirmReset = false" class="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                                    {{ __('Cancel') }}
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                @endcan
+            </div>
         </div>
 
         @if (session('status'))
@@ -45,6 +74,32 @@
                     <div>
                         <p class="text-xs text-slate-500">{{ __('Expires At (BST)') }}</p>
                         <p class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{{ $creds['expires_at'] }}</p>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if (session('guardian_temporary_credentials'))
+            @php $gCreds = session('guardian_temporary_credentials'); @endphp
+            <div class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-5 shadow-xs dark:border-amber-700 dark:bg-amber-950/30">
+                <h2 class="text-base font-bold text-amber-900 dark:text-amber-300">
+                    {{ __('One-Time Guardian Login Credentials') }} ({{ $gCreds['name'] }})
+                </h2>
+                <p class="mt-1 text-xs text-amber-800 dark:text-amber-200">
+                    {{ __('Hand over this temporary password privately to the guardian now. It will not be shown again and expires in 24 hours.') }}
+                </p>
+                <div class="mt-4 grid grid-cols-1 gap-4 rounded-xl bg-white p-4 text-sm dark:bg-slate-900 sm:grid-cols-3">
+                    <div>
+                        <p class="text-xs text-slate-500">{{ __('Verified Mobile (Login)') }}</p>
+                        <p class="mt-0.5 font-mono text-base font-bold text-indigo-700 dark:text-indigo-300">{{ $gCreds['phone'] }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">{{ __('Temporary Password') }}</p>
+                        <p class="mt-0.5 font-mono text-base font-bold text-rose-600 dark:text-rose-400">{{ $gCreds['password'] }}</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500">{{ __('Expires At (BST)') }}</p>
+                        <p class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{{ $gCreds['expires_at'] }}</p>
                     </div>
                 </div>
             </div>
@@ -139,6 +194,87 @@
                         </div>
                     @endforeach
                 </div>
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Linked Guardians') }}</h2>
+                @can('guardians.manage')
+                    <a
+                        href="{{ route('admin.students.guardians.create', $student) }}"
+                        class="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                    >
+                        + {{ __('Verify & Link Guardian') }}
+                    </a>
+                @endcan
+            </div>
+
+            <div class="space-y-3">
+                @forelse ($student->guardians as $guardian)
+                    <div class="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-800 sm:flex-row sm:items-center" x-data="{ confirmUnlink: false }">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-slate-900 dark:text-white">{{ $guardian->user->name }}</span>
+                                <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                                    {{ __(ucfirst($guardian->pivot->relationship)) }}
+                                </span>
+                                @if ($guardian->pivot->is_primary)
+                                    <span class="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                        {{ __('Primary') }}
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="mt-1 font-mono text-xs text-slate-500 dark:text-slate-400">
+                                {{ $guardian->user->verified_phone }}
+                                @if ($guardian->user->email)
+                                    · {{ $guardian->user->email }}
+                                @endif
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            @can('guardians.view')
+                                <a
+                                    href="{{ route('admin.guardians.show', $guardian) }}"
+                                    class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                                >
+                                    {{ __('View Guardian') }}
+                                </a>
+                            @endcan
+
+                            @can('guardians.manage')
+                                <template x-if="!confirmUnlink">
+                                    <button
+                                        type="button"
+                                        @click="confirmUnlink = true"
+                                        class="cursor-pointer rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-800/60 dark:text-rose-400"
+                                    >
+                                        {{ __('Unlink') }}
+                                    </button>
+                                </template>
+                                <template x-if="confirmUnlink">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <form method="POST" action="{{ route('admin.students.guardians.destroy', [$student, $guardian]) }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="cursor-pointer rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white">
+                                                {{ __('Confirm') }}
+                                            </button>
+                                        </form>
+                                        <button type="button" @click="confirmUnlink = false" class="cursor-pointer rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 dark:border-slate-700 dark:text-slate-300">
+                                            {{ __('Cancel') }}
+                                        </button>
+                                    </div>
+                                </template>
+                            @endcan
+                        </div>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500 dark:text-slate-400">
+                        {{ __('No guardian linked yet. Verify the guardian\'s details and link an account.') }}
+                    </p>
+                @endforelse
             </div>
         </div>
     </div>

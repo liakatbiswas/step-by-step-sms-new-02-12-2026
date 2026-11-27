@@ -80,6 +80,7 @@ class StudentController extends Controller
             'user',
             'admissionSchoolClass',
             'admissionApplication',
+            'guardians.user',
             'enrollments' => fn ($q) => $q->with([
                 'academicYear',
                 'classroom.schoolClass',
@@ -93,7 +94,7 @@ class StudentController extends Controller
             'student' => $student,
         ]);
 
-        if (session()->has('temporary_credentials')) {
+        if (session()->has('temporary_credentials') || session()->has('guardian_temporary_credentials')) {
             $response->header('Cache-Control', 'no-store, private');
         }
 

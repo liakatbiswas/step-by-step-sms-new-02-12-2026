@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\StudentStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -69,5 +70,13 @@ class Student extends Model
     public function admissionApplication(): HasOne
     {
         return $this->hasOne(AdmissionApplication::class, 'admitted_student_id');
+    }
+
+    public function guardians(): BelongsToMany
+    {
+        return $this->belongsToMany(Guardian::class, 'guardian_student')
+            ->withPivot(['relationship', 'is_primary', 'linked_by', 'linked_at'])
+            ->withTimestamps()
+            ->orderByDesc('guardian_student.is_primary');
     }
 }

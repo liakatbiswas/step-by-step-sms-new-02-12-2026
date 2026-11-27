@@ -7,11 +7,14 @@ use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\ShiftController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\StudentGuardianController;
+use App\Http\Controllers\Admin\TemporaryPasswordResetController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
@@ -133,9 +136,32 @@ Route::middleware(['auth'])->group(function () {
             });
         });
 
-        Route::middleware('permission:students.view')->prefix('students')->name('students.')->group(function () {
-            Route::get('/', [StudentController::class, 'index'])->name('index');
-            Route::get('/{student}', [StudentController::class, 'show'])->name('show');
+        Route::prefix('students')->name('students.')->group(function () {
+            Route::middleware('permission:students.view')->group(function () {
+                Route::get('/', [StudentController::class, 'index'])->name('index');
+                Route::get('/{student}', [StudentController::class, 'show'])->name('show');
+            });
+
+            Route::middleware('permission:guardians.manage')->group(function () {
+                Route::get('/{student}/guardians/link', [StudentGuardianController::class, 'create'])->name('guardians.create');
+                Route::post('/{student}/guardians/link', [StudentGuardianController::class, 'store'])->name('guardians.store');
+                Route::delete('/{student}/guardians/{guardian}', [StudentGuardianController::class, 'destroy'])->name('guardians.destroy');
+            });
+
+            Route::middleware('permission:students.reset-password')->group(function () {
+                Route::post('/{student}/reset-password', [TemporaryPasswordResetController::class, 'resetStudent'])->name('reset-password');
+            });
+        });
+
+        Route::prefix('guardians')->name('guardians.')->group(function () {
+            Route::middleware('permission:guardians.view')->group(function () {
+                Route::get('/', [GuardianController::class, 'index'])->name('index');
+                Route::get('/{guardian}', [GuardianController::class, 'show'])->name('show');
+            });
+
+            Route::middleware('permission:students.reset-password')->group(function () {
+                Route::post('/{guardian}/reset-password', [TemporaryPasswordResetController::class, 'resetGuardian'])->name('reset-password');
+            });
         });
     });
 

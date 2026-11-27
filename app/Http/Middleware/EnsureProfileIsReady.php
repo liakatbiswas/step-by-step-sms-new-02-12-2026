@@ -12,10 +12,10 @@ class EnsureProfileIsReady
     {
         $user = $request->user();
 
-        // Students (who do not hold any administrative role) do not require email/phone verification.
+        // Pure student or guardian accounts do not require administrative email verification.
         if (
             $user
-            && $user->hasRole('student')
+            && $user->hasAnyRole(['student', 'guardian'])
             && ! $user->hasAnyRole(['super-admin', 'admin', 'teacher', 'clerk', 'staff'])
         ) {
             return $next($request);
