@@ -14,7 +14,7 @@ use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\PublicAdmissionController;
 use Illuminate\Support\Facades\Route;
 
 /** Public Routes */
@@ -22,7 +22,17 @@ Route::get('/', HomeController::class)->name('home');
 
 Route::post('/language', LocaleController::class)->name('locale.update');
 
-Route::get('/register', RegisterController::class)->name('register');
+// Public Admission Application (replaces default Fortify registration)
+Route::get('/register', [PublicAdmissionController::class, 'create'])
+    ->name('register');
+
+Route::post('/register', [PublicAdmissionController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('admission.store');
+
+Route::get('/admission/receipt/{application:application_number}', [PublicAdmissionController::class, 'receipt'])
+    ->middleware('signed')
+    ->name('admission.receipt');
 
 /** Authenticated Routes */
 Route::middleware(['auth'])->group(function () {
