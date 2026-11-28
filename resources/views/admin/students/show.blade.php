@@ -197,6 +197,67 @@
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 dark:border-slate-800">
+                <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Parents Information') }}</h2>
+                @can('students.edit')
+                    <a
+                        href="{{ route('admin.students.parents.edit', $student) }}"
+                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    >
+                        {{ $student->parents ? __('Edit Parents Info') : __('Add Parents Info') }}
+                    </a>
+                @endcan
+            </div>
+
+            @if ($student->parents)
+                @php $p = $student->parents; @endphp
+                <div class="grid grid-cols-1 gap-6 text-sm md:grid-cols-2">
+                    {{-- Father --}}
+                    <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                        <div class="mb-3 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 dark:text-white">{{ __('Father\'s Information') }}</h3>
+                            @if ($p->father_photo)
+                                <img src="{{ asset('storage/'.$p->father_photo) }}" alt="Father" class="h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
+                            @endif
+                        </div>
+                        <dl class="space-y-1.5 text-xs">
+                            <div><span class="text-slate-500">{{ __('Name (EN)') }}:</span> <strong class="text-slate-900 dark:text-white">{{ $p->father_name_en ?? '—' }}</strong></div>
+                            <div><span class="text-slate-500">{{ __('Name (BN)') }}:</span> <strong class="text-slate-900 dark:text-white">{{ $p->father_name_bn ?? '—' }}</strong></div>
+                            <div><span class="text-slate-500">{{ __('Mobile') }}:</span> <span class="font-mono">{{ $p->father_phone ?? '—' }}</span></div>
+                            <div><span class="text-slate-500">{{ __('NID') }}:</span> <span class="font-mono">{{ $p->father_nid ?? '—' }}</span></div>
+                            <div><span class="text-slate-500">{{ __('Email') }}:</span> {{ $p->father_email ?? '—' }}</div>
+                            <div><span class="text-slate-500">{{ __('Occupation') }}:</span> {{ $p->father_occupation ?? '—' }}</div>
+                            <div><span class="text-slate-500">{{ __('Education') }}:</span> {{ $p->father_education ?? '—' }}</div>
+                        </dl>
+                    </div>
+
+                    {{-- Mother --}}
+                    <div class="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
+                        <div class="mb-3 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900 dark:text-white">{{ __('Mother\'s Information') }}</h3>
+                            @if ($p->mother_photo)
+                                <img src="{{ asset('storage/'.$p->mother_photo) }}" alt="Mother" class="h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
+                            @endif
+                        </div>
+                        <dl class="space-y-1.5 text-xs">
+                            <div><span class="text-slate-500">{{ __('Name (EN)') }}:</span> <strong class="text-slate-900 dark:text-white">{{ $p->mother_name_en ?? '—' }}</strong></div>
+                            <div><span class="text-slate-500">{{ __('Name (BN)') }}:</span> <strong class="text-slate-900 dark:text-white">{{ $p->mother_name_bn ?? '—' }}</strong></div>
+                            <div><span class="text-slate-500">{{ __('Mobile') }}:</span> <span class="font-mono">{{ $p->mother_phone ?? '—' }}</span></div>
+                            <div><span class="text-slate-500">{{ __('NID') }}:</span> <span class="font-mono">{{ $p->mother_nid ?? '—' }}</span></div>
+                            <div><span class="text-slate-500">{{ __('Email') }}:</span> {{ $p->mother_email ?? '—' }}</div>
+                            <div><span class="text-slate-500">{{ __('Occupation') }}:</span> {{ $p->mother_occupation ?? '—' }}</div>
+                            <div><span class="text-slate-500">{{ __('Education') }}:</span> {{ $p->mother_education ?? '—' }}</div>
+                        </dl>
+                    </div>
+                </div>
+            @else
+                <p class="text-sm text-slate-500 dark:text-slate-400">
+                    {{ __('Parents information has not been recorded yet.') }}
+                </p>
+            @endif
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Linked Guardians') }}</h2>
                 @can('guardians.manage')

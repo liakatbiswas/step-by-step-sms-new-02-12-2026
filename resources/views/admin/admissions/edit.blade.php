@@ -152,6 +152,10 @@
                     <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-4 file:border-0 file:bg-slate-100 file:px-4 file:py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
                 </div>
 
+                <div class="border-t border-slate-200 pt-6 dark:border-slate-800">
+                    @include('partials.parent-fields', ['record' => $application])
+                </div>
+
                 <div>
                     <label for="guardian_name" class="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200">{{ __('Primary Guardian Name') }} *</label>
                     <input type="text" id="guardian_name" name="guardian_name" value="{{ old('guardian_name', $application->guardian_name) }}" required class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100" />

@@ -7,6 +7,7 @@ use App\Models\Classroom;
 use App\Models\Enrollment;
 use App\Models\SchoolClass;
 use App\Models\Student;
+use App\Models\StudentParent;
 use App\Models\User;
 use App\Services\StudentIdGenerator;
 use Illuminate\Support\Carbon;
@@ -150,6 +151,26 @@ class CreateOldStudentAction
                 'previous_class' => $data['previous_class'] ?? null,
                 'status' => StudentStatus::Studying,
                 'admitted_at' => $now,
+            ]);
+
+            StudentParent::create([
+                'student_id' => $student->id,
+                'father_name_bn' => $data['father_name_bn'] ?? null,
+                'father_name_en' => $data['father_name_en'] ?? null,
+                'father_phone' => $data['father_phone'] ?? null,
+                'father_nid' => $data['father_nid'] ?? null,
+                'father_email' => $data['father_email'] ?? null,
+                'father_occupation' => $data['father_occupation'] ?? null,
+                'father_education' => $data['father_education'] ?? null,
+                'father_photo' => $data['father_photo_path'] ?? null,
+                'mother_name_bn' => $data['mother_name_bn'] ?? null,
+                'mother_name_en' => $data['mother_name_en'] ?? null,
+                'mother_phone' => $data['mother_phone'] ?? null,
+                'mother_nid' => $data['mother_nid'] ?? null,
+                'mother_email' => $data['mother_email'] ?? null,
+                'mother_occupation' => $data['mother_occupation'] ?? null,
+                'mother_education' => $data['mother_education'] ?? null,
+                'mother_photo' => $data['mother_photo_path'] ?? null,
             ]);
 
             $enrollment = Enrollment::create([

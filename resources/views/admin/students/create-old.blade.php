@@ -358,6 +358,11 @@
                     </div>
                 </div>
 
+                <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <h2 class="mb-5 text-base font-bold text-slate-900 dark:text-white">{{ __('5. Parents Information') }}</h2>
+                    @include('partials.parent-fields', ['record' => null])
+                </div>
+
                 <label class="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
                     <input
                         type="checkbox"

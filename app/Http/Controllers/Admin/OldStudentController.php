@@ -69,12 +69,23 @@ class OldStudentController extends Controller
         $photoPath = $request->hasFile('photo')
             ? $request->file('photo')->store('students/photos', 'public')
             : null;
+        $fatherPhotoPath = $request->hasFile('father_photo')
+            ? $request->file('father_photo')->store('students/parents', 'public')
+            : null;
+        $motherPhotoPath = $request->hasFile('mother_photo')
+            ? $request->file('mother_photo')->store('students/parents', 'public')
+            : null;
+
+        $payload = array_merge($request->validated(), [
+            'father_photo_path' => $fatherPhotoPath,
+            'mother_photo_path' => $motherPhotoPath,
+        ]);
 
         try {
-            $result = $createAction->execute($request->validated(), $photoPath, $request->user());
+            $result = $createAction->execute($payload, $photoPath, $request->user());
         } catch (Throwable $e) {
-            if ($photoPath) {
-                Storage::disk('public')->delete($photoPath);
+            foreach (array_filter([$photoPath, $fatherPhotoPath, $motherPhotoPath]) as $uploaded) {
+                Storage::disk('public')->delete($uploaded);
             }
 
             throw $e;

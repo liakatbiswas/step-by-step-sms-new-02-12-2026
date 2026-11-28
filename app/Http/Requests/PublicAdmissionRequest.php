@@ -3,12 +3,15 @@
 namespace App\Http\Requests;
 
 use App\Enums\AcademicGroup;
+use App\Http\Requests\Concerns\HasParentValidationRules;
 use App\Models\SchoolClass;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class PublicAdmissionRequest extends FormRequest
 {
+    use HasParentValidationRules;
+
     public function authorize(): bool
     {
         return true;
@@ -47,6 +50,8 @@ class PublicAdmissionRequest extends FormRequest
                 ? trim($this->guardian_address)
                 : null,
         ]);
+
+        $this->merge($this->normalizedParentInputs());
     }
 
     /**
@@ -99,6 +104,8 @@ class PublicAdmissionRequest extends FormRequest
             'guardian_email' => ['nullable', 'email', 'max:150'],
             'guardian_occupation' => ['nullable', 'string', 'max:150'],
             'guardian_address' => ['nullable', 'string', 'max:1000'],
+
+            ...$this->parentRules(),
         ];
     }
 
@@ -109,6 +116,8 @@ class PublicAdmissionRequest extends FormRequest
     {
         return [
             'guardian_phone.regex' => __('Please enter a valid 11-digit Bangladesh mobile number (e.g. 01712345678).'),
+
+            ...$this->parentMessages(),
         ];
     }
 
@@ -139,6 +148,8 @@ class PublicAdmissionRequest extends FormRequest
             'guardian_email' => __('Guardian Email'),
             'guardian_occupation' => __('Guardian Occupation'),
             'guardian_address' => __('Guardian Address'),
+
+            ...$this->parentAttributes(),
         ];
     }
 }

@@ -7,6 +7,7 @@ use App\Models\AdmissionApplication;
 use App\Models\Classroom;
 use App\Models\Enrollment;
 use App\Models\Student;
+use App\Models\StudentParent;
 use App\Models\User;
 use App\Services\StudentIdGenerator;
 use Illuminate\Support\Carbon;
@@ -154,6 +155,26 @@ class ConfirmAdmissionAction
                 'previous_class' => $lockedApplication->previous_class,
                 'status' => StudentStatus::Studying,
                 'admitted_at' => $now,
+            ]);
+
+            StudentParent::create([
+                'student_id' => $student->id,
+                'father_name_bn' => $lockedApplication->father_name_bn,
+                'father_name_en' => $lockedApplication->father_name_en,
+                'father_phone' => $lockedApplication->father_phone,
+                'father_nid' => $lockedApplication->father_nid,
+                'father_email' => $lockedApplication->father_email,
+                'father_occupation' => $lockedApplication->father_occupation,
+                'father_education' => $lockedApplication->father_education,
+                'father_photo' => $lockedApplication->father_photo,
+                'mother_name_bn' => $lockedApplication->mother_name_bn,
+                'mother_name_en' => $lockedApplication->mother_name_en,
+                'mother_phone' => $lockedApplication->mother_phone,
+                'mother_nid' => $lockedApplication->mother_nid,
+                'mother_email' => $lockedApplication->mother_email,
+                'mother_occupation' => $lockedApplication->mother_occupation,
+                'mother_education' => $lockedApplication->mother_education,
+                'mother_photo' => $lockedApplication->mother_photo,
             ]);
 
             // Create Academic Enrollment

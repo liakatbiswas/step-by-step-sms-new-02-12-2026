@@ -80,6 +80,7 @@ class StudentController extends Controller
             'user',
             'admissionSchoolClass',
             'admissionApplication',
+            'parents',
             'guardians.user',
             'enrollments' => fn ($q) => $q->with([
                 'academicYear',

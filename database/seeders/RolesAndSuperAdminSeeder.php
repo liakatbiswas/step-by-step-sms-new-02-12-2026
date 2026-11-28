@@ -32,8 +32,8 @@ class RolesAndSuperAdminSeeder extends Seeder
 
         // Default permissions for office roles. Super Admin bypasses all gates via Gate::before.
         $rolePermissions = [
-            'admin' => ['admissions.view', 'admissions.edit', 'admissions.select', 'admissions.confirm', 'students.view', 'students.create-old', 'guardians.view', 'guardians.manage', 'students.reset-password'],
-            'clerk' => ['admissions.view', 'admissions.edit', 'students.view', 'students.create-old', 'guardians.view', 'guardians.manage'],
+            'admin' => ['admissions.view', 'admissions.edit', 'admissions.select', 'admissions.confirm', 'students.view', 'students.create-old', 'students.edit', 'guardians.view', 'guardians.manage', 'students.reset-password'],
+            'clerk' => ['admissions.view', 'admissions.edit', 'students.view', 'students.create-old', 'students.edit', 'guardians.view', 'guardians.manage'],
         ];
 
         foreach ($rolePermissions as $roleName => $permissionNames) {

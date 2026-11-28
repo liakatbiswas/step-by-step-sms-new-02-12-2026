@@ -3,12 +3,15 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\AcademicGroup;
+use App\Http\Requests\Concerns\HasParentValidationRules;
 use App\Models\Classroom;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class CreateOldStudentRequest extends FormRequest
 {
+    use HasParentValidationRules;
+
     public function authorize(): bool
     {
         return $this->user()?->can('students.create-old') ?? false;
@@ -40,6 +43,8 @@ class CreateOldStudentRequest extends FormRequest
                 ? trim($this->capacity_override_reason)
                 : null,
         ]);
+
+        $this->merge($this->normalizedParentInputs());
     }
 
     /**
@@ -83,6 +88,8 @@ class CreateOldStudentRequest extends FormRequest
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'previous_school_name' => ['nullable', 'string', 'max:200'],
             'previous_class' => ['nullable', 'string', 'max:100'],
+
+            ...$this->parentRules(),
         ];
     }
 
@@ -93,6 +100,8 @@ class CreateOldStudentRequest extends FormRequest
     {
         return [
             'records_verified.accepted' => __('You must confirm that the admission year, class, and serial were verified from official school records.'),
+
+            ...$this->parentMessages(),
         ];
     }
 
@@ -109,6 +118,8 @@ class CreateOldStudentRequest extends FormRequest
             'class_roll' => __('Class Roll'),
             'academic_group' => __('Academic Group'),
             'capacity_override_reason' => __('Capacity Override Reason'),
+
+            ...$this->parentAttributes(),
         ];
     }
 }

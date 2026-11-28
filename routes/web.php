@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\ShiftController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudentGuardianController;
+use App\Http\Controllers\Admin\StudentParentController;
 use App\Http\Controllers\Admin\TemporaryPasswordResetController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
@@ -156,6 +157,11 @@ Route::middleware(['auth'])->group(function () {
 
             Route::middleware('permission:students.reset-password')->group(function () {
                 Route::post('/{student}/reset-password', [TemporaryPasswordResetController::class, 'resetStudent'])->name('reset-password');
+            });
+
+            Route::middleware('permission:students.edit')->group(function () {
+                Route::get('/{student}/parents/edit', [StudentParentController::class, 'edit'])->name('parents.edit');
+                Route::put('/{student}/parents', [StudentParentController::class, 'update'])->name('parents.update');
             });
         });
 

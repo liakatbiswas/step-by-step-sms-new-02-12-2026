@@ -3,12 +3,15 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\AcademicGroup;
+use App\Http\Requests\Concerns\HasParentValidationRules;
 use App\Models\SchoolClass;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class UpdateAdmissionApplicationRequest extends FormRequest
 {
+    use HasParentValidationRules;
+
     public function authorize(): bool
     {
         return $this->user()?->can('admissions.edit') ?? false;
@@ -47,6 +50,8 @@ class UpdateAdmissionApplicationRequest extends FormRequest
                 ? trim($this->guardian_address)
                 : null,
         ]);
+
+        $this->merge($this->normalizedParentInputs());
     }
 
     /**
@@ -86,6 +91,28 @@ class UpdateAdmissionApplicationRequest extends FormRequest
             'guardian_email' => ['nullable', 'email', 'max:150'],
             'guardian_occupation' => ['nullable', 'string', 'max:150'],
             'guardian_address' => ['nullable', 'string', 'max:1000'],
+
+            ...$this->parentRules(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            ...$this->parentMessages(),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            ...$this->parentAttributes(),
         ];
     }
 }

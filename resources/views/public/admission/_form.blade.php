@@ -294,6 +294,11 @@
                     </div>
                 </div>
 
+                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                    <h2 class="mb-5 text-base font-bold text-slate-900 dark:text-white">{{ __('Parents Information') }}</h2>
+                    @include('partials.parent-fields', ['record' => null])
+                </div>
+
                 {{-- Section 3: Primary Guardian Information --}}
                 <div
                     class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">

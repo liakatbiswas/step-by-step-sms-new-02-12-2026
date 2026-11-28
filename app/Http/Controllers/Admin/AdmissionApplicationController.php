@@ -137,6 +137,22 @@ class AdmissionApplicationController extends Controller
             $photoPath = $request->file('photo')->store('admissions/photos', 'public');
         }
 
+        $fatherPhoto = $admissionApplication->father_photo;
+        if ($request->hasFile('father_photo')) {
+            if ($fatherPhoto) {
+                Storage::disk('public')->delete($fatherPhoto);
+            }
+            $fatherPhoto = $request->file('father_photo')->store('admissions/parents', 'public');
+        }
+
+        $motherPhoto = $admissionApplication->mother_photo;
+        if ($request->hasFile('mother_photo')) {
+            if ($motherPhoto) {
+                Storage::disk('public')->delete($motherPhoto);
+            }
+            $motherPhoto = $request->file('mother_photo')->store('admissions/parents', 'public');
+        }
+
         $updateData = [
             'school_class_id' => $schoolClass->id,
             'preferred_shift_id' => $validated['preferred_shift_id'],
@@ -152,6 +168,22 @@ class AdmissionApplicationController extends Controller
             'photo_path' => $photoPath,
             'previous_school_name' => $validated['previous_school_name'] ?? null,
             'previous_class' => $validated['previous_class'] ?? null,
+            'father_name_bn' => $validated['father_name_bn'],
+            'father_name_en' => $validated['father_name_en'],
+            'father_phone' => $validated['father_phone'] ?? null,
+            'father_nid' => $validated['father_nid'] ?? null,
+            'father_email' => $validated['father_email'] ?? null,
+            'father_occupation' => $validated['father_occupation'] ?? null,
+            'father_education' => $validated['father_education'] ?? null,
+            'father_photo' => $fatherPhoto,
+            'mother_name_bn' => $validated['mother_name_bn'],
+            'mother_name_en' => $validated['mother_name_en'],
+            'mother_phone' => $validated['mother_phone'] ?? null,
+            'mother_nid' => $validated['mother_nid'] ?? null,
+            'mother_email' => $validated['mother_email'] ?? null,
+            'mother_occupation' => $validated['mother_occupation'] ?? null,
+            'mother_education' => $validated['mother_education'] ?? null,
+            'mother_photo' => $motherPhoto,
             'guardian_name' => $validated['guardian_name'],
             'guardian_relation' => $validated['guardian_relation'],
             'guardian_phone' => $validated['guardian_phone'],

@@ -72,6 +72,11 @@ class Student extends Model
         return $this->hasOne(AdmissionApplication::class, 'admitted_student_id');
     }
 
+    public function parents(): HasOne
+    {
+        return $this->hasOne(StudentParent::class);
+    }
+
     public function guardians(): BelongsToMany
     {
         return $this->belongsToMany(Guardian::class, 'guardian_student')

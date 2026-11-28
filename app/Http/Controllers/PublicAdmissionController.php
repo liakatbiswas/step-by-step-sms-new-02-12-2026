@@ -59,6 +59,13 @@ class PublicAdmissionController extends Controller
             ? $request->file('photo')->store('admissions/photos', 'public')
             : null;
 
+        $fatherPhoto = $request->hasFile('father_photo')
+            ? $request->file('father_photo')->store('admissions/parents', 'public')
+            : null;
+        $motherPhoto = $request->hasFile('mother_photo')
+            ? $request->file('mother_photo')->store('admissions/parents', 'public')
+            : null;
+
         $applicationNumber = $numberGenerator->generateForYear($academicYear->year);
 
         $application = AdmissionApplication::create([
@@ -78,6 +85,22 @@ class PublicAdmissionController extends Controller
             'photo_path' => $photoPath,
             'previous_school_name' => $validated['previous_school_name'] ?? null,
             'previous_class' => $validated['previous_class'] ?? null,
+            'father_name_bn' => $validated['father_name_bn'],
+            'father_name_en' => $validated['father_name_en'],
+            'father_phone' => $validated['father_phone'] ?? null,
+            'father_nid' => $validated['father_nid'] ?? null,
+            'father_email' => $validated['father_email'] ?? null,
+            'father_occupation' => $validated['father_occupation'] ?? null,
+            'father_education' => $validated['father_education'] ?? null,
+            'father_photo' => $fatherPhoto,
+            'mother_name_bn' => $validated['mother_name_bn'],
+            'mother_name_en' => $validated['mother_name_en'],
+            'mother_phone' => $validated['mother_phone'] ?? null,
+            'mother_nid' => $validated['mother_nid'] ?? null,
+            'mother_email' => $validated['mother_email'] ?? null,
+            'mother_occupation' => $validated['mother_occupation'] ?? null,
+            'mother_education' => $validated['mother_education'] ?? null,
+            'mother_photo' => $motherPhoto,
             'guardian_name' => $validated['guardian_name'],
             'guardian_relation' => $validated['guardian_relation'],
             'guardian_phone' => $validated['guardian_phone'],
