@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\ShiftController;
+use App\Http\Controllers\Admin\StudentAcademicActionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudentGuardianController;
 use App\Http\Controllers\Admin\StudentParentController;
@@ -148,6 +149,26 @@ Route::middleware(['auth'])->group(function () {
                 Route::get('/', [StudentController::class, 'index'])->name('index');
                 Route::get('/{student}', [StudentController::class, 'show'])->name('show');
             });
+
+            Route::middleware('permission:enrollments.manage-roll|enrollments.transfer|enrollments.change-group|students.change-status')
+                ->get('/{student}/academic-actions', [StudentAcademicActionController::class, 'edit'])
+                ->name('academic-actions.edit');
+
+            Route::middleware('permission:enrollments.manage-roll')
+                ->patch('/{student}/roll', [StudentAcademicActionController::class, 'updateRoll'])
+                ->name('roll.update');
+
+            Route::middleware('permission:enrollments.transfer')
+                ->post('/{student}/transfer', [StudentAcademicActionController::class, 'transfer'])
+                ->name('transfer.store');
+
+            Route::middleware('permission:enrollments.change-group')
+                ->patch('/{student}/group', [StudentAcademicActionController::class, 'updateGroup'])
+                ->name('group.update');
+
+            Route::middleware('permission:students.change-status')
+                ->patch('/{student}/status', [StudentAcademicActionController::class, 'updateStatus'])
+                ->name('status.update');
 
             Route::middleware('permission:guardians.manage')->group(function () {
                 Route::get('/{student}/guardians/link', [StudentGuardianController::class, 'create'])->name('guardians.create');

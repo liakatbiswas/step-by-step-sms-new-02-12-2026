@@ -36,6 +36,10 @@ return [
         'students.create-old' => 'Add existing/old students from school records',
         'students.edit' => 'Edit student and parent information',
         'students.reset-password' => 'Reset temporary password for student and non-admin guardian accounts',
+        'students.change-status' => 'Change student lifecycle status (Studying / Left / Completed)',
+        'enrollments.manage-roll' => 'Assign or change student class roll',
+        'enrollments.transfer' => 'Transfer student between shifts or sections',
+        'enrollments.change-group' => 'Change academic group for Classes 9-10 students',
         'guardians.view' => 'View guardian directory and linked students',
         'guardians.manage' => 'Verify guardian details, create guardian accounts, and link students',
         'guardians.attach-existing-role' => 'Attach guardian role to an existing staff/teacher user account',
@@ -48,6 +52,7 @@ return [
         'academics' => 'Academic Structure',
         'admissions' => 'Admission Applications',
         'students' => 'Students',
+        'enrollments' => 'Enrollments & Transfers',
         'guardians' => 'Guardians',
     ],
 ];

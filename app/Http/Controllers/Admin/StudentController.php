@@ -89,6 +89,16 @@ class StudentController extends Controller
                 'classroom.section',
                 'capacityOverrideBy',
             ])->latest('id'),
+            'enrollmentHistories' => fn ($q) => $q->with([
+                'academicYear',
+                'fromClassroom.schoolClass',
+                'fromClassroom.shift',
+                'fromClassroom.section',
+                'toClassroom.schoolClass',
+                'toClassroom.shift',
+                'toClassroom.section',
+                'performer',
+            ])->latest('id'),
         ]);
 
         $response = response()->view('admin.students.show', [

@@ -67,6 +67,11 @@ class Student extends Model
             ->latestOfMany('id');
     }
 
+    public function enrollmentHistories(): HasMany
+    {
+        return $this->hasMany(EnrollmentHistory::class)->latest('id');
+    }
+
     public function admissionApplication(): HasOne
     {
         return $this->hasOne(AdmissionApplication::class, 'admitted_student_id');

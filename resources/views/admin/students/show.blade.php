@@ -41,6 +41,15 @@
                         </template>
                     </div>
                 @endcan
+
+                @canany(['enrollments.manage-roll', 'enrollments.transfer', 'enrollments.change-group', 'students.change-status'])
+                    <a
+                        href="{{ route('admin.students.academic-actions.edit', $student) }}"
+                        class="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                    >
+                        {{ __('Roll / Transfer / Group / Status') }}
+                    </a>
+                @endcanany
             </div>
         </div>
 
@@ -334,6 +343,54 @@
                     <p class="text-sm text-slate-500 dark:text-slate-400">
                         {{ __('No guardian linked yet. Verify the guardian\'s details and link an account.') }}
                     </p>
+                @endforelse
+            </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <h2 class="mb-4 text-base font-bold text-slate-900 dark:text-white">{{ __('Academic & Status Change History') }}</h2>
+
+            <div class="space-y-3">
+                @forelse ($student->enrollmentHistories as $history)
+                    <div class="rounded-xl border border-slate-200 p-4 text-xs dark:border-slate-800">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="rounded-md bg-indigo-50 px-2.5 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                                {{ $history->actionLabel() }}
+                            </span>
+                            <span class="text-slate-500 dark:text-slate-400">
+                                {{ __('Effective') }}: <strong>{{ $history->effective_date->format('d M Y') }}</strong>
+                                @if ($history->performer)
+                                    · {{ __('By') }}: {{ $history->performer->name }}
+                                @endif
+                            </span>
+                        </div>
+
+                        <div class="mt-2 text-slate-800 dark:text-slate-200">
+                            @if ($history->action_type === \App\Models\EnrollmentHistory::ACTION_ROLL_CHANGE)
+                                {{ __('Roll') }}: <strong>{{ $history->from_roll ?? '—' }}</strong> → <strong>{{ $history->to_roll ?? '—' }}</strong>
+                            @elseif ($history->action_type === \App\Models\EnrollmentHistory::ACTION_TRANSFER)
+                                {{ $history->fromClassroom?->shift?->shift_name }} ({{ __('Sec') }} {{ $history->fromClassroom?->section?->section_name }}, {{ __('Roll') }} {{ $history->from_roll }})
+                                →
+                                <strong>{{ $history->toClassroom?->shift?->shift_name }} ({{ __('Sec') }} {{ $history->toClassroom?->section?->section_name }}, {{ __('Roll') }} {{ $history->to_roll }})</strong>
+                            @elseif ($history->action_type === \App\Models\EnrollmentHistory::ACTION_GROUP_CHANGE)
+                                {{ __('Group') }}: <strong>{{ $history->from_group?->label() ?? '—' }}</strong> → <strong>{{ $history->to_group?->label() ?? '—' }}</strong>
+                            @elseif ($history->action_type === \App\Models\EnrollmentHistory::ACTION_STATUS_CHANGE)
+                                {{ __('Status') }}: <strong>{{ $history->from_status?->label() ?? '—' }}</strong> → <strong>{{ $history->to_status?->label() ?? '—' }}</strong>
+                            @endif
+                        </div>
+
+                        <p class="mt-1.5 text-slate-600 dark:text-slate-400">
+                            {{ __('Reason') }}: {{ $history->reason }}
+                        </p>
+
+                        @if ($history->is_capacity_override)
+                            <p class="mt-1 text-amber-700 dark:text-amber-400">
+                                {{ __('Capacity Override') }}: {{ $history->capacity_override_reason }}
+                            </p>
+                        @endif
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ __('No academic or status changes recorded yet.') }}</p>
                 @endforelse
             </div>
         </div>
