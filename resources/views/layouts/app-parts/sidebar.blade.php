@@ -64,6 +64,19 @@
                 </svg>
                 <span class="sidebar-label">{{ __('Teachers') }}</span>
             </a>
+            @if (auth()->user()->can('attendance.take') || auth()->user()->can('attendance.manage-all'))
+                <a href="{{ route('attendance.index') }}"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('attendance.index') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <span>{{ __('Daily Attendance') }}</span>
+                </a>
+            @endif
+
+            @if (auth()->user()->can('attendance.correct') || auth()->user()->can('attendance.manage-all'))
+                <a href="{{ route('attendance.logs') }}"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('attendance.logs') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <span>{{ __('Attendance Corrections') }}</span>
+                </a>
+            @endif
             <!-- Students dropdown -->
             <button id="students-toggle" type="button" data-submenu-toggle :aria-expanded="openSubmenu === 'students'"
                 @click="toggleSubmenu('students')" aria-controls="students-submenu"

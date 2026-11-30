@@ -45,6 +45,9 @@ return [
         'guardians.view' => 'View guardian directory and linked students',
         'guardians.manage' => 'Verify guardian details, create guardian accounts, and link students',
         'guardians.attach-existing-role' => 'Attach guardian role to an existing staff/teacher user account',
+        'attendance.take' => 'Take daily attendance for assigned classroom',
+        'attendance.manage-all' => 'View and take attendance for any classroom',
+        'attendance.correct' => 'Correct saved attendance with a reason',
     ],
 
     'groups' => [
@@ -56,5 +59,6 @@ return [
         'students' => 'Students',
         'enrollments' => 'Enrollments & Transfers',
         'guardians' => 'Guardians',
+        'attendance' => 'Attendance',
     ],
 ];

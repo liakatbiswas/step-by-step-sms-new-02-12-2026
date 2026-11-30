@@ -16,6 +16,7 @@ class Classroom extends Model
         'school_class_id',
         'shift_id',
         'section_id',
+        'class_teacher_id',
         'capacity',
         'is_active',
     ];
@@ -46,6 +47,11 @@ class Classroom extends Model
     public function section(): BelongsTo
     {
         return $this->belongsTo(Section::class);
+    }
+
+    public function classTeacher(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'class_teacher_id');
     }
 
     public function enrollments(): HasMany

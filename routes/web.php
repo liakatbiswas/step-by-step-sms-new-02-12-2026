@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\StudentParentController;
 use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TemporaryPasswordResetController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
@@ -240,4 +241,20 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/toggle', 'toggle')->name('toggle');
             Route::post('/deadline', 'updateDeadline')->name('deadline');
         });
+
+    // Step 21: Daily Attendance & Permission-Controlled Corrections
+    Route::prefix('attendance')->name('attendance.')->group(function () {
+        Route::middleware('permission:attendance.take|attendance.manage-all')->group(function () {
+            Route::get('/', [AttendanceController::class, 'index'])->name('index');
+            Route::post('/record', [AttendanceController::class, 'record'])->name('record');
+        });
+
+        Route::middleware('permission:attendance.correct|attendance.manage-all')->group(function () {
+            Route::get('/logs', [AttendanceController::class, 'logs'])->name('logs');
+        });
+
+        Route::middleware('permission:attendance.correct')->group(function () {
+            Route::patch('/{attendance}/correct', [AttendanceController::class, 'correct'])->name('correct');
+        });
+    });
 });
