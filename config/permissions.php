@@ -40,6 +40,8 @@ return [
         'enrollments.manage-roll' => 'Assign or change student class roll',
         'enrollments.transfer' => 'Transfer student between shifts or sections',
         'enrollments.change-group' => 'Change academic group for Classes 9-10 students',
+        'subjects.manage' => 'Manage subject catalog and academic subjects',
+        'students.manage-fourth-subject' => 'Assign or change fourth subjects for Classes 9-10 students',
         'guardians.view' => 'View guardian directory and linked students',
         'guardians.manage' => 'Verify guardian details, create guardian accounts, and link students',
         'guardians.attach-existing-role' => 'Attach guardian role to an existing staff/teacher user account',

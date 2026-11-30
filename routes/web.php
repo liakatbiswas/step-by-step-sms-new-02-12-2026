@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademicSubjectController;
 use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AdmissionApplicationController;
 use App\Http\Controllers\Admin\AdmissionConfirmationController;
@@ -7,6 +8,7 @@ use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FourthSubjectController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\OldStudentController;
 use App\Http\Controllers\Admin\RoleController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Admin\StudentAcademicActionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudentGuardianController;
 use App\Http\Controllers\Admin\StudentParentController;
+use App\Http\Controllers\Admin\SubjectController;
 use App\Http\Controllers\Admin\TemporaryPasswordResetController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
@@ -104,6 +107,19 @@ Route::middleware(['auth'])->group(function () {
                 ->except(['show']);
             Route::patch('classrooms/{classroom}/toggle-status', [ClassroomController::class, 'toggleStatus'])
                 ->name('classrooms.toggle-status');
+        });
+
+        // Step 19: Subject Catalog, Academic Subjects & Fourth Subject Assignment
+        Route::middleware('permission:subjects.manage')->group(function () {
+            Route::resource('subjects', SubjectController::class)->except(['show']);
+            Route::resource('academic-subjects', AcademicSubjectController::class)->except(['show']);
+        });
+
+        Route::middleware('permission:students.manage-fourth-subject')->group(function () {
+            Route::get('fourth-subjects', [FourthSubjectController::class, 'index'])
+                ->name('fourth-subjects.index');
+            Route::post('fourth-subjects/sync', [FourthSubjectController::class, 'sync'])
+                ->name('fourth-subjects.sync');
         });
 
         // Admission Application Review & Selection

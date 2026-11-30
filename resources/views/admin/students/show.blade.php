@@ -201,6 +201,25 @@
                             @endif
                         </div>
                     @endforeach
+
+                    @if ($currentEnrollment?->classroom?->schoolClass?->has_group)
+                        <div class="rounded-xl border border-slate-200 p-4 text-xs dark:border-slate-800">
+                            <span class="text-xs text-slate-500 dark:text-slate-400">{{ __('Fourth Subject') }}</span>
+                            <div class="mt-0.5 text-sm font-medium text-slate-900 dark:text-white">
+                                @if ($currentEnrollment->fourthSubject?->academicSubject?->subject)
+                                    [{{ $currentEnrollment->fourthSubject->academicSubject->subject->subject_code }}]
+                                    {{ $currentEnrollment->fourthSubject->academicSubject->subject->displayName() }}
+                                    @if (! $currentEnrollment->fourthSubject->academicSubject->matchesGroup($currentEnrollment->academic_group))
+                                        <span class="ml-1 inline-flex rounded bg-rose-100 px-1.5 py-0.5 text-xs font-medium text-rose-700 dark:bg-rose-900/40 dark:text-rose-300">
+                                            {{ __('Group Mismatch') }}
+                                        </span>
+                                    @endif
+                                @else
+                                    <span class="text-slate-400">{{ __('Not Assigned') }}</span>
+                                @endif
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

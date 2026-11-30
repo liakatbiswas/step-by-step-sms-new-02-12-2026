@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\StudentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicYear;
+use App\Models\Enrollment;
 use App\Models\SchoolClass;
 use App\Models\Section;
 use App\Models\Shift;
@@ -88,6 +89,7 @@ class StudentController extends Controller
                 'classroom.shift',
                 'classroom.section',
                 'capacityOverrideBy',
+                'fourthSubject.academicSubject.subject',
             ])->latest('id'),
             'enrollmentHistories' => fn ($q) => $q->with([
                 'academicYear',
@@ -101,8 +103,11 @@ class StudentController extends Controller
             ])->latest('id'),
         ]);
 
+        $currentEnrollment = $student->enrollments->firstWhere('status', Enrollment::STATUS_ACTIVE);
+
         $response = response()->view('admin.students.show', [
             'student' => $student,
+            'currentEnrollment' => $currentEnrollment,
         ]);
 
         if (session()->has('temporary_credentials') || session()->has('guardian_temporary_credentials')) {

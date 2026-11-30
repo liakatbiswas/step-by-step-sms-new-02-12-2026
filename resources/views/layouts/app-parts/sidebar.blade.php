@@ -199,6 +199,24 @@
                     </svg>
                     <span>{{ __('Classrooms') }}</span>
                 </a>
+
+                @can('subjects.manage')
+                    <a href="{{ route('admin.subjects.index') }}"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.subjects.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                        <span>{{ __('Subject Catalog') }}</span>
+                    </a>
+                    <a href="{{ route('admin.academic-subjects.index') }}"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.academic-subjects.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                        <span>{{ __('Academic Subjects') }}</span>
+                    </a>
+                @endcan
+
+                @can('students.manage-fourth-subject')
+                    <a href="{{ route('admin.fourth-subjects.index') }}"
+                       class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.fourth-subjects.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                        <span>{{ __('Fourth Subjects') }}</span>
+                    </a>
+                @endcan
             @endcan
             @can('users.verify')
                 <a href="{{ route('admin.contact-verifications.index') }}" @if (request()->routeIs('admin.contact-verifications.*')) aria-current="page" @endif

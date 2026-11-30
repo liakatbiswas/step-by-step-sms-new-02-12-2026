@@ -6,6 +6,7 @@ use App\Enums\AcademicGroup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Enrollment extends Model
 {
@@ -70,6 +71,11 @@ class Enrollment extends Model
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function fourthSubject(): HasOne
+    {
+        return $this->hasOne(StudentFourthSubject::class);
     }
 
     public function scopeActive(Builder $query): Builder
