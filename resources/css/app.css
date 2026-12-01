@@ -1,16 +1,13 @@
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-700.css';
-@import '@fontsource/inter/latin-800.css';
-@import '@fontsource/poppins/latin-500.css';
-@import '@fontsource/poppins/latin-600.css';
-@import '@fontsource/poppins/latin-700.css';
-@import '@fontsource/poppins/latin-800.css';
 @import '@fontsource/noto-sans-bengali/bengali-400.css';
 @import '@fontsource/noto-sans-bengali/bengali-500.css';
 @import '@fontsource/noto-sans-bengali/bengali-600.css';
 @import '@fontsource/noto-sans-bengali/bengali-700.css';
+@import '@fontsource/noto-sans-bengali/bengali-800.css';
+@import '@fontsource/noto-sans-bengali/latin-400.css';
+@import '@fontsource/noto-sans-bengali/latin-500.css';
+@import '@fontsource/noto-sans-bengali/latin-600.css';
+@import '@fontsource/noto-sans-bengali/latin-700.css';
+@import '@fontsource/noto-sans-bengali/latin-800.css';
 
 @import 'tailwindcss';
 
@@ -20,9 +17,8 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Inter', 'Noto Sans Bengali', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-display: 'Poppins', 'Inter', 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
 }
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -41,7 +37,7 @@ html.dark {
 }
 
 body {
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-family: 'Noto Sans Bengali', ui-sans-serif, system-ui, sans-serif;
     overflow-x: clip;
 }
 

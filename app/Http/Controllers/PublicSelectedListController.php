@@ -63,9 +63,10 @@ class PublicSelectedListController extends Controller
             'tempDir' => $tempDir,
             'fontDir' => array_merge($defaultConfig['fontDir'], [storage_path('fonts')]),
             'fontdata' => $defaultFontConfig['fontdata'] + [
-                // Kalpurush provides Bengali glyphs for student names in the PDF.
-                'kalpurush' => [
-                    'R' => 'kalpurush.ttf',
+                // Noto Sans Bengali (OFL) keeps web and PDF typography identical.
+                'notobengali' => [
+                    'R' => 'NotoSansBengali-Regular.ttf',
+                    'B' => 'NotoSansBengali-Bold.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],

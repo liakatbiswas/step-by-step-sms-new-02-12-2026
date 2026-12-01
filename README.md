@@ -53,6 +53,16 @@ npm run build            # or `npm run dev` for watch mode
 - Mail driver: `log` — no real emails are sent yet
 - `APP_URL` is set to `https://sms.test` in `.env.example`
 
+## Fonts
+
+- The UI and generated PDFs both use **Noto Sans Bengali** (SIL Open Font License 1.1).
+- UI: bundled via `@fontsource/noto-sans-bengali` (Bengali + Latin subsets, weights 400–800).
+- PDF: static TTF files live in `storage/fonts/` (`NotoSansBengali-Regular.ttf`,
+  `NotoSansBengali-Bold.ttf`); license: `NotoSansBengali-OFL.txt`.
+  Source: `notofonts/noto-fonts` commit `05f324b4` — `hinted/ttf/NotoSansBengali`.
+  This pinned 2020 build is used because mPDF 8.x cannot parse the newer
+  GPOS Lookup Type 5 Format 3 tables found in current Noto releases.
+
 ## Tests
 
 ```bash
