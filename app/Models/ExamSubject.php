@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ExamSubject extends Model
 {
@@ -58,6 +59,11 @@ class ExamSubject extends Model
     public function academicSubject(): BelongsTo
     {
         return $this->belongsTo(AcademicSubject::class);
+    }
+
+    public function marks(): HasMany
+    {
+        return $this->hasMany(Mark::class);
     }
 
     public function hasWritten(): bool

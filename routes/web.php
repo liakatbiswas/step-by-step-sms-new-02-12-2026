@@ -28,6 +28,8 @@ use App\Http\Controllers\Attendance\AttendanceController;
 use App\Http\Controllers\Dashboard\PasswordChangeRequiredController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
+use App\Http\Controllers\Marks\MarkEntryController;
+use App\Http\Controllers\Marks\MarkReviewController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
 use App\Http\Controllers\PublicSelectedListController;
@@ -270,6 +272,30 @@ Route::middleware(['auth'])->group(function () {
 
         Route::middleware('permission:attendance.correct')->group(function () {
             Route::patch('/{attendance}/correct', [AttendanceController::class, 'correct'])->name('correct');
+        });
+    });
+
+    // Step 23: Scoped Teacher Mark Entry & Verification/Approval Workflow
+    Route::prefix('marks')->name('marks.')->group(function () {
+        Route::middleware('permission:marks.enter|marks.manage-all')->group(function () {
+            Route::get('/', [MarkEntryController::class, 'index'])->name('index');
+            Route::get('/entry/{exam}/{classroom}/{examSubject}', [MarkEntryController::class, 'entry'])->name('entry');
+            Route::post('/entry/{exam}/{classroom}/{examSubject}/save', [MarkEntryController::class, 'save'])->name('save');
+            Route::post('/entry/{exam}/{classroom}/{examSubject}/submit', [MarkEntryController::class, 'submit'])->name('submit');
+        });
+
+        Route::middleware('permission:marks.verify|marks.approve|marks.manage-all')->group(function () {
+            Route::get('/review', [MarkReviewController::class, 'index'])->name('review.index');
+            Route::get('/review/{markSheet}', [MarkReviewController::class, 'show'])->name('review.show');
+            Route::post('/review/{markSheet}/return', [MarkReviewController::class, 'returnToDraft'])->name('review.return');
+        });
+
+        Route::middleware('permission:marks.verify')->group(function () {
+            Route::post('/review/{markSheet}/verify', [MarkReviewController::class, 'verify'])->name('review.verify');
+        });
+
+        Route::middleware('permission:marks.approve')->group(function () {
+            Route::post('/review/{markSheet}/approve', [MarkReviewController::class, 'approve'])->name('review.approve');
         });
     });
 });

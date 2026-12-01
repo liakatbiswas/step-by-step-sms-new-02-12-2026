@@ -131,6 +131,12 @@ class SyncExamSubjectsAction
                 ->get();
 
             foreach ($toRemove as $item) {
+                if ($item->marks()->exists()) {
+                    throw ValidationException::withMessages([
+                        "subjects.{$item->academic_subject_id}" => __('Cannot remove a subject that already has marks recorded.'),
+                    ]);
+                }
+
                 $item->delete();
                 $removed++;
             }

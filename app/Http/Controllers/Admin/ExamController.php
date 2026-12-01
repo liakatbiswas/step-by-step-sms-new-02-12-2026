@@ -210,6 +210,10 @@ class ExamController extends Controller
 
     public function destroy(Exam $exam): RedirectResponse
     {
+        if ($exam->markSheets()->exists()) {
+            return back()->with('error', __('Cannot delete this exam because marks have already been recorded for it.'));
+        }
+
         $yearId = $exam->academic_year_id;
         $classId = $exam->school_class_id;
 

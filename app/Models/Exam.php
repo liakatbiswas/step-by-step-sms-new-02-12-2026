@@ -54,6 +54,11 @@ class Exam extends Model
         return $this->hasMany(ExamSubject::class);
     }
 
+    public function markSheets(): HasMany
+    {
+        return $this->hasMany(MarkSheet::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
