@@ -48,6 +48,7 @@ return [
         'attendance.take' => 'Take daily attendance for assigned classroom',
         'attendance.manage-all' => 'View and take attendance for any classroom',
         'attendance.correct' => 'Correct saved attendance with a reason',
+        'exams.manage' => 'Manage exams, exam components and pass rules',
     ],
 
     'groups' => [
@@ -60,5 +61,6 @@ return [
         'enrollments' => 'Enrollments & Transfers',
         'guardians' => 'Guardians',
         'attendance' => 'Attendance',
+        'exams' => 'Exams',
     ],
 ];

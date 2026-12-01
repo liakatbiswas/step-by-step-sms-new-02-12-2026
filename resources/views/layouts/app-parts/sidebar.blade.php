@@ -133,6 +133,18 @@
                 </a>
             @endcan
 
+            @can('exams.manage')
+                <a href="{{ route('admin.exams.index') }}"
+                   class="nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.exams.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                        <rect x="9" y="3" width="6" height="4" rx="1" />
+                        <path d="m9 14 2 2 4-4" />
+                    </svg>
+                    <span class="sidebar-label">{{ __('Exams') }}</span>
+                </a>
+            @endcan
+
             {{-- Academic Setting dropdown --}}
             @if (auth()->user()->can('academics.manage') ||
                     auth()->user()->can('subjects.manage') ||

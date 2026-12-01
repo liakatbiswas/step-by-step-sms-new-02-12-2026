@@ -60,6 +60,11 @@ class AcademicSubject extends Model
         return $this->hasMany(StudentFourthSubject::class);
     }
 
+    public function examSubjects(): HasMany
+    {
+        return $this->hasMany(ExamSubject::class);
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

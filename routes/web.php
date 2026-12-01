@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ExamController;
+use App\Http\Controllers\Admin\ExamSubjectController;
 use App\Http\Controllers\Admin\FourthSubjectController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\OldStudentController;
@@ -121,6 +123,19 @@ Route::middleware(['auth'])->group(function () {
                 ->name('fourth-subjects.index');
             Route::post('fourth-subjects/sync', [FourthSubjectController::class, 'sync'])
                 ->name('fourth-subjects.sync');
+        });
+
+        // Step 22: Exams, Exam Components & Pass Rules
+        Route::middleware('permission:exams.manage')->group(function () {
+            Route::resource('exams', ExamController::class)->except(['show']);
+            Route::patch('exams/{exam}/toggle-mark-entry', [ExamController::class, 'toggleMarkEntry'])
+                ->name('exams.toggle-mark-entry');
+            Route::get('exams/{exam}/subjects', [ExamSubjectController::class, 'edit'])
+                ->name('exams.subjects.edit');
+            Route::put('exams/{exam}/subjects', [ExamSubjectController::class, 'update'])
+                ->name('exams.subjects.update');
+            Route::post('exams/{exam}/subjects/copy', [ExamSubjectController::class, 'copy'])
+                ->name('exams.subjects.copy');
         });
 
         // Admission Application Review & Selection
