@@ -13,24 +13,14 @@ class AttendancePermissionSeeder extends Seeder
     {
         app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        $takePermission = Permission::firstOrCreate([
-            'name' => 'attendance.take',
-            'guard_name' => 'web',
-        ]);
-
-        Permission::firstOrCreate([
-            'name' => 'attendance.manage-all',
-            'guard_name' => 'web',
-        ]);
-
-        Permission::firstOrCreate([
-            'name' => 'attendance.correct',
-            'guard_name' => 'web',
-        ]);
+        // Permissions are created from config/permissions.php by RolesAndSuperAdminSeeder.
+        $takePermission = Permission::where('name', 'attendance.take')
+            ->where('guard_name', 'web')
+            ->first();
 
         $teacherRole = Role::where('name', 'teacher')->where('guard_name', 'web')->first();
 
-        if ($teacherRole && ! $teacherRole->hasPermissionTo($takePermission)) {
+        if ($teacherRole && $takePermission && ! $teacherRole->hasPermissionTo($takePermission)) {
             $teacherRole->givePermissionTo($takePermission);
         }
 
