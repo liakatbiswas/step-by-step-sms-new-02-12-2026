@@ -95,6 +95,13 @@
                     <span>{{ __('Mark Verification') }}</span>
                 </a>
             @endif
+
+            @can('teacher.view-assigned')
+                <a href="{{ route('teacher.results.index') }}"
+                   class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('teacher.results.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <span>{{ __('Published Results') }}</span>
+                </a>
+            @endcan
             <!-- Students dropdown -->
             <button id="students-toggle" type="button" data-submenu-toggle :aria-expanded="openSubmenu === 'students'"
                 @click="toggleSubmenu('students')" aria-controls="students-submenu"
@@ -158,6 +165,16 @@
                     <span class="sidebar-label">{{ __('Exams') }}</span>
                 </a>
             @endcan
+
+            @if (auth()->user()->can('results.manage') || auth()->user()->can('results.publish'))
+                <a href="{{ route('admin.result-schemes.index') }}"
+                   class="nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('admin.result-schemes.*', 'admin.results.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19h16M4 15l4-4 4 4 4-6 4 3" />
+                    </svg>
+                    <span class="sidebar-label">{{ __('Results & Merit') }}</span>
+                </a>
+            @endif
 
             {{-- Academic Setting dropdown --}}
             @if (auth()->user()->can('academics.manage') ||
@@ -349,6 +366,20 @@
             </a>
         </div>
         </nav>
+
+        @role('student')
+            <a href="{{ route('student.results.index') }}"
+               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('student.results.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                <span>{{ __('My Results') }}</span>
+            </a>
+        @endrole
+
+        @role('guardian')
+            <a href="{{ route('guardian.results.index') }}"
+               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('guardian.results.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                <span>{{ __('Ward Results') }}</span>
+            </a>
+        @endrole
 
         <p
             class="sidebar-label sidebar-extra mt-6 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">

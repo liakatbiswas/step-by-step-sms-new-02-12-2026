@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\ExamSubjectController;
 use App\Http\Controllers\Admin\FourthSubjectController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\OldStudentController;
+use App\Http\Controllers\Admin\ResultPublicationController;
+use App\Http\Controllers\Admin\ResultSchemeController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SectionController;
@@ -30,6 +32,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Marks\MarkEntryController;
 use App\Http\Controllers\Marks\MarkReviewController;
+use App\Http\Controllers\Portal\PublishedResultController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
 use App\Http\Controllers\PublicSelectedListController;
@@ -249,6 +252,29 @@ Route::middleware(['auth'])->group(function () {
             Route::resource('roles', RoleController::class)->except('show');
         });
 
+    // Step 24: Result Schemes, Calculation, Approval & Publication
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('permission:results.manage')->group(function () {
+            Route::resource('result-schemes', ResultSchemeController::class)->except(['show']);
+            Route::post('result-schemes/{resultScheme}/calculate', [ResultPublicationController::class, 'calculate'])
+                ->name('result-schemes.calculate');
+        });
+
+        Route::middleware('permission:results.manage|results.publish')->group(function () {
+            Route::get('results/{resultPublication}', [ResultPublicationController::class, 'show'])
+                ->name('results.show');
+            Route::get('results/{resultPublication}/students/{studentResult}', [ResultPublicationController::class, 'studentResult'])
+                ->name('results.student');
+        });
+
+        Route::middleware('permission:results.publish')->group(function () {
+            Route::post('results/{resultPublication}/approve', [ResultPublicationController::class, 'approve'])
+                ->name('results.approve');
+            Route::post('results/{resultPublication}/publish', [ResultPublicationController::class, 'publish'])
+                ->name('results.publish');
+        });
+    });
+
     Route::prefix('admin/settings/admission')
         ->name('admin.settings.admission.')
         ->middleware('can:admission.manage')
@@ -297,5 +323,21 @@ Route::middleware(['auth'])->group(function () {
         Route::middleware('permission:marks.approve')->group(function () {
             Route::post('/review/{markSheet}/approve', [MarkReviewController::class, 'approve'])->name('review.approve');
         });
+    });
+
+    // Step 24: Published Results Portals (§44)
+    Route::middleware('role:student')->prefix('my-results')->name('student.results.')->group(function () {
+        Route::get('/', [PublishedResultController::class, 'studentIndex'])->name('index');
+        Route::get('/{studentResult}', [PublishedResultController::class, 'studentShow'])->name('show');
+    });
+
+    Route::middleware('role:guardian')->prefix('guardian/results')->name('guardian.results.')->group(function () {
+        Route::get('/', [PublishedResultController::class, 'guardianIndex'])->name('index');
+        Route::get('/{studentResult}', [PublishedResultController::class, 'guardianShow'])->name('show');
+    });
+
+    Route::middleware('permission:teacher.view-assigned')->prefix('teacher/results')->name('teacher.results.')->group(function () {
+        Route::get('/', [PublishedResultController::class, 'teacherIndex'])->name('index');
+        Route::get('/{studentResult}', [PublishedResultController::class, 'teacherShow'])->name('show');
     });
 });
