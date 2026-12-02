@@ -85,6 +85,11 @@
             @if (auth()->user()->can('marks.enter') || auth()->user()->can('marks.manage-all'))
                 <a href="{{ route('marks.index') }}"
                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('marks.index', 'marks.entry') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
                     <span>{{ __('Mark Entry') }}</span>
                 </a>
             @endif
@@ -92,6 +97,12 @@
             @if (auth()->user()->can('marks.verify') || auth()->user()->can('marks.approve') || auth()->user()->can('marks.manage-all'))
                 <a href="{{ route('marks.review.index') }}"
                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('marks.review.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="5" y="4" width="14" height="17" rx="2" />
+                        <path d="M9 3h6v3H9z" />
+                        <path d="m9 14 2 2 4-4" />
+                    </svg>
                     <span>{{ __('Mark Verification') }}</span>
                 </a>
             @endif
@@ -99,6 +110,12 @@
             @can('teacher.view-assigned')
                 <a href="{{ route('teacher.results.index') }}"
                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('teacher.results.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <path d="M14 2v6h6" />
+                        <path d="M8 17v-3M12 17v-6M16 17v-4" />
+                    </svg>
                     <span>{{ __('Published Results') }}</span>
                 </a>
             @endcan
@@ -181,6 +198,11 @@
                     href="{{ route('admin.promotions.index') }}"
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('admin.promotions.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}"
                 >
+                    <svg class="h-4.5 w-4.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 17l6-6 4 4 8-8" />
+                        <path d="M15 7h6v6" />
+                    </svg>
                     <span>{{ __('Promotions') }}</span>
                 </a>
             @endcanany
