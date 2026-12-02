@@ -71,7 +71,7 @@
                         </div>
                         @if ($application->photo_path)
                             <img
-                                src="{{ asset('storage/'.$application->photo_path) }}"
+                                src="{{ private_photo_url($application->photo_path) }}"
                                 alt="{{ $application->student_name_en }}"
                                 class="h-20 w-20 rounded-xl border border-slate-200 object-cover dark:border-slate-700"
                             />

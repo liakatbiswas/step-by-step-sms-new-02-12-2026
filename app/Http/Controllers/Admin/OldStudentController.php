@@ -67,13 +67,13 @@ class OldStudentController extends Controller
         CreateOldStudentAction $createAction
     ): RedirectResponse {
         $photoPath = $request->hasFile('photo')
-            ? $request->file('photo')->store('students/photos', 'public')
+            ? $request->file('photo')->store('students/photos', 'local')
             : null;
         $fatherPhotoPath = $request->hasFile('father_photo')
-            ? $request->file('father_photo')->store('students/parents', 'public')
+            ? $request->file('father_photo')->store('students/parents', 'local')
             : null;
         $motherPhotoPath = $request->hasFile('mother_photo')
-            ? $request->file('mother_photo')->store('students/parents', 'public')
+            ? $request->file('mother_photo')->store('students/parents', 'local')
             : null;
 
         $payload = array_merge($request->validated(), [
@@ -85,7 +85,7 @@ class OldStudentController extends Controller
             $result = $createAction->execute($payload, $photoPath, $request->user());
         } catch (Throwable $e) {
             foreach (array_filter([$photoPath, $fatherPhotoPath, $motherPhotoPath]) as $uploaded) {
-                Storage::disk('public')->delete($uploaded);
+                Storage::disk('local')->delete($uploaded);
             }
 
             throw $e;

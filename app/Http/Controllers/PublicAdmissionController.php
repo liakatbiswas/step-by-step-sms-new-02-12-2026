@@ -56,14 +56,14 @@ class PublicAdmissionController extends Controller
         $schoolClass = SchoolClass::query()->active()->findOrFail($validated['school_class_id']);
 
         $photoPath = $request->hasFile('photo')
-            ? $request->file('photo')->store('admissions/photos', 'public')
+            ? $request->file('photo')->store('admissions/photos', 'local')
             : null;
 
         $fatherPhoto = $request->hasFile('father_photo')
-            ? $request->file('father_photo')->store('admissions/parents', 'public')
+            ? $request->file('father_photo')->store('admissions/parents', 'local')
             : null;
         $motherPhoto = $request->hasFile('mother_photo')
-            ? $request->file('mother_photo')->store('admissions/parents', 'public')
+            ? $request->file('mother_photo')->store('admissions/parents', 'local')
             : null;
 
         $applicationNumber = $numberGenerator->generateForYear($academicYear->year);
@@ -124,9 +124,14 @@ class PublicAdmissionController extends Controller
     {
         $application->load(['academicYear', 'schoolClass', 'preferredShift']);
 
+        $photoUrl = $application->photo_path
+            ? private_photo_url($application->photo_path, 15)
+            : null;
+
         return response()
             ->view('public.admission.receipt', [
                 'application' => $application,
+                'photoUrl' => $photoUrl,
             ])
             ->header('Cache-Control', 'no-store, private');
     }

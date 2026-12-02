@@ -132,25 +132,25 @@ class AdmissionApplicationController extends Controller
 
         if ($request->hasFile('photo')) {
             if ($photoPath) {
-                Storage::disk('public')->delete($photoPath);
+                Storage::disk('local')->delete($photoPath);
             }
-            $photoPath = $request->file('photo')->store('admissions/photos', 'public');
+            $photoPath = $request->file('photo')->store('admissions/photos', 'local');
         }
 
         $fatherPhoto = $admissionApplication->father_photo;
         if ($request->hasFile('father_photo')) {
             if ($fatherPhoto) {
-                Storage::disk('public')->delete($fatherPhoto);
+                Storage::disk('local')->delete($fatherPhoto);
             }
-            $fatherPhoto = $request->file('father_photo')->store('admissions/parents', 'public');
+            $fatherPhoto = $request->file('father_photo')->store('admissions/parents', 'local');
         }
 
         $motherPhoto = $admissionApplication->mother_photo;
         if ($request->hasFile('mother_photo')) {
             if ($motherPhoto) {
-                Storage::disk('public')->delete($motherPhoto);
+                Storage::disk('local')->delete($motherPhoto);
             }
-            $motherPhoto = $request->file('mother_photo')->store('admissions/parents', 'public');
+            $motherPhoto = $request->file('mother_photo')->store('admissions/parents', 'local');
         }
 
         $updateData = [

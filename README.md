@@ -30,6 +30,10 @@ php artisan db:seed      # optional: creates test@example.com
 npm run build            # or `npm run dev` for watch mode
 ```
 
+After deploying this update to an installation that already has student or
+admission photos, run `php artisan photos:secure-student-records` to move those
+existing files out of public storage. New uploads are stored privately.
+
 ## Running locally
 
 - Laravel Herd: open `https://sms.test`

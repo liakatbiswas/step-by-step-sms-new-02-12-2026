@@ -48,9 +48,9 @@
                     </div>
                 </div>
 
-                @if ($application->photo_path)
+                @if ($photoUrl)
                     <img
-                        src="{{ asset('storage/'.$application->photo_path) }}"
+                        src="{{ $photoUrl }}"
                         alt="{{ $application->student_name_en }}"
                         class="h-24 w-24 rounded-lg border border-slate-300 object-cover"
                     >

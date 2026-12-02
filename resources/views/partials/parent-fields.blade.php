@@ -67,7 +67,7 @@
                 </label>
                 <input type="file" id="father_photo" name="father_photo" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:border-0 file:bg-slate-100 file:px-3 file:py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
                 @if ($record?->father_photo)
-                    <img src="{{ asset('storage/'.$record->father_photo) }}" alt="Father photo" class="mt-2 h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
+                    <img src="{{ private_photo_url($record->father_photo) }}" alt="Father photo" class="mt-2 h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
                 @endif
                 @error('father_photo')<p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
             </div>
@@ -138,7 +138,7 @@
                 </label>
                 <input type="file" id="mother_photo" name="mother_photo" accept="image/jpeg,image/png,image/webp" class="block w-full rounded-lg border border-slate-300 bg-white text-sm text-slate-700 file:mr-3 file:border-0 file:bg-slate-100 file:px-3 file:py-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" />
                 @if ($record?->mother_photo)
-                    <img src="{{ asset('storage/'.$record->mother_photo) }}" alt="Mother photo" class="mt-2 h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
+                    <img src="{{ private_photo_url($record->mother_photo) }}" alt="Mother photo" class="mt-2 h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
                 @endif
                 @error('mother_photo')<p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>@enderror
             </div>

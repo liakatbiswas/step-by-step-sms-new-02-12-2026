@@ -123,7 +123,7 @@
                         </p>
                     </div>
                     @if ($student->photo_path)
-                        <img src="{{ asset('storage/'.$student->photo_path) }}" alt="{{ $student->student_name_en }}" class="h-20 w-20 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
+                        <img src="{{ private_photo_url($student->photo_path) }}" alt="{{ $student->student_name_en }}" class="h-20 w-20 rounded-xl border border-slate-200 object-cover dark:border-slate-700" />
                     @endif
                 </div>
 
@@ -245,7 +245,7 @@
                         <div class="mb-3 flex items-center justify-between">
                             <h3 class="font-bold text-slate-900 dark:text-white">{{ __('Father\'s Information') }}</h3>
                             @if ($p->father_photo)
-                                <img src="{{ asset('storage/'.$p->father_photo) }}" alt="Father" class="h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
+                                <img src="{{ private_photo_url($p->father_photo) }}" alt="Father" class="h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
                             @endif
                         </div>
                         <dl class="space-y-1.5 text-xs">
@@ -264,7 +264,7 @@
                         <div class="mb-3 flex items-center justify-between">
                             <h3 class="font-bold text-slate-900 dark:text-white">{{ __('Mother\'s Information') }}</h3>
                             @if ($p->mother_photo)
-                                <img src="{{ asset('storage/'.$p->mother_photo) }}" alt="Mother" class="h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
+                                <img src="{{ private_photo_url($p->mother_photo) }}" alt="Mother" class="h-12 w-12 rounded-lg border border-slate-200 object-cover dark:border-slate-700" />
                             @endif
                         </div>
                         <dl class="space-y-1.5 text-xs">

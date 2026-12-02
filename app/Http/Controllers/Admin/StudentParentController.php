@@ -30,17 +30,17 @@ class StudentParentController extends Controller
         $fatherPhoto = $existing?->father_photo;
         if ($request->hasFile('father_photo')) {
             if ($fatherPhoto && str_starts_with($fatherPhoto, 'students/parents/')) {
-                Storage::disk('public')->delete($fatherPhoto);
+                Storage::disk('local')->delete($fatherPhoto);
             }
-            $fatherPhoto = $request->file('father_photo')->store('students/parents', 'public');
+            $fatherPhoto = $request->file('father_photo')->store('students/parents', 'local');
         }
 
         $motherPhoto = $existing?->mother_photo;
         if ($request->hasFile('mother_photo')) {
             if ($motherPhoto && str_starts_with($motherPhoto, 'students/parents/')) {
-                Storage::disk('public')->delete($motherPhoto);
+                Storage::disk('local')->delete($motherPhoto);
             }
-            $motherPhoto = $request->file('mother_photo')->store('students/parents', 'public');
+            $motherPhoto = $request->file('mother_photo')->store('students/parents', 'local');
         }
 
         StudentParent::updateOrCreate(
