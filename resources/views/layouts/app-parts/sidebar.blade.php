@@ -176,6 +176,15 @@
                 </a>
             @endif
 
+            @canany(['promotions.manage', 'promotions.exceptional'])
+                <a
+                    href="{{ route('admin.promotions.index') }}"
+                    class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('admin.promotions.*') ? 'bg-indigo-50 text-indigo-700' : 'text-slate-700 hover:bg-slate-100' }}"
+                >
+                    <span>{{ __('Promotions') }}</span>
+                </a>
+            @endcanany
+
             {{-- Academic Setting dropdown --}}
             @if (auth()->user()->can('academics.manage') ||
                     auth()->user()->can('subjects.manage') ||

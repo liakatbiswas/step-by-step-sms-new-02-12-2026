@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ExamSubjectController;
 use App\Http\Controllers\Admin\FourthSubjectController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\OldStudentController;
+use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\ResultCorrectionController;
 use App\Http\Controllers\Admin\ResultPublicationController;
 use App\Http\Controllers\Admin\ResultSchemeController;
@@ -293,6 +294,18 @@ Route::middleware(['auth'])->group(function () {
                 ->name('results.approve');
             Route::post('results/{resultPublication}/publish', [ResultPublicationController::class, 'publish'])
                 ->name('results.publish');
+        });
+    });
+
+    // Promotions & Next Academic Year Enrollments
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::middleware('permission:promotions.manage|promotions.exceptional')->group(function () {
+            Route::get('/promotions', [PromotionController::class, 'index'])
+                ->name('promotions.index');
+            Route::get('/promotions/history', [PromotionController::class, 'history'])
+                ->name('promotions.history');
+            Route::post('/promotions/enrollments/{enrollment}', [PromotionController::class, 'store'])
+                ->name('promotions.store');
         });
     });
 

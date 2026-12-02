@@ -67,6 +67,11 @@ class Student extends Model
             ->latestOfMany('id');
     }
 
+    public function promotions(): HasMany
+    {
+        return $this->hasMany(Promotion::class)->latest('approved_at');
+    }
+
     public function enrollmentHistories(): HasMany
     {
         return $this->hasMany(EnrollmentHistory::class)->latest('id');

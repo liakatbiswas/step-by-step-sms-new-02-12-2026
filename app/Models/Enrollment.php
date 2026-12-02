@@ -78,6 +78,11 @@ class Enrollment extends Model
         return $this->hasOne(StudentFourthSubject::class);
     }
 
+    public function promotion(): HasOne
+    {
+        return $this->hasOne(Promotion::class, 'source_enrollment_id');
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_ACTIVE);
