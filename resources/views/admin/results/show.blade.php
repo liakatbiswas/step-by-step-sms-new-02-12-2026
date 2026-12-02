@@ -41,8 +41,22 @@
                         </form>
                     @endif
                 @endcan
+
+                {{-- Header action button --}}
+                <a
+                    href="{{ route('admin.results.correction-logs', ['publication_id' => $resultPublication->id]) }}"
+                    class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                >
+                    {{ __('Correction History') }}
+                </a>
             </div>
         </div>
+
+        @if ($resultPublication->correctionLogs()->exists() && $resultPublication->status !== \App\Enums\ResultPublicationStatus::Published)
+            <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                {{ __('Marks were corrected after publication. Please review the recalculated merit list, then Re-Approve and Re-Publish.') }}
+            </div>
+        @endif
 
         @if (session('status'))
             <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200">

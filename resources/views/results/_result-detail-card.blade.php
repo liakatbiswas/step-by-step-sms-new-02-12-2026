@@ -1,4 +1,20 @@
 <div class="space-y-5">
+    <div class="flex flex-wrap items-center justify-end gap-2 mb-4">
+        <a
+            href="{{ route('marksheets.print', $studentResult) }}"
+            target="_blank"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        >
+            {{ __('Print Marksheet') }}
+        </a>
+        <a
+            href="{{ route('marksheets.pdf', $studentResult) }}"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+        >
+            {{ __('Download PDF') }}
+        </a>
+    </div>
+
     {{-- Header Summary Card --}}
     <div class="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

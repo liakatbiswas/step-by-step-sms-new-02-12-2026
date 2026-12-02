@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\ExamSubjectController;
 use App\Http\Controllers\Admin\FourthSubjectController;
 use App\Http\Controllers\Admin\GuardianController;
 use App\Http\Controllers\Admin\OldStudentController;
+use App\Http\Controllers\Admin\ResultCorrectionController;
 use App\Http\Controllers\Admin\ResultPublicationController;
 use App\Http\Controllers\Admin\ResultSchemeController;
 use App\Http\Controllers\Admin\RoleController;
@@ -32,6 +33,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Marks\MarkEntryController;
 use App\Http\Controllers\Marks\MarkReviewController;
+use App\Http\Controllers\MarksheetController;
 use App\Http\Controllers\Portal\PublishedResultController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
@@ -71,6 +73,12 @@ Route::middleware(['auth'])->group(function () {
     // Password Change Required
     Route::get('/password/change-required', PasswordChangeRequiredController::class)
         ->name('password.change.required');
+
+    // Marksheet Print & Bengali mPDF Download (authorized inside MarksheetPdfService)
+    Route::get('/marksheets/{studentResult}/print', [MarksheetController::class, 'print'])
+        ->name('marksheets.print');
+    Route::get('/marksheets/{studentResult}/pdf', [MarksheetController::class, 'pdf'])
+        ->name('marksheets.pdf');
 
     // Admin Routess
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -258,6 +266,19 @@ Route::middleware(['auth'])->group(function () {
             Route::resource('result-schemes', ResultSchemeController::class)->except(['show']);
             Route::post('result-schemes/{resultScheme}/calculate', [ResultPublicationController::class, 'calculate'])
                 ->name('result-schemes.calculate');
+        });
+
+        // Published Result Correction History (static path BEFORE results/{resultPublication}!)
+        Route::get('results/correction-logs', [ResultCorrectionController::class, 'logs'])
+            ->middleware('permission:results.manage|results.publish|results.correct-published')
+            ->name('results.correction-logs');
+
+        // Published Result Correction (requires dedicated results.correct-published permission)
+        Route::middleware('permission:results.correct-published')->group(function () {
+            Route::get('results/publications/{publication}/students/{studentResult}/correct', [ResultCorrectionController::class, 'edit'])
+                ->name('results.correct.edit');
+            Route::post('results/publications/{publication}/marks/{mark}/correct', [ResultCorrectionController::class, 'store'])
+                ->name('results.correct.store');
         });
 
         Route::middleware('permission:results.manage|results.publish')->group(function () {

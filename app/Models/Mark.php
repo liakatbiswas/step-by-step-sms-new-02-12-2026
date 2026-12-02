@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MarkEntryState;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Mark extends Model
 {
@@ -69,5 +70,11 @@ class Mark extends Model
     public function enteredBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'entered_by');
+    }
+
+    public function correctionLogs(): HasMany
+    {
+        return $this->hasMany(MarkCorrectionLog::class, 'mark_id')
+            ->latest('corrected_at');
     }
 }

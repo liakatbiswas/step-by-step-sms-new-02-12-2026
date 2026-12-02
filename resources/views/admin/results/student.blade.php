@@ -6,6 +6,16 @@
                class="text-sm text-slate-600 hover:underline dark:text-slate-300">
                 ← {{ __('Back to Merit List') }}
             </a>
+            @can('results.correct-published')
+                @if ($resultPublication->status === \App\Enums\ResultPublicationStatus::Published || $resultPublication->correctionLogs()->exists())
+                    <a
+                        href="{{ route('admin.results.correct.edit', [$resultPublication, $studentResult]) }}"
+                        class="inline-flex items-center rounded-lg bg-amber-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-amber-700"
+                    >
+                        {{ __('Correct Published Marks') }}
+                    </a>
+                @endif
+            @endcan
         </div>
 
         @include('results._result-detail-card', ['studentResult' => $studentResult])

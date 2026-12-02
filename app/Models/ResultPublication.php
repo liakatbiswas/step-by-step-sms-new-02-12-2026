@@ -72,4 +72,10 @@ class ResultPublication extends Model
     {
         return $this->status === ResultPublicationStatus::Published;
     }
+
+    public function correctionLogs(): HasMany
+    {
+        return $this->hasMany(MarkCorrectionLog::class, 'result_publication_id')
+            ->latest('corrected_at');
+    }
 }

@@ -25,13 +25,27 @@ use Illuminate\Validation\ValidationException;
 
 class CalculateResultPublicationAction
 {
-    public function execute(ResultScheme $scheme, User $actor): ResultPublication
-    {
+    public function execute(
+        ResultScheme $scheme,
+        User $actor,
+        ?string $note = null,
+        bool $allowPublishedRecalculation = false,
+    ): ResultPublication {
         $scheme->load([
-            'schoolClass',
             'academicYear',
-            'schemeExams.exam.examSubjects.academicSubject.subject',
+            'schoolClass',
+            'schemeExams.exam',
+            'publication',
         ]);
+
+        if (
+            ! $allowPublishedRecalculation
+            && $scheme->publication?->status === ResultPublicationStatus::Published
+        ) {
+            throw ValidationException::withMessages([
+                'result_scheme' => __('Published results cannot be recalculated directly. Use the published result correction workflow instead.'),
+            ]);
+        }
 
         if ($scheme->schemeExams->isEmpty()) {
             throw ValidationException::withMessages([

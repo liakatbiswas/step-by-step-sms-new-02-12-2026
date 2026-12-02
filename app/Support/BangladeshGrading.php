@@ -22,6 +22,24 @@ class BangladeshGrading
         };
     }
 
+    /**
+     * Standard NCTB / Bangladesh secondary grading scale for marksheet legends.
+     *
+     * @return array<int, array{range: string, letter: string, gp: string}>
+     */
+    public static function scale(): array
+    {
+        return [
+            ['range' => '80 - 100', 'letter' => 'A+', 'gp' => '5.00'],
+            ['range' => '70 - 79',  'letter' => 'A',  'gp' => '4.00'],
+            ['range' => '60 - 69',  'letter' => 'A-', 'gp' => '3.50'],
+            ['range' => '50 - 59',  'letter' => 'B',  'gp' => '3.00'],
+            ['range' => '40 - 49',  'letter' => 'C',  'gp' => '2.00'],
+            ['range' => '33 - 39',  'letter' => 'D',  'gp' => '1.00'],
+            ['range' => '00 - 32',  'letter' => 'F',  'gp' => '0.00'],
+        ];
+    }
+
     public static function letterGradeFromGpa(float $gpa, bool $isPassed): string
     {
         if (! $isPassed) {
