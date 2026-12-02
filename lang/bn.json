@@ -855,5 +855,10 @@
     "Approved By": "অনুমোদনকারী",
     "Completed Studies": "পড়াশোনা সম্পন্ন",
     "Capacity Override": "আসন ওভাররাইড",
-    "No promotion records found.": "কোনো প্রমোশন রেকর্ড পাওয়া যায়নি।"
+    "No promotion records found.": "কোনো প্রমোশন রেকর্ড পাওয়া যায়নি।",
+    "Adjust Photo": "ছবি সম্পাদনা করুন",
+    "Drag the image to reposition, then zoom. The cropped square will be used as your photo.": "ছবিটি ড্র্যাগ করে সামঞ্জস্য করুন, তারপর জুম করুন। বর্গাকার ক্রপ করা অংশই আপনার ছবি হিসেবে ব্যবহার হবে।",
+    "Zoom": "জুম",
+    "Apply Photo": "ছবি প্রয়োগ করুন",
+    "The selected file could not be opened as an image.": "নির্বাচিত ফাইলটি ছবি হিসেবে খোলা যায়নি।"
 }

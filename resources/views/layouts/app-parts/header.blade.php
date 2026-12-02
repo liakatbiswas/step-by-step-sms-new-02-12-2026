@@ -57,8 +57,14 @@
                 class="flex items-center gap-2 rounded-lg p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800"
                 aria-label="{{ __('Open profile menu') }}" aria-haspopup="true" aria-controls="profile-menu"
                 @click="toggleMenu('profile')" :aria-expanded="openMenu === 'profile'">
-                <span
-                    class="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-indigo-500 to-purple-500 text-[11px] font-bold text-white">{{ Str::of(auth()->user()->name ?? 'User')->explode(' ')->map(fn($word) => mb_substr($word, 0, 1))->join('') }}</span>
+                @if (auth()->user()->avatar)
+                    <img src="{{ Storage::disk('public')->url(auth()->user()->avatar) }}"
+                         alt="{{ auth()->user()->name }}"
+                         class="h-8 w-8 rounded-full object-cover ring-1 ring-slate-200 dark:ring-slate-700">
+                @else
+                    <span
+                        class="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-indigo-500 to-purple-500 text-[11px] font-bold text-white">{{ Str::of(auth()->user()->name ?? 'User')->explode(' ')->filter()->take(3)->map(fn($word) => mb_substr($word, 0, 1))->join('') }}</span>
+                @endif
                 <span class="hidden text-left sm:block">
                     <span
                         class="block text-xs font-semibold leading-tight text-slate-800 dark:text-white">{{ auth()->user()->name ?? 'User' }}</span>
