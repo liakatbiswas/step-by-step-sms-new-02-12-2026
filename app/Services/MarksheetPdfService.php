@@ -79,7 +79,7 @@ class MarksheetPdfService
             'publication.resultScheme.academicYear',
             'publication.resultScheme.schoolClass',
             'publication.resultScheme.schemeExams.exam',
-            'publication.publisher',
+            'publication.publishedBy',
             'student.parents',
             'enrollment',
             'classroom.schoolClass',
