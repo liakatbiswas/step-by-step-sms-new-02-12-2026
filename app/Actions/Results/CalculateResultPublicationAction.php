@@ -111,7 +111,7 @@ class CalculateResultPublicationAction
         $enrollments = Enrollment::query()
             ->with(['student', 'classroom', 'fourthSubject'])
             ->where('academic_year_id', $scheme->academic_year_id)
-            ->where('is_active', true)
+            ->where('status', Enrollment::STATUS_ACTIVE)
             ->whereHas('classroom', fn ($q) => $q->where('school_class_id', $scheme->school_class_id))
             ->whereHas('student', fn ($q) => $q->where('status', StudentStatus::Studying->value))
             ->get();

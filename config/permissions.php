@@ -49,6 +49,10 @@ return [
         'attendance.manage-all' => 'View and take attendance for any classroom',
         'attendance.correct' => 'Correct saved attendance with a reason',
         'exams.manage' => 'Manage exams, exam components and pass rules',
+        'reports.students' => 'View office student reports and export CSV',
+        'audit-logs.view' => 'View central audit activity logs',
+        'teaching-assignments.manage' => 'Manage class teachers and teaching assignments',
+        'teacher.view-assigned' => 'View own assigned classrooms, students and results',
     ],
 
     'groups' => [
@@ -62,5 +66,7 @@ return [
         'guardians' => 'Guardians',
         'attendance' => 'Attendance',
         'exams' => 'Exams',
+        'reports' => 'Reports',
+        'audit-logs' => 'Audit Logs',
     ],
 ];

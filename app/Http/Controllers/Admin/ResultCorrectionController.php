@@ -141,8 +141,8 @@ class ResultCorrectionController extends Controller
         if ($search !== '') {
             $query->whereHas('student', function ($studentQuery) use ($search) {
                 $studentQuery->where('student_id', 'like', "%{$search}%")
-                    ->orWhere('name_en', 'like', "%{$search}%")
-                    ->orWhere('name_bn', 'like', "%{$search}%");
+                    ->orWhere('student_name_en', 'like', "%{$search}%")
+                    ->orWhere('student_name_bn', 'like', "%{$search}%");
             });
         }
 

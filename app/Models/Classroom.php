@@ -54,6 +54,11 @@ class Classroom extends Model
         return $this->belongsTo(User::class, 'class_teacher_id');
     }
 
+    public function teachingAssignments(): HasMany
+    {
+        return $this->hasMany(TeachingAssignment::class);
+    }
+
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class);

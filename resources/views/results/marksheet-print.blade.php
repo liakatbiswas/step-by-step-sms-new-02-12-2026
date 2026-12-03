@@ -103,9 +103,9 @@
                         <tr>
                             <td class="border border-slate-300 bg-slate-50 px-2.5 py-1.5 font-semibold">{{ __('Student Name') }}</td>
                             <td class="border border-slate-300 px-2.5 py-1.5 font-semibold">
-                                {{ $student->name_en }}
-                                @if ($student->name_bn)
-                                    <span class="text-slate-600 font-normal">({{ $student->name_bn }})</span>
+                                {{ $student->student_name_en }}
+                                @if ($student->student_name_bn)
+                                    <span class="text-slate-600 font-normal">({{ $student->student_name_bn }})</span>
                                 @endif
                             </td>
                         </tr>

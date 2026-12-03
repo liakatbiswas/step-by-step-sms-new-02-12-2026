@@ -5,7 +5,9 @@ use App\Http\Controllers\Admin\AcademicYearController;
 use App\Http\Controllers\Admin\AdmissionApplicationController;
 use App\Http\Controllers\Admin\AdmissionConfirmationController;
 use App\Http\Controllers\Admin\AdmissionSettingController;
+use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ClassroomController;
+use App\Http\Controllers\Admin\ClassTeacherController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExamController;
@@ -25,7 +27,9 @@ use App\Http\Controllers\Admin\StudentAcademicActionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudentGuardianController;
 use App\Http\Controllers\Admin\StudentParentController;
+use App\Http\Controllers\Admin\StudentReportController;
 use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\TeachingAssignmentController;
 use App\Http\Controllers\Admin\TemporaryPasswordResetController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Attendance\AttendanceController;
@@ -39,6 +43,7 @@ use App\Http\Controllers\Portal\PublishedResultController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
 use App\Http\Controllers\PublicSelectedListController;
+use App\Http\Controllers\Teacher\TeacherPortalController;
 use Illuminate\Support\Facades\Route;
 
 /** Public Routes */
@@ -83,6 +88,18 @@ Route::middleware(['auth'])->group(function () {
 
     // Admin Routess
     Route::prefix('admin')->name('admin.')->group(function () {
+        // Office Student Reports (Print & UTF-8 BOM CSV Export)
+        Route::middleware('permission:reports.students')->prefix('reports/students')->name('reports.students.')->group(function () {
+            Route::get('/', [StudentReportController::class, 'index'])->name('index');
+            Route::get('/print', [StudentReportController::class, 'print'])->name('print');
+            Route::get('/csv', [StudentReportController::class, 'exportCsv'])->name('csv');
+        });
+
+        // Centralized Audit Activity Log (§53)
+        Route::get('/audit-logs', [AuditLogController::class, 'index'])
+            ->middleware('permission:audit-logs.view')
+            ->name('audit-logs.index');
+
         // User Management
         Route::prefix('users')->name('users.')->controller(UserController::class)->group(function () {
             Route::get('/', 'index')->middleware('can:users.view')->name('index');
@@ -137,6 +154,25 @@ Route::middleware(['auth'])->group(function () {
                 ->name('fourth-subjects.index');
             Route::post('fourth-subjects/sync', [FourthSubjectController::class, 'sync'])
                 ->name('fourth-subjects.sync');
+        });
+
+        // Step 20: Class Teachers & Teaching Assignments
+        Route::middleware('permission:teaching-assignments.manage')->group(function () {
+            Route::get('class-teachers', [ClassTeacherController::class, 'index'])
+                ->name('class-teachers.index');
+            Route::post('class-teachers/sync', [ClassTeacherController::class, 'sync'])
+                ->name('class-teachers.sync');
+
+            Route::get('teaching-assignments', [TeachingAssignmentController::class, 'index'])
+                ->name('teaching-assignments.index');
+            Route::get('teaching-assignments/create', [TeachingAssignmentController::class, 'create'])
+                ->name('teaching-assignments.create');
+            Route::post('teaching-assignments', [TeachingAssignmentController::class, 'store'])
+                ->name('teaching-assignments.store');
+            Route::patch('teaching-assignments/{teachingAssignment}/toggle-status', [TeachingAssignmentController::class, 'toggleStatus'])
+                ->name('teaching-assignments.toggle-status');
+            Route::delete('teaching-assignments/{teachingAssignment}', [TeachingAssignmentController::class, 'destroy'])
+                ->name('teaching-assignments.destroy');
         });
 
         // Step 22: Exams, Exam Components & Pass Rules
@@ -370,8 +406,21 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{studentResult}', [PublishedResultController::class, 'guardianShow'])->name('show');
     });
 
-    Route::middleware('permission:teacher.view-assigned')->prefix('teacher/results')->name('teacher.results.')->group(function () {
-        Route::get('/', [PublishedResultController::class, 'teacherIndex'])->name('index');
-        Route::get('/{studentResult}', [PublishedResultController::class, 'teacherShow'])->name('show');
-    });
+    // Step 20: Scoped Teacher Portal
+    Route::middleware('permission:teacher.view-assigned')
+        ->prefix('teacher')
+        ->name('teacher.')
+        ->group(function () {
+            Route::get('my-assignments', [TeacherPortalController::class, 'assignments'])
+                ->name('assignments.index');
+            Route::get('my-students', [TeacherPortalController::class, 'students'])
+                ->name('students.index');
+            Route::get('my-students/{student}', [TeacherPortalController::class, 'showStudent'])
+                ->name('students.show');
+
+            Route::prefix('results')->name('results.')->group(function () {
+                Route::get('/', [PublishedResultController::class, 'teacherIndex'])->name('index');
+                Route::get('/{studentResult}', [PublishedResultController::class, 'teacherShow'])->name('show');
+            });
+        });
 });

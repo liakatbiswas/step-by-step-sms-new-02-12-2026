@@ -100,7 +100,7 @@
                             <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                                 <td class="whitespace-nowrap px-4 py-3 font-semibold text-slate-900 dark:text-white">{{ $enrollment->class_roll }}</td>
                                 <td class="px-4 py-3">
-                                    <div class="font-medium text-slate-900 dark:text-white">{{ $enrollment->student->name_en }}</div>
+                                    <div class="font-medium text-slate-900 dark:text-white">{{ $enrollment->student->student_name_en }}</div>
                                     <div class="font-mono text-xs text-slate-500">{{ $enrollment->student->student_id }}</div>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3">

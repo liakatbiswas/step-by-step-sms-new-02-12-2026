@@ -167,7 +167,7 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-2">
-                                        <span class="font-medium text-slate-900 dark:text-white">{{ $enrollment->student->name_en }}</span>
+                                        <span class="font-medium text-slate-900 dark:text-white">{{ $enrollment->student->student_name_en }}</span>
                                         @if ($isFourthForStudent)
                                             <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
                                                 {{ __('4th') }}

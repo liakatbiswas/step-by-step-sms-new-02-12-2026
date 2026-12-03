@@ -91,7 +91,7 @@
                                     {{ $log->attendance_date->format('d M Y') }}
                                 </td>
                                 <td class="px-4 py-3">
-                                    <div class="font-medium text-slate-900 dark:text-white">{{ $log->student->name_en }}</div>
+                                    <div class="font-medium text-slate-900 dark:text-white">{{ $log->student->student_name_en }}</div>
                                     <div class="text-xs text-slate-500 dark:text-slate-400">
                                         <span class="font-mono">{{ $log->student->student_id }}</span>
                                         · {{ $log->classroom->displayLabel() }}

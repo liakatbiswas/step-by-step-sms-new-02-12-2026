@@ -53,7 +53,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 text-sm">
                 <div>
                     <div class="text-xs text-slate-500">{{ __('Student') }}</div>
-                    <div class="font-semibold text-slate-900">{{ $studentResult->student->name_en }}</div>
+                    <div class="font-semibold text-slate-900">{{ $studentResult->student->student_name_en }}</div>
                     <div class="text-xs font-mono text-slate-500">{{ $studentResult->student->student_id }}</div>
                 </div>
                 <div>

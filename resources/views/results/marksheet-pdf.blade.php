@@ -186,9 +186,9 @@
                         <tr>
                             <td class="info-label">{{ __('Student Name') }}</td>
                             <td class="info-val font-bold">
-                                {{ $student->name_en }}
-                                @if ($student->name_bn)
-                                    ({{ $student->name_bn }})
+                                {{ $student->student_name_en }}
+                                @if ($student->student_name_bn)
+                                    ({{ $student->student_name_bn }})
                                 @endif
                             </td>
                         </tr>

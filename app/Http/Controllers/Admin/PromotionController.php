@@ -165,7 +165,7 @@ class PromotionController extends Controller
             ]))
             ->with('success', __('Promotion decision (:decision) saved for :student.', [
                 'decision' => $promotion->decision->label(),
-                'student' => $enrollment->student->name_en,
+                'student' => $enrollment->student->student_name_en,
             ]));
     }
 
@@ -207,8 +207,8 @@ class PromotionController extends Controller
         if ($search !== '') {
             $query->whereHas('student', function ($studentQuery) use ($search) {
                 $studentQuery->where('student_id', 'like', "%{$search}%")
-                    ->orWhere('name_en', 'like', "%{$search}%")
-                    ->orWhere('name_bn', 'like', "%{$search}%");
+                    ->orWhere('student_name_en', 'like', "%{$search}%")
+                    ->orWhere('student_name_bn', 'like', "%{$search}%");
             });
         }
 

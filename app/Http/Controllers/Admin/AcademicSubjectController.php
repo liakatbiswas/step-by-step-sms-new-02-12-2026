@@ -125,6 +125,10 @@ class AcademicSubjectController extends Controller
             return back()->with('error', __('Cannot delete this academic subject because it is configured in one or more exams.'));
         }
 
+        if ($academicSubject->teachingAssignments()->exists()) {
+            return back()->with('error', __('Cannot delete this academic subject because it has teaching assignments.'));
+        }
+
         $yearId = $academicSubject->academic_year_id;
         $classId = $academicSubject->school_class_id;
 

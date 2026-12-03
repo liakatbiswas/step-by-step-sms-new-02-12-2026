@@ -178,7 +178,7 @@
                                         {{ $enrollment->class_roll }}
                                     </td>
                                     <td class="px-4 py-3">
-                                        <div class="font-medium text-slate-900 dark:text-white">{{ $enrollment->student->name_en }}</div>
+                                        <div class="font-medium text-slate-900 dark:text-white">{{ $enrollment->student->student_name_en }}</div>
                                         <div class="font-mono text-xs text-slate-500 dark:text-slate-400">
                                             {{ $enrollment->student->student_id }}
                                             @if ($enrollment->academic_group)
@@ -211,7 +211,7 @@
                                                 <button type="button"
                                                         @click="openCorrection(
                                                             @js(route('attendance.correct', $record)),
-                                                            @js($enrollment->student->name_en . ' (' . $enrollment->student->student_id . ')'),
+                                                            @js($enrollment->student->student_name_en . ' (' . $enrollment->student->student_id . ')'),
                                                             @js($record->status->value),
                                                             @js($record->remark ?? '')
                                                         )"
@@ -281,7 +281,7 @@
                         @foreach ($historicalAttendances as $hist)
                             <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
                                 <div>
-                                    <span class="font-medium text-slate-900 dark:text-white">{{ $hist->student->name_en }}</span>
+                                    <span class="font-medium text-slate-900 dark:text-white">{{ $hist->student->student_name_en }}</span>
                                     <span class="ml-2 font-mono text-xs text-slate-500">{{ $hist->student->student_id }}</span>
                                 </div>
                                 <span class="inline-flex rounded-md px-2.5 py-0.5 text-xs font-semibold {{ $hist->status->badgeClasses() }}">

@@ -169,7 +169,7 @@
                                     {{ $sr->merit_position ? '#' . $sr->merit_position : '—' }}
                                 </td>
                                 <td class="px-4 py-3">
-                                    <div class="font-medium text-slate-900 dark:text-white">{{ $sr->student->name_en }}</div>
+                                    <div class="font-medium text-slate-900 dark:text-white">{{ $sr->student->student_name_en }}</div>
                                     <div class="font-mono text-xs text-slate-500">{{ $sr->student->student_id }}</div>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600 dark:text-slate-300">

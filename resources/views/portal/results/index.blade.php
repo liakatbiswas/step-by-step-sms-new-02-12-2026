@@ -14,7 +14,7 @@
                     <option value="">{{ __('All Linked Students') }}</option>
                     @foreach ($wards as $ward)
                         <option value="{{ $ward->id }}" @selected($selectedStudentId == $ward->id)>
-                            {{ $ward->name_en }} ({{ $ward->student_id }})
+                            {{ $ward->student_name_en }} ({{ $ward->student_id }})
                         </option>
                     @endforeach
                 </select>
@@ -42,7 +42,7 @@
                                     <div class="text-xs text-slate-500">{{ $sr->academicYear->academic_year_name }}</div>
                                 </td>
                                 <td class="px-4 py-3">
-                                    <div class="font-medium text-slate-900 dark:text-white">{{ $sr->student->name_en }}</div>
+                                    <div class="font-medium text-slate-900 dark:text-white">{{ $sr->student->student_name_en }}</div>
                                     <div class="font-mono text-xs text-slate-500">{{ $sr->student->student_id }}</div>
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600 dark:text-slate-300">

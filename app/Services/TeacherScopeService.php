@@ -9,14 +9,122 @@ use App\Models\Student;
 use App\Models\TeachingAssignment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class TeacherScopeService
 {
     /**
-     * Determine whether a user may take/correct attendance for a given classroom.
-     * Users with attendance.manage-all can access any classroom; everyone else
-     * is restricted to classrooms where they are the assigned Class Teacher.
+     * @return list<int>
      */
+    public function classTeacherClassroomIds(User $user, ?int $academicYearId = null): array
+    {
+        return Classroom::query()
+            ->where('class_teacher_id', $user->id)
+            ->when($academicYearId, fn (Builder $q) => $q->where('academic_year_id', $academicYearId))
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * @return Collection<int, TeachingAssignment>
+     */
+    public function activeTeachingAssignments(User $user, ?int $academicYearId = null): Collection
+    {
+        return TeachingAssignment::query()
+            ->with([
+                'classroom.schoolClass',
+                'classroom.shift',
+                'classroom.section',
+                'academicSubject.subject',
+                'academicYear',
+            ])
+            ->where('teacher_user_id', $user->id)
+            ->where('is_active', true)
+            ->when($academicYearId, fn (Builder $q) => $q->where('academic_year_id', $academicYearId))
+            ->get();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function accessibleClassroomIds(User $user, ?int $academicYearId = null): array
+    {
+        $classTeacherIds = $this->classTeacherClassroomIds($user, $academicYearId);
+
+        $teachingIds = TeachingAssignment::query()
+            ->where('teacher_user_id', $user->id)
+            ->where('is_active', true)
+            ->when($academicYearId, fn (Builder $q) => $q->where('academic_year_id', $academicYearId))
+            ->pluck('classroom_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        return array_values(array_unique(array_merge($classTeacherIds, $teachingIds)));
+    }
+
+    /**
+     * Strictly scoped Enrollment query for the teacher's responsibilities.
+     * Class Teacher assignments cover every student of the classroom; subject
+     * assignments only cover students of the subject's academic group.
+     *
+     * @return Builder<Enrollment>
+     */
+    public function accessibleEnrollmentsQuery(User $user, ?int $academicYearId = null): Builder
+    {
+        $query = Enrollment::query()
+            ->where('status', Enrollment::STATUS_ACTIVE)
+            ->when($academicYearId, fn (Builder $q) => $q->where('academic_year_id', $academicYearId));
+
+        if ($this->hasBroadStudentAccess($user)) {
+            return $query;
+        }
+
+        $classTeacherClassroomIds = $this->classTeacherClassroomIds($user, $academicYearId);
+        $assignments = $this->activeTeachingAssignments($user, $academicYearId);
+
+        $query->where(function (Builder $outer) use ($classTeacherClassroomIds, $assignments): void {
+            $hasCondition = false;
+
+            if ($classTeacherClassroomIds !== []) {
+                $outer->whereIn('classroom_id', $classTeacherClassroomIds);
+                $hasCondition = true;
+            }
+
+            foreach ($assignments as $assignment) {
+                $groupValue = $assignment->academicSubject?->academic_group?->value;
+                $method = $hasCondition ? 'orWhere' : 'where';
+
+                $outer->{$method}(function (Builder $nested) use ($assignment, $groupValue): void {
+                    $nested->where('classroom_id', $assignment->classroom_id);
+
+                    if ($groupValue !== null) {
+                        $nested->where('academic_group', $groupValue);
+                    }
+                });
+
+                $hasCondition = true;
+            }
+
+            if (! $hasCondition) {
+                $outer->whereRaw('1 = 0');
+            }
+        });
+
+        return $query;
+    }
+
+    public function canViewStudent(User $user, Student $student): bool
+    {
+        if ($this->hasBroadStudentAccess($user)) {
+            return true;
+        }
+
+        return $this->accessibleEnrollmentsQuery($user)
+            ->where('student_id', $student->id)
+            ->exists();
+    }
+
     public function canTakeAttendanceForClassroom(User $user, Classroom $classroom): bool
     {
         if ($user->can('attendance.manage-all')) {
@@ -27,11 +135,6 @@ class TeacherScopeService
             && (int) $classroom->class_teacher_id === (int) $user->id;
     }
 
-    /**
-     * Determine whether a user may enter marks for a given classroom and subject.
-     * Users with marks.manage-all can access any scope; everyone else is
-     * restricted to their active teaching assignments.
-     */
     public function canEnterMarksFor(User $user, Classroom $classroom, AcademicSubject $academicSubject): bool
     {
         if ($user->can('marks.manage-all')) {
@@ -47,51 +150,10 @@ class TeacherScopeService
             ->exists();
     }
 
-    /**
-     * Active enrollments accessible to the teacher (class teacher or active teaching assignment).
-     * Users with marks.manage-all/attendance.manage-all-like broad access should be handled by callers;
-     * this returns scoped enrollments for teacher view.
-     *
-     * @return Builder<Enrollment>
-     */
-    public function accessibleEnrollmentsQuery(User $user): Builder
+    private function hasBroadStudentAccess(User $user): bool
     {
-        $query = Enrollment::query()->where('status', Enrollment::STATUS_ACTIVE);
-
-        if ($user->can('marks.manage-all') || $user->can('attendance.manage-all')) {
-            return $query;
-        }
-
-        $classTeacherClassroomIds = Classroom::query()
-            ->where('class_teacher_id', $user->id)
-            ->pluck('id');
-
-        $teachingClassroomIds = TeachingAssignment::query()
-            ->where('teacher_user_id', $user->id)
-            ->where('is_active', true)
-            ->pluck('classroom_id');
-
-        $classroomIds = $classTeacherClassroomIds
-            ->merge($teachingClassroomIds)
-            ->unique()
-            ->values()
-            ->all();
-
-        if ($classroomIds === []) {
-            return $query->whereRaw('1 = 0');
-        }
-
-        return $query->whereIn('classroom_id', $classroomIds);
-    }
-
-    public function canViewStudent(User $user, Student $student): bool
-    {
-        if ($user->can('marks.manage-all') || $user->can('attendance.manage-all')) {
-            return true;
-        }
-
-        return $this->accessibleEnrollmentsQuery($user)
-            ->where('student_id', $student->id)
-            ->exists();
+        return $user->can('students.view')
+            || $user->can('marks.manage-all')
+            || $user->can('attendance.manage-all');
     }
 }

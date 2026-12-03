@@ -82,8 +82,8 @@ class ResultPublicationController extends Controller
                     $nested->where('class_roll_snapshot', $search)
                         ->orWhereHas('student', function ($sq) use ($search): void {
                             $sq->where('student_id', 'like', "%{$search}%")
-                                ->orWhere('name_en', 'like', "%{$search}%")
-                                ->orWhere('name_bn', 'like', "%{$search}%");
+                                ->orWhere('student_name_en', 'like', "%{$search}%")
+                                ->orWhere('student_name_bn', 'like', "%{$search}%");
                         });
                 });
             })

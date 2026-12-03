@@ -266,8 +266,8 @@ class AttendanceController extends Controller
             ->when($search !== '', function ($query) use ($search): void {
                 $query->whereHas('student', function ($sq) use ($search): void {
                     $sq->where('student_id', 'like', "%{$search}%")
-                        ->orWhere('name_en', 'like', "%{$search}%")
-                        ->orWhere('name_bn', 'like', "%{$search}%");
+                        ->orWhere('student_name_en', 'like', "%{$search}%")
+                        ->orWhere('student_name_bn', 'like', "%{$search}%");
                 });
             })
             ->latest('corrected_at')

@@ -23,9 +23,9 @@
                     {{ $studentResult->publication->resultScheme->displayName() }} · {{ $studentResult->academicYear->academic_year_name }}
                 </div>
                 <h2 class="mt-1 text-xl font-bold text-slate-900 dark:text-white">
-                    {{ $studentResult->student->name_en }}
-                    @if ($studentResult->student->name_bn)
-                        <span class="text-base font-normal text-slate-500">({{ $studentResult->student->name_bn }})</span>
+                    {{ $studentResult->student->student_name_en }}
+                    @if ($studentResult->student->student_name_bn)
+                        <span class="text-base font-normal text-slate-500">({{ $studentResult->student->student_name_bn }})</span>
                     @endif
                 </h2>
                 <div class="mt-1 text-sm text-slate-600 dark:text-slate-300">

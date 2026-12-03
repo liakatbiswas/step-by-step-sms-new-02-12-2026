@@ -81,7 +81,7 @@
                                     </div>
                                 </td>
                                 <td class="px-4 py-3">
-                                    <div class="font-medium text-slate-900">{{ $log->student->name_en }}</div>
+                                    <div class="font-medium text-slate-900">{{ $log->student->student_name_en }}</div>
                                     <div class="text-xs font-mono text-slate-500">{{ $log->student->student_id }}</div>
                                 </td>
                                 <td class="px-4 py-3 text-xs">

@@ -22,10 +22,10 @@ enum PromotionDecision: string
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Promoted => 'bg-emerald-100 text-emerald-800',
-            self::ExceptionalPromoted => 'bg-amber-100 text-amber-800',
-            self::Retained => 'bg-rose-100 text-rose-800',
-            self::Completed => 'bg-indigo-100 text-indigo-800',
+            self::Promoted => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
+            self::ExceptionalPromoted => 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
+            self::Retained => 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-300',
+            self::Completed => 'bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300',
         };
     }
 

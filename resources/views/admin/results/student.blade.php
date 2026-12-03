@@ -1,4 +1,4 @@
-<x-app-layout :title="$studentResult->student->name_en . ' — ' . __('Result')">
+<x-app-layout :title="$studentResult->student->student_name_en . ' — ' . __('Result')">
     <div class="mx-auto max-w-5xl space-y-5">
         <div class="flex items-center justify-between">
             <h1 class="text-xl font-bold text-slate-900 dark:text-white">{{ __('Student Result Detail') }}</h1>

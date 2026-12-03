@@ -3,27 +3,27 @@
         {{-- Header --}}
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">{{ __('Student Promotions & Next-Year Enrollment') }}</h1>
-                <p class="text-sm text-slate-600 mt-1">
+                <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ __('Student Promotions & Next-Year Enrollment') }}</h1>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">
                     {{ __('Review annual result proposals, approve promotions or retention, and assign new-year classrooms and class rolls.') }}
                 </p>
             </div>
             <a
                 href="{{ route('admin.promotions.history') }}"
-                class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                class="inline-flex items-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60"
             >
                 {{ __('Promotion History') }}
             </a>
         </div>
 
         @if (session('success'))
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+            <div class="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-800 dark:text-emerald-300">
                 {{ session('success') }}
             </div>
         @endif
 
         @if ($errors->any())
-            <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+            <div class="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-300">
                 <ul class="list-disc pl-5 space-y-1">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -33,11 +33,11 @@
         @endif
 
         {{-- Filter Bar --}}
-        <form method="GET" action="{{ route('admin.promotions.index') }}" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <form method="GET" action="{{ route('admin.promotions.index') }}" class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">{{ __('Source Academic Year') }}</label>
-                    <select name="source_academic_year_id" class="w-full rounded-lg border-slate-300 text-sm">
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{{ __('Source Academic Year') }}</label>
+                    <select name="source_academic_year_id" class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
                         @foreach ($academicYears as $year)
                             <option value="{{ $year->id }}" @selected($selectedSourceYear?->id === $year->id)>
                                 {{ $year->academic_year_name }}
@@ -47,8 +47,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">{{ __('Source Class') }}</label>
-                    <select name="source_school_class_id" class="w-full rounded-lg border-slate-300 text-sm">
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{{ __('Source Class') }}</label>
+                    <select name="source_school_class_id" class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
                         @foreach ($classes as $schoolClass)
                             <option value="{{ $schoolClass->id }}" @selected($selectedClass?->id === $schoolClass->id)>
                                 {{ $schoolClass->school_class_name }}
@@ -58,8 +58,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">{{ __('Source Classroom (Optional)') }}</label>
-                    <select name="classroom_id" class="w-full rounded-lg border-slate-300 text-sm">
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{{ __('Source Classroom (Optional)') }}</label>
+                    <select name="classroom_id" class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
                         <option value="">{{ __('All Classrooms') }}</option>
                         @foreach ($sourceClassrooms as $classroom)
                             <option value="{{ $classroom->id }}" @selected($selectedClassroomId === $classroom->id)>
@@ -70,8 +70,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-700 mb-1">{{ __('Target Academic Year') }}</label>
-                    <select name="target_academic_year_id" class="w-full rounded-lg border-slate-300 text-sm">
+                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{{ __('Target Academic Year') }}</label>
+                    <select name="target_academic_year_id" class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white">
                         <option value="">{{ __('Select Target Year') }}</option>
                         @foreach ($academicYears as $year)
                             @if (! $selectedSourceYear || $year->id !== $selectedSourceYear->id)
@@ -84,7 +84,7 @@
                 </div>
 
                 <div class="flex items-end">
-                    <button type="submit" class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 cursor-pointer">
+                    <button type="submit" class="w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 cursor-pointer">
                         {{ __('Load Proposals') }}
                     </button>
                 </div>
@@ -94,7 +94,7 @@
         {{-- Annual Result & Target Year Readiness Banners --}}
         @if ($selectedSourceYear && $selectedClass)
             @if ($publication)
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+                <div class="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <span class="font-semibold">{{ __('Published Final Annual Result Found') }}:</span>
                         {{ $publication->resultScheme->scheme_name }}
@@ -109,13 +109,13 @@
                     </div>
                 </div>
             @else
-                <div class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 flex flex-wrap items-center justify-between gap-3">
+                <div class="rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-4 text-sm text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <span class="font-semibold">{{ __('No Published Final Annual Result Found') }}</span>
                         — {{ __('Normal promotion/completion proposals require a Published Final Annual Result for :class (:year).', ['class' => $selectedClass->school_class_name, 'year' => $selectedSourceYear->academic_year_name]) }}
                     </div>
                     @can('results.manage')
-                        <a href="{{ route('admin.result-schemes.index') }}" class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">
+                        <a href="{{ route('admin.result-schemes.index') }}" class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
                             {{ __('Go to Result Schemes') }}
                         </a>
                     @endcan
@@ -123,7 +123,7 @@
             @endif
 
             @if (! $isTerminalClass && (! $selectedTargetYear || $selectedTargetYear->id === $selectedSourceYear->id))
-                <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                <div class="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-4 text-sm text-rose-800 dark:text-rose-300">
                     {{ __('Please create and select a Target Academic Year (along with its active Classrooms) before enrolling promoted or retained students.') }}
                 </div>
             @endif
@@ -131,21 +131,21 @@
 
         {{-- Summary Cards --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <div class="text-xs text-slate-500">{{ __('Total Students') }}</div>
-                <div class="text-2xl font-bold text-slate-900 mt-1">{{ $summary['total'] }}</div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+                <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Total Students') }}</div>
+                <div class="text-2xl font-bold text-slate-900 dark:text-white mt-1">{{ $summary['total'] }}</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <div class="text-xs text-slate-500">{{ $isTerminalClass ? __('Proposed Completed') : __('Proposed Promoted') }}</div>
-                <div class="text-2xl font-bold text-emerald-700 mt-1">{{ $summary['proposed_promote_or_complete'] }}</div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+                <div class="text-xs text-slate-500 dark:text-slate-400">{{ $isTerminalClass ? __('Proposed Completed') : __('Proposed Promoted') }}</div>
+                <div class="text-2xl font-bold text-emerald-700 dark:text-emerald-300 mt-1">{{ $summary['proposed_promote_or_complete'] }}</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <div class="text-xs text-slate-500">{{ __('Proposed Retained') }}</div>
-                <div class="text-2xl font-bold text-rose-700 mt-1">{{ $summary['proposed_retain'] }}</div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+                <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Proposed Retained') }}</div>
+                <div class="text-2xl font-bold text-rose-700 dark:text-rose-300 mt-1">{{ $summary['proposed_retain'] }}</div>
             </div>
-            <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-                <div class="text-xs text-slate-500">{{ __('Already Processed') }}</div>
-                <div class="text-2xl font-bold text-indigo-700 mt-1">{{ $summary['processed'] }}</div>
+            <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-xs">
+                <div class="text-xs text-slate-500 dark:text-slate-400">{{ __('Already Processed') }}</div>
+                <div class="text-2xl font-bold text-indigo-700 dark:text-indigo-300 mt-1">{{ $summary['processed'] }}</div>
             </div>
         </div>
 
@@ -167,10 +167,10 @@
             $retainNeedsGroup = (bool) ($selectedClass?->has_group ?? false);
         @endphp
 
-        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
-                    <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs uppercase text-slate-500 dark:text-slate-400">
                         <tr>
                             <th class="px-4 py-3 text-left">{{ __('Student') }}</th>
                             <th class="px-4 py-3 text-left">{{ __('Current Classroom & Roll') }}</th>
@@ -179,7 +179,7 @@
                             <th class="px-4 py-3 text-right">{{ __('Status / Action') }}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-200">
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
                         @forelse ($rows as $row)
                             @php
                                 $enrollment = $row['enrollment'];
@@ -193,14 +193,14 @@
                                     : $proposed->value;
                             @endphp
 
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50">
                                 <td class="px-4 py-3">
-                                    <div class="font-semibold text-slate-900">{{ $student->name_en }}</div>
-                                    <div class="text-xs font-mono text-slate-500">{{ $student->student_id }}</div>
+                                    <div class="font-semibold text-slate-900 dark:text-white">{{ $student->student_name_en }}</div>
+                                    <div class="text-xs font-mono text-slate-500 dark:text-slate-400">{{ $student->student_id }}</div>
                                 </td>
-                                <td class="px-4 py-3 text-xs text-slate-700">
+                                <td class="px-4 py-3 text-xs text-slate-700 dark:text-slate-300">
                                     <div class="font-medium">{{ $enrollment->classroom->displayLabel() }}</div>
-                                    <div class="text-slate-500">
+                                    <div class="text-slate-500 dark:text-slate-400">
                                         {{ __('Roll') }}: <strong>{{ $enrollment->class_roll }}</strong>
                                         @if ($enrollment->academic_group)
                                             &middot; {{ $enrollment->academic_group->label() }}
@@ -209,25 +209,25 @@
                                 </td>
                                 <td class="px-4 py-3 text-xs">
                                     @if ($result)
-                                        <div class="font-semibold {{ $result->is_passed ? 'text-emerald-700' : 'text-rose-700' }}">
+                                        <div class="font-semibold {{ $result->is_passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300' }}">
                                             {{ $result->is_passed ? __('Passed') : __('Failed') }}
                                             &middot; GPA {{ number_format((float) $result->gpa, 2) }} ({{ $result->letter_grade }})
                                         </div>
-                                        <div class="text-slate-500">
+                                        <div class="text-slate-500 dark:text-slate-400">
                                             {{ __('Total') }}: {{ \App\Models\ExamSubject::formatMark($result->total_marks) }}
                                             @if ($result->merit_position)
                                                 &middot; {{ __('Merit') }} #{{ $result->merit_position }}
                                             @endif
                                         </div>
                                     @else
-                                        <span class="text-slate-400">{{ __('No published result') }}</span>
+                                        <span class="text-slate-400 dark:text-slate-500">{{ __('No published result') }}</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-xs">
                                     <span class="inline-flex items-center rounded-md px-2 py-0.5 font-semibold {{ $proposed->badgeClasses() }}">
                                         {{ $proposed->label() }}
                                     </span>
-                                    <div class="text-slate-500 mt-1 max-w-xs">{{ $row['eligibility_reason'] }}</div>
+                                    <div class="text-slate-500 dark:text-slate-400 mt-1 max-w-xs">{{ $row['eligibility_reason'] }}</div>
                                 </td>
                                 <td class="px-4 py-3 text-right">
                                     @if ($promotion)
@@ -236,11 +236,11 @@
                                                 {{ $promotion->decision->label() }}
                                             </span>
                                             @if ($promotion->targetEnrollment)
-                                                <span class="text-xs text-slate-600">
+                                                <span class="text-xs text-slate-600 dark:text-slate-400">
                                                     &rarr; {{ $promotion->targetEnrollment->classroom->displayLabel() }} ({{ __('Roll') }}: {{ $promotion->targetEnrollment->class_roll }})
                                                 </span>
                                             @endif
-                                            <span class="text-[11px] text-slate-400">
+                                            <span class="text-[11px] text-slate-400 dark:text-slate-500">
                                                 {{ __('By') }} {{ $promotion->approver?->name ?? '—' }}
                                             </span>
                                         </div>
@@ -248,7 +248,7 @@
                                         <button
                                             type="button"
                                             onclick="document.getElementById('promo-row-{{ $enrollment->id }}').classList.toggle('hidden')"
-                                            class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 cursor-pointer"
+                                            class="inline-flex items-center rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 cursor-pointer"
                                         >
                                             {{ __('Process') }}
                                         </button>
@@ -258,7 +258,7 @@
 
                             {{-- Expandable Approval Form Row --}}
                             @if (! $promotion)
-                                <tr id="promo-row-{{ $enrollment->id }}" class="{{ $isErrorRow ? '' : 'hidden' }} bg-slate-50">
+                                <tr id="promo-row-{{ $enrollment->id }}" class="{{ $isErrorRow ? '' : 'hidden' }} bg-slate-50 dark:bg-slate-800/60">
                                     <td colspan="5" class="px-5 py-4">
                                         <form
                                             method="POST"
@@ -293,11 +293,11 @@
                                             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                                                 {{-- Decision --}}
                                                 <div>
-                                                    <label class="block text-xs font-medium text-slate-700 mb-1">{{ __('Final Decision') }} *</label>
+                                                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{{ __('Final Decision') }} *</label>
                                                     <select
                                                         name="decision"
                                                         x-model="decision"
-                                                        class="w-full rounded-lg border-slate-300 text-sm"
+                                                        class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
                                                     >
                                                         @if ($isTerminalClass)
                                                             @if ($row['eligible_for_normal_promotion'])
@@ -318,13 +318,13 @@
 
                                                 {{-- Target Classroom --}}
                                                 <div x-show="needsEnrollment">
-                                                    <label class="block text-xs font-medium text-slate-700 mb-1">
+                                                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                                                         {{ __('Target Classroom') }} ({{ $selectedTargetYear?->academic_year_name ?? '—' }}) *
                                                     </label>
                                                     <select
                                                         name="target_classroom_id"
                                                         :required="needsEnrollment"
-                                                        class="w-full rounded-lg border-slate-300 text-sm"
+                                                        class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
                                                     >
                                                         <option value="">{{ __('Select Classroom') }}</option>
                                                         <template x-for="opt in currentOptions" :key="opt.id">
@@ -335,11 +335,11 @@
 
                                                 {{-- Academic Group (Classes 9-10) --}}
                                                 <div x-show="needsGroup">
-                                                    <label class="block text-xs font-medium text-slate-700 mb-1">{{ __('Academic Group') }} *</label>
+                                                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{{ __('Academic Group') }} *</label>
                                                     <select
                                                         name="academic_group"
                                                         :required="needsGroup"
-                                                        class="w-full rounded-lg border-slate-300 text-sm"
+                                                        class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
                                                     >
                                                         <option value="">{{ __('Select Group') }}</option>
                                                         @foreach ($academicGroups as $group)
@@ -355,7 +355,7 @@
 
                                                 {{-- Manual Class Roll (§48) --}}
                                                 <div x-show="needsEnrollment">
-                                                    <label class="block text-xs font-medium text-slate-700 mb-1">{{ __('New Class Roll (Manual)') }} *</label>
+                                                    <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">{{ __('New Class Roll (Manual)') }} *</label>
                                                     <input
                                                         type="number"
                                                         min="1"
@@ -363,15 +363,15 @@
                                                         :required="needsEnrollment"
                                                         value="{{ $isErrorRow ? old('class_roll') : '' }}"
                                                         placeholder="{{ __('e.g. 1') }}"
-                                                        class="w-full rounded-lg border-slate-300 text-sm"
+                                                        class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
                                                     >
                                                 </div>
                                             </div>
 
                                             {{-- Reason (Mandatory for Exceptional Promotion) --}}
                                             <div>
-                                                <label class="block text-xs font-medium text-slate-700 mb-1">
-                                                    <span x-show="decision === 'exceptional_promoted'" class="text-amber-700 font-semibold">
+                                                <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                                                    <span x-show="decision === 'exceptional_promoted'" class="text-amber-700 dark:text-amber-300 font-semibold">
                                                         {{ __('Reason for Exceptional Promotion (Mandatory)') }} *
                                                     </span>
                                                     <span x-show="decision !== 'exceptional_promoted'">
@@ -383,15 +383,15 @@
                                                     rows="2"
                                                     :required="decision === 'exceptional_promoted'"
                                                     placeholder="{{ __('Write authority decision note or exceptional promotion reason...') }}"
-                                                    class="w-full rounded-lg border-slate-300 text-sm"
+                                                    class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm text-slate-900 dark:text-white"
                                                 >{{ $isErrorRow ? old('reason') : '' }}</textarea>
                                             </div>
 
                                             {{-- Super Admin Capacity Override --}}
                                             @role('super-admin')
-                                                <div x-show="needsEnrollment" x-data="{ override: {{ $isErrorRow && old('allow_capacity_override') ? 'true' : 'false' }} }" class="rounded-lg border border-slate-200 bg-white p-3">
-                                                    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700">
-                                                        <input type="checkbox" name="allow_capacity_override" value="1" x-model="override" class="rounded border-slate-300 text-amber-600">
+                                                <div x-show="needsEnrollment" x-data="{ override: {{ $isErrorRow && old('allow_capacity_override') ? 'true' : 'false' }} }" class="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+                                                    <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
+                                                        <input type="checkbox" name="allow_capacity_override" value="1" x-model="override" class="rounded border-slate-300 dark:border-slate-700 text-amber-600">
                                                         {{ __('Super Admin: Allow seat capacity override if target classroom is full') }}
                                                     </label>
                                                     <div x-show="override" class="mt-2">
@@ -401,7 +401,7 @@
                                                             :required="override"
                                                             value="{{ $isErrorRow ? old('capacity_override_reason') : '' }}"
                                                             placeholder="{{ __('Mandatory reason for capacity override...') }}"
-                                                            class="w-full rounded-lg border-slate-300 text-xs"
+                                                            class="w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white"
                                                         >
                                                     </div>
                                                 </div>
@@ -411,13 +411,13 @@
                                                 <button
                                                     type="button"
                                                     onclick="document.getElementById('promo-row-{{ $enrollment->id }}').classList.add('hidden')"
-                                                    class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                                    class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer"
                                                 >
                                                     {{ __('Cancel') }}
                                                 </button>
                                                 <button
                                                     type="submit"
-                                                    class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+                                                    class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/20 cursor-pointer"
                                                 >
                                                     {{ __('Approve & Save Promotion') }}
                                                 </button>
@@ -428,7 +428,7 @@
                             @endif
                         @empty
                             <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500">
+                                <td colspan="5" class="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
                                     {{ __('No studying students found for the selected academic year and class.') }}
                                 </td>
                             </tr>
