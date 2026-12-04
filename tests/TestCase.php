@@ -7,6 +7,14 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
 abstract class TestCase extends BaseTestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Front-end assets are not required for feature tests.
+        $this->withoutVite();
+    }
+
     /**
      * Give an existing user a valid Bangladeshi mobile number and mark both
      * contact details as manually verified (as an authorized verifier would).

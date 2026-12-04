@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use SensitiveParameter;
 use Spatie\Permission\Models\Role;
@@ -198,17 +199,11 @@ class UserController extends Controller
     }
 
     /**
-     * Generate a temporary password.
-     *
-     * Format: Nghs@ + 8 random digits
+     * Generate a high-entropy temporary password with a 24-hour lifetime.
      */
     private function generateTemporaryPassword(): string
     {
-        $randomNumber = random_int(0, 99999999);
-
-        $randomDigits = str_pad((string) $randomNumber, 8, '0', STR_PAD_LEFT);
-
-        return 'Nghs@'.$randomDigits;
+        return Str::password(20);
     }
 
     private function ensureManageable(User $target): void

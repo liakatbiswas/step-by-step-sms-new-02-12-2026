@@ -2,9 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\AcademicYear;
+use App\Models\AdmissionApplication;
+use App\Models\AdmissionOnOff;
+use App\Models\SchoolClass;
+use App\Models\Shift;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -18,60 +22,59 @@ class AuthenticationTest extends TestCase
 
     public function test_registration_screen_can_be_rendered(): void
     {
-        $this->get('/register')->assertOk()->assertSee('Create an Account');
+        $this->get('/register')->assertOk()->assertSee('Admission Application');
     }
 
-    public function test_new_users_can_register(): void
+    public function test_guest_can_submit_an_admission_application(): void
     {
-        $response = $this->post('/register', [
-            'name' => 'Jahanara Begum',
-            'email' => 'jahanara@example.com',
-            'password' => 'Str0ng!Passphrase2026',
-            'password_confirmation' => 'Str0ng!Passphrase2026',
+        $payload = $this->openAdmissionAndBuildPayload();
+
+        $this->post('/register', $payload)
+            ->assertRedirectContains('/admission/receipt/')
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('admission_applications', [
+            'student_name_en' => 'Jahanara Begum',
+            'guardian_phone' => '01712345678',
+            'status' => AdmissionApplication::STATUS_PENDING,
         ]);
 
-        $response->assertRedirect('/dashboard');
-        $this->assertAuthenticated();
-
-        $user = User::whereEmail('jahanara@example.com')->firstOrFail();
-        $this->assertSame('Jahanara Begum', $user->name);
-        $this->assertTrue(Hash::check('Str0ng!Passphrase2026', $user->password));
-        $this->assertFalse($user->hasRole('super-admin'));
-    }
-
-    public function test_registration_requires_name_email_and_password(): void
-    {
-        $this->post('/register', [])
-            ->assertSessionHasErrors(['name', 'email', 'password']);
-
         $this->assertGuest();
-        $this->assertDatabaseCount('users', 0);
     }
 
-    public function test_registration_rejects_duplicate_email(): void
+    public function test_admission_requires_core_fields(): void
     {
-        User::factory()->create(['email' => 'taken@example.com']);
+        $this->post('/register', [])->assertSessionHasErrors([
+            'academic_year_id',
+            'school_class_id',
+            'preferred_shift_id',
+            'student_name_bn',
+            'student_name_en',
+            'guardian_name',
+            'guardian_phone',
+            'father_name_bn',
+            'mother_name_bn',
+        ]);
 
-        $this->post('/register', [
-            'name' => 'Another User',
-            'email' => 'taken@example.com',
-            'password' => 'Str0ng!Passphrase2026',
-            'password_confirmation' => 'Str0ng!Passphrase2026',
-        ])->assertSessionHasErrors('email');
-
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('admission_applications', 0);
     }
 
-    public function test_registration_requires_matching_password_confirmation(): void
+    public function test_admission_rejects_an_invalid_guardian_phone(): void
     {
-        $this->post('/register', [
-            'name' => 'Mismatch User',
-            'email' => 'mismatch@example.com',
-            'password' => 'Str0ng!Passphrase2026',
-            'password_confirmation' => 'Different!Passphrase2026',
-        ])->assertSessionHasErrors('password');
+        $payload = $this->openAdmissionAndBuildPayload();
+        $payload['guardian_phone'] = '12345';
 
-        $this->assertDatabaseMissing('users', ['email' => 'mismatch@example.com']);
+        $this->post('/register', $payload)->assertSessionHasErrors('guardian_phone');
+
+        $this->assertDatabaseCount('admission_applications', 0);
+    }
+
+    public function test_admission_rejects_an_invalid_date_of_birth(): void
+    {
+        $payload = $this->openAdmissionAndBuildPayload();
+        $payload['date_of_birth'] = '2099-01-01';
+
+        $this->post('/register', $payload)->assertSessionHasErrors('date_of_birth');
     }
 
     public function test_users_can_authenticate_with_valid_credentials(): void
@@ -114,16 +117,12 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_authenticated_users_are_redirected_away_from_login_and_register(): void
+    public function test_authenticated_users_are_redirected_away_from_login(): void
     {
         $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get('/login')
-            ->assertRedirect('/dashboard');
-
-        $this->actingAs($user)
-            ->get('/register')
             ->assertRedirect('/dashboard');
     }
 
@@ -139,5 +138,48 @@ class AuthenticationTest extends TestCase
         }
 
         $this->post('/login', $payload)->assertStatus(429);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function openAdmissionAndBuildPayload(): array
+    {
+        AdmissionOnOff::firstOrCreate(
+            ['id' => 1],
+            ['is_on' => true, 'deadline' => null]
+        );
+
+        $year = AcademicYear::create([
+            'academic_year_name' => '2026-2027',
+            'year' => 2026,
+            'is_current' => true,
+        ]);
+
+        $schoolClass = SchoolClass::create([
+            'school_class_name' => 'Class 6',
+            'numeric_value' => 6,
+        ]);
+
+        $shift = Shift::create(['shift_name' => 'Morning']);
+
+        return [
+            'academic_year_id' => $year->id,
+            'school_class_id' => $schoolClass->id,
+            'preferred_shift_id' => $shift->id,
+            'student_name_bn' => 'জাহানারা বেগম',
+            'student_name_en' => 'Jahanara Begum',
+            'gender' => 'female',
+            'date_of_birth' => '2015-05-10',
+            'religion' => 'islam',
+            'present_address' => 'Village Care Center, Mymensingh',
+            'guardian_name' => 'Abdul Karim',
+            'guardian_relation' => 'father',
+            'guardian_phone' => '01712345678',
+            'father_name_bn' => 'আব্দুল করিম',
+            'father_name_en' => 'Abdul Karim',
+            'mother_name_bn' => 'মারিয়া বেগম',
+            'mother_name_en' => 'Maria Begum',
+        ];
     }
 }

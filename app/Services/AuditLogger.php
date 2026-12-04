@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
 
@@ -59,8 +60,14 @@ class AuditLogger
                 'ip_address' => app()->runningInConsole() ? 'CLI' : request()->ip(),
                 'occurred_at' => now(),
             ]);
-        } catch (Throwable) {
-            // Audit failures must not expose sensitive payloads or break the underlying workflow.
+        } catch (Throwable $exception) {
+            // Report the failure without the payload or exception message, which could contain sensitive data.
+            Log::error('Audit log write failed.', [
+                'category' => $category->value,
+                'action' => $action,
+                'exception' => $exception::class,
+            ]);
+
             return null;
         }
     }

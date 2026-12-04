@@ -52,7 +52,7 @@
         </div>
 
         {{-- Publish / Unpublish Selected List Panel --}}
-        @can('admissions.select')
+        @canany('admissions.publish-list|admissions.unpublish-list')
             <div class="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
                 <p class="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
                     {{ __('Publish / Unpublish Public Selected List') }}
@@ -89,23 +89,27 @@
                         </select>
                     </div>
 
-                    <button
-                        type="submit"
-                        class="cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
-                    >
-                        {{ __('Publish Selected List') }}
-                    </button>
+                    @can('admissions.publish-list')
+                        <button
+                            type="submit"
+                            class="cursor-pointer rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+                        >
+                            {{ __('Publish Selected List') }}
+                        </button>
+                    @endcan
 
-                    <button
-                        type="submit"
-                        formaction="{{ route('admin.admissions.unpublish-selected') }}"
-                        class="cursor-pointer rounded-lg border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-400 dark:hover:bg-rose-950/30"
-                    >
-                        {{ __('Unpublish') }}
-                    </button>
+                    @can('admissions.unpublish-list')
+                        <button
+                            type="submit"
+                            formaction="{{ route('admin.admissions.unpublish-selected') }}"
+                            class="cursor-pointer rounded-lg border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-400 dark:hover:bg-rose-950/30"
+                        >
+                            {{ __('Unpublish') }}
+                        </button>
+                    @endcan
                 </form>
             </div>
-        @endcan
+        @endcanany
 
         {{-- Filter & Table --}}
         <div class="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">

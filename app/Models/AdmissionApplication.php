@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AcademicGroup;
+use App\Enums\ApplicationStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,13 +12,13 @@ class AdmissionApplication extends Model
 {
     protected $table = 'admission_applications';
 
-    public const STATUS_PENDING = 'pending';
+    public const STATUS_PENDING = ApplicationStatus::Pending;
 
-    public const STATUS_SELECTED = 'selected';
+    public const STATUS_SELECTED = ApplicationStatus::Selected;
 
-    public const STATUS_REJECTED = 'rejected';
+    public const STATUS_REJECTED = ApplicationStatus::Rejected;
 
-    public const STATUS_ADMITTED = 'admitted';
+    public const STATUS_ADMITTED = ApplicationStatus::Admitted;
 
     protected $fillable = [
         'application_number',
@@ -76,6 +77,7 @@ class AdmissionApplication extends Model
         return [
             'preferred_group' => AcademicGroup::class,
             'selected_group' => AcademicGroup::class,
+            'status' => ApplicationStatus::class,
             'date_of_birth' => 'date',
             'reviewed_at' => 'datetime',
             'selected_published_at' => 'datetime',

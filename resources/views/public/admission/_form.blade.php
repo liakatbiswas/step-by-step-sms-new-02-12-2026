@@ -7,7 +7,7 @@
 
             <form method="POST" action="{{ route('admission.store') }}" enctype="multipart/form-data"
                 x-data="{
-                    selectedClassId: '{{ old('school_class_id', '') }}',
+                    selectedClassId: @js(old('school_class_id', '')),
                     groupEnabledClassIds: @js($groupEnabledClassIds),
                     sameAddress: @js((bool) old('same_as_present_address', false)),
                     presentAddress: @js(old('present_address', '')),

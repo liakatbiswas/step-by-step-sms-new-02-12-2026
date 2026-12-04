@@ -11,6 +11,18 @@ class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Keep tests independent of the real .env credentials.
+        config([
+            'permissions.super_admin.name' => 'Test Super Admin',
+            'permissions.super_admin.email' => 'super@example.test',
+            'permissions.super_admin.password' => 'SuperSecret123!',
+        ]);
+    }
+
     public function test_guests_are_redirected_to_login(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');

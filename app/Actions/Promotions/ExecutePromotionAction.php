@@ -162,6 +162,19 @@ class ExecutePromotionAction
             ]);
         }
 
+        $sourceYear = $sourceEnrollment->academicYear;
+        if (! $sourceYear || $targetYear->year <= $sourceYear->year) {
+            throw ValidationException::withMessages([
+                'target_academic_year_id' => __('The target academic year must be a later year than the source academic year.'),
+            ]);
+        }
+
+        if (! $targetYear->is_active) {
+            throw ValidationException::withMessages([
+                'target_academic_year_id' => __('The selected target academic year is inactive.'),
+            ]);
+        }
+
         $expectedTargetClassId = $decision === PromotionDecision::Retained
             ? $sourceClass->id
             : $nextClass->id;

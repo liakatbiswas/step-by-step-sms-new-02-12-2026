@@ -15,7 +15,6 @@ use App\Models\Subject;
 use App\Models\TeachingAssignment;
 use App\Models\User;
 use Database\Seeders\RolesAndSuperAdminSeeder;
-use Database\Seeders\TeachingAssignmentPermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -59,7 +58,6 @@ class Step20TeacherScopeTest extends TestCase
         ]);
 
         $this->seed(RolesAndSuperAdminSeeder::class);
-        $this->seed(TeachingAssignmentPermissionSeeder::class);
 
         Role::findByName('admin')->givePermissionTo(['teaching-assignments.manage', 'subjects.manage']);
 

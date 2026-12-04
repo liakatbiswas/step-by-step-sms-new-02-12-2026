@@ -11,7 +11,7 @@ class ReviewAdmissionApplicationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('admissions.select') ?? false;
+        return $this->user()?->can('admissions.review') ?? false;
     }
 
     protected function prepareForValidation(): void

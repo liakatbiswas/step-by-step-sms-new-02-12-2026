@@ -2,6 +2,7 @@
 
 namespace App\Actions\Results;
 
+use App\Enums\AuditCategory;
 use App\Enums\MarkEntryState;
 use App\Enums\MarkWorkflowStatus;
 use App\Enums\PaperEvaluationMode;
@@ -18,6 +19,7 @@ use App\Models\ResultSchemeExam;
 use App\Models\StudentResult;
 use App\Models\StudentResultSubject;
 use App\Models\User;
+use App\Services\AuditLogger;
 use App\Support\BangladeshGrading;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +32,7 @@ class CalculateResultPublicationAction
         User $actor,
         ?string $note = null,
         bool $allowPublishedRecalculation = false,
+        bool $preservePublishedSnapshot = false,
     ): ResultPublication {
         $scheme->load([
             'academicYear',
@@ -76,11 +79,12 @@ class CalculateResultPublicationAction
             ]);
         }
 
-        $approvedSheetIds = MarkSheet::query()
+        $approvedSheets = MarkSheet::query()
             ->whereIn('exam_id', $examIds)
             ->where('status', MarkWorkflowStatus::Approved->value)
-            ->pluck('id')
-            ->all();
+            ->get(['id', 'exam_id', 'exam_subject_id', 'classroom_id']);
+
+        $approvedSheetIds = $approvedSheets->pluck('id')->all();
 
         if ($approvedSheetIds === []) {
             throw ValidationException::withMessages([
@@ -134,6 +138,21 @@ class CalculateResultPublicationAction
             $marksIndex[$mark->student_id][$mark->exam_id][$mark->exam_subject_id] = $mark;
         }
 
+        // Index approved sheets by [exam_id][exam_subject_id][classroom_id]
+        $approvedSheetsIndex = [];
+        foreach ($approvedSheets as $sheet) {
+            $approvedSheetsIndex[$sheet->exam_id][$sheet->exam_subject_id][$sheet->classroom_id][] = (int) $sheet->id;
+        }
+
+        $this->assertCalculationDataIsComplete(
+            $scheme,
+            $enrollments,
+            $primaryExamSubjects,
+            $examSubjectsByExam,
+            $approvedSheetsIndex,
+            $marksIndex
+        );
+
         return DB::transaction(function () use (
             $scheme,
             $actor,
@@ -142,22 +161,41 @@ class CalculateResultPublicationAction
             $examSubjectsByExam,
             $primaryExamSubjects,
             $enrollments,
-            $marksIndex
+            $marksIndex,
+            $note,
+            $preservePublishedSnapshot
         ): ResultPublication {
-            $publication = ResultPublication::query()->updateOrCreate(
-                ['result_scheme_id' => $scheme->id],
-                [
-                    'academic_year_id' => $scheme->academic_year_id,
-                    'school_class_id' => $scheme->school_class_id,
+            $publicationData = [
+                'academic_year_id' => $scheme->academic_year_id,
+                'school_class_id' => $scheme->school_class_id,
+                'calculated_by' => $actor->id,
+                'calculated_at' => now(),
+            ];
+
+            if (! $preservePublishedSnapshot) {
+                $publicationData += [
                     'status' => ResultPublicationStatus::Calculated,
-                    'calculated_by' => $actor->id,
-                    'calculated_at' => now(),
                     'approved_by' => null,
                     'approved_at' => null,
                     'published_by' => null,
                     'published_at' => null,
-                ]
+                ];
+            }
+
+            if ($note !== null) {
+                $publicationData['note'] = mb_substr($note, 0, 500);
+            }
+
+            $publication = ResultPublication::query()->updateOrCreate(
+                ['result_scheme_id' => $scheme->id],
+                $publicationData
             );
+
+            // A published correction must not remove students from the public result: keep the
+            // original cohort snapshot so rows can be restored after recalculation.
+            $snapshotResults = $preservePublishedSnapshot
+                ? $publication->studentResults()->with('subjects')->get()
+                : collect();
 
             // Clear previous calculated rows cleanly (cascade removes student_result_subjects)
             $publication->studentResults()->delete();
@@ -165,24 +203,8 @@ class CalculateResultPublicationAction
             $createdResults = collect();
 
             foreach ($enrollments as $enrollment) {
-                $fourthAcademicSubjectId = $enrollment->fourthSubject?->academic_subject_id;
-
                 // Determine eligible primary ExamSubjects for this student
-                $studentPrimarySubjects = collect($primaryExamSubjects)
-                    ->filter(function (ExamSubject $es) use ($enrollment, $fourthAcademicSubjectId): bool {
-                        /** @var AcademicSubject $as */
-                        $as = $es->academicSubject;
-                        if (! $as->matchesGroup($enrollment->academic_group)) {
-                            return false;
-                        }
-                        if (! $as->is_compulsory && $as->is_fourth_subject_eligible) {
-                            return $fourthAcademicSubjectId !== null && (int) $fourthAcademicSubjectId === (int) $as->id;
-                        }
-
-                        return true;
-                    })
-                    ->sortBy(fn (ExamSubject $es) => [$es->academicSubject->sort_order, $es->academicSubject->subject->display_order, $es->id])
-                    ->values();
+                $studentPrimarySubjects = $this->eligiblePrimaryExamSubjects($enrollment, $primaryExamSubjects);
 
                 if ($studentPrimarySubjects->isEmpty()) {
                     continue;
@@ -292,11 +314,170 @@ class CalculateResultPublicationAction
                 $createdResults->push($studentResult);
             }
 
+            if ($preservePublishedSnapshot && $snapshotResults->isNotEmpty()) {
+                $recalculatedStudentIds = $createdResults
+                    ->map(fn (StudentResult $result) => (int) $result->student_id)
+                    ->all();
+
+                foreach ($snapshotResults as $snapshot) {
+                    if (in_array((int) $snapshot->student_id, $recalculatedStudentIds, true)) {
+                        continue;
+                    }
+
+                    // Restore students who left or were promoted since publication so the
+                    // published result never loses a row during correction.
+                    $restored = $snapshot->replicate();
+                    $restored->result_publication_id = $publication->id;
+                    $restored->save();
+
+                    foreach ($snapshot->subjects as $snapshotSubject) {
+                        $restoredSubject = $snapshotSubject->replicate();
+                        $restoredSubject->student_result_id = $restored->id;
+                        $restoredSubject->save();
+                    }
+
+                    $createdResults->push($restored);
+                }
+            }
+
             // Compute Merit Positions (§49 & §50): same year + class + shift (+ group for 9-10) across all sections
             $this->assignMeritPositions($createdResults, (bool) $scheme->schoolClass->has_group);
 
+            AuditLogger::record(
+                category: AuditCategory::ResultCorrection,
+                action: 'results_calculated',
+                description: __('Results calculated for scheme :scheme.', ['scheme' => $scheme->scheme_name]),
+                subject: $publication,
+                subjectLabel: $scheme->scheme_name,
+                newValues: [
+                    'status' => $publication->status->value,
+                    'student_result_count' => $createdResults->count(),
+                    'preserved_published_snapshot' => $preservePublishedSnapshot,
+                ],
+                reason: $note,
+                actor: $actor,
+            );
+
             return $publication;
         });
+    }
+
+    /**
+     * @param  array<int, ExamSubject>  $primaryExamSubjects
+     * @return Collection<int, ExamSubject>
+     */
+    private function eligiblePrimaryExamSubjects(Enrollment $enrollment, array $primaryExamSubjects): Collection
+    {
+        $fourthAcademicSubjectId = $enrollment->fourthSubject?->academic_subject_id;
+
+        return collect($primaryExamSubjects)
+            ->filter(function (ExamSubject $es) use ($enrollment, $fourthAcademicSubjectId): bool {
+                /** @var AcademicSubject $as */
+                $as = $es->academicSubject;
+                if (! $as->matchesGroup($enrollment->academic_group)) {
+                    return false;
+                }
+                if (! $as->is_compulsory && $as->is_fourth_subject_eligible) {
+                    return $fourthAcademicSubjectId !== null && (int) $fourthAcademicSubjectId === (int) $as->id;
+                }
+
+                return true;
+            })
+            ->sortBy(fn (ExamSubject $es) => [$es->academicSubject->sort_order, $es->academicSubject->subject->display_order, $es->id])
+            ->values();
+    }
+
+    /**
+     * Fail before writing anything when the scheme is missing exam subjects or approved marks.
+     * Without this check the calculation silently treats gaps as absence or excludes a subject
+     * from the pass check.
+     *
+     * @param  Collection<int, Enrollment>  $enrollments
+     * @param  array<int, array<int, ExamSubject>>  $examSubjectsByExam
+     * @param  array<int, array<int, array<int, int>>>  $approvedSheetsIndex
+     * @param  array<int, array<int, array<int, Mark>>>  $marksIndex
+     */
+    private function assertCalculationDataIsComplete(
+        ResultScheme $scheme,
+        Collection $enrollments,
+        array $primaryExamSubjects,
+        array $examSubjectsByExam,
+        array $approvedSheetsIndex,
+        array $marksIndex
+    ): void {
+        $gaps = [];
+
+        foreach ($enrollments as $enrollment) {
+            $studentId = (int) $enrollment->student_id;
+            $studentLabel = $enrollment->student?->student_id ?: '#'.$studentId;
+            $expectedSubjects = $this->eligiblePrimaryExamSubjects($enrollment, $primaryExamSubjects);
+
+            if ($expectedSubjects->isEmpty()) {
+                continue;
+            }
+
+            foreach ($scheme->schemeExams as $schemeExam) {
+                $examLabel = $schemeExam->exam->exam_name ?: '#'.$schemeExam->exam_id;
+
+                foreach ($expectedSubjects as $primaryEs) {
+                    /** @var AcademicSubject $as */
+                    $as = $primaryEs->academicSubject;
+                    $subjectLabel = $as->subject?->subject_code ?: '#'.$as->id;
+
+                    /** @var ExamSubject|null $examSubject */
+                    $examSubject = $examSubjectsByExam[$schemeExam->exam_id][$as->id] ?? null;
+
+                    if (! $examSubject || (float) $examSubject->total_full_marks <= 0) {
+                        $gaps[] = __('Exam :exam has no configured subject :subject.', [
+                            'exam' => $examLabel,
+                            'subject' => $subjectLabel,
+                        ]);
+
+                        continue;
+                    }
+
+                    $sheetIds = $approvedSheetsIndex[$schemeExam->exam_id][$examSubject->id][$enrollment->classroom_id] ?? [];
+
+                    if ($sheetIds === []) {
+                        $gaps[] = __('Student :student has no approved mark sheet for :subject in :exam.', [
+                            'student' => $studentLabel,
+                            'subject' => $subjectLabel,
+                            'exam' => $examLabel,
+                        ]);
+
+                        continue;
+                    }
+
+                    /** @var Mark|null $mark */
+                    $mark = $marksIndex[$studentId][$schemeExam->exam_id][$examSubject->id] ?? null;
+
+                    if (! $mark || ! in_array($mark->entry_state, [MarkEntryState::Scored, MarkEntryState::Absent], true)) {
+                        $gaps[] = __('Student :student has no Scored/Absent mark for :subject in :exam.', [
+                            'student' => $studentLabel,
+                            'subject' => $subjectLabel,
+                            'exam' => $examLabel,
+                        ]);
+                    }
+                }
+            }
+        }
+
+        if ($gaps === []) {
+            return;
+        }
+
+        $gaps = array_values(array_unique($gaps));
+        $preview = implode(' ', array_slice($gaps, 0, 8));
+        if (count($gaps) > 8) {
+            $preview .= ' …';
+        }
+
+        throw ValidationException::withMessages([
+            'scheme' => __('Cannot calculate results: :count data gap(s) found. :gaps', [
+                'count' => count($gaps),
+                'gaps' => $preview,
+            ]),
+        ]);
     }
 
     private function evaluateSingleAcademicSubject(
@@ -361,6 +542,7 @@ class CalculateResultPublicationAction
                 'mcq_marks' => $mcq,
                 'practical_marks' => $practical,
                 'obtained_marks' => $obtained,
+                'component_passed' => $componentPassed,
                 'is_passed' => $passed,
                 'exam_breakdown' => null,
             ];
@@ -369,6 +551,13 @@ class CalculateResultPublicationAction
         // Weighted multi-exam calculation (§42)
         $weightedTotal = 0.00;
         $primaryAbsent = false;
+        $componentPassed = true;
+        $componentRequired = false;
+        $componentTotals = [
+            'written' => ['full' => 0.0, 'pass' => 0.0, 'marks' => 0.0, 'defined' => false],
+            'mcq' => ['full' => 0.0, 'pass' => 0.0, 'marks' => 0.0, 'defined' => false],
+            'practical' => ['full' => 0.0, 'pass' => 0.0, 'marks' => 0.0, 'defined' => false],
+        ];
         $examBreakdown = [];
 
         foreach ($scheme->schemeExams as $se) {
@@ -401,6 +590,33 @@ class CalculateResultPublicationAction
                 $primaryAbsent = true;
             }
 
+            // Component minimums are defined per exam; use the raw marks of that exam so a
+            // high weighted total cannot hide a failed written/MCQ/practical component.
+            foreach (['written' => $es->hasWritten(), 'mcq' => $es->hasMcq(), 'practical' => $es->hasPractical()] as $component => $isDefined) {
+                if (! $isDefined) {
+                    continue;
+                }
+
+                $componentTotals[$component]['defined'] = true;
+                $componentTotals[$component]['full'] += (float) $es->{$component.'_full_marks'};
+                $componentTotals[$component]['pass'] += (float) $es->{$component.'_pass_marks'};
+
+                if (! $absentInThisExam && $mark->{$component.'_marks'} !== null) {
+                    $componentTotals[$component]['marks'] += (float) $mark->{$component.'_marks'};
+                }
+
+                if ($es->require_component_pass && (float) $es->{$component.'_pass_marks'} > 0) {
+                    $componentRequired = true;
+                    $rawMarks = (! $absentInThisExam && $mark->{$component.'_marks'} !== null)
+                        ? (float) $mark->{$component.'_marks'}
+                        : 0.0;
+
+                    if ($rawMarks < (float) $es->{$component.'_pass_marks'}) {
+                        $componentPassed = false;
+                    }
+                }
+            }
+
             $examObtained = $absentInThisExam ? 0.00 : (float) $mark->total_marks;
             $examFull = (float) $es->total_full_marks;
             $scaledContribution = ($examObtained / $examFull) * $baseFull * ($weight / 100.0);
@@ -418,7 +634,7 @@ class CalculateResultPublicationAction
         }
 
         $obtained = round($weightedTotal, 2);
-        $passed = ! $primaryAbsent && $obtained >= $basePass;
+        $passed = ! $primaryAbsent && $componentPassed && $obtained >= $basePass;
 
         return [
             'academic_subject_id' => $as->id,
@@ -431,17 +647,18 @@ class CalculateResultPublicationAction
             'is_absent' => $primaryAbsent,
             'full_marks' => $baseFull,
             'pass_marks' => $basePass,
-            'require_component_pass' => false,
-            'written_full' => 0.0,
-            'written_pass' => 0.0,
-            'mcq_full' => 0.0,
-            'mcq_pass' => 0.0,
-            'practical_full' => 0.0,
-            'practical_pass' => 0.0,
-            'written_marks' => null,
-            'mcq_marks' => null,
-            'practical_marks' => null,
+            'require_component_pass' => $componentRequired,
+            'written_full' => round($componentTotals['written']['full'], 2),
+            'written_pass' => round($componentTotals['written']['pass'], 2),
+            'mcq_full' => round($componentTotals['mcq']['full'], 2),
+            'mcq_pass' => round($componentTotals['mcq']['pass'], 2),
+            'practical_full' => round($componentTotals['practical']['full'], 2),
+            'practical_pass' => round($componentTotals['practical']['pass'], 2),
+            'written_marks' => $componentTotals['written']['defined'] ? round($componentTotals['written']['marks'], 2) : null,
+            'mcq_marks' => $componentTotals['mcq']['defined'] ? round($componentTotals['mcq']['marks'], 2) : null,
+            'practical_marks' => $componentTotals['practical']['defined'] ? round($componentTotals['practical']['marks'], 2) : null,
             'obtained_marks' => $obtained,
+            'component_passed' => $componentPassed,
             'is_passed' => $passed,
             'exam_breakdown' => $examBreakdown,
         ];
@@ -452,9 +669,10 @@ class CalculateResultPublicationAction
         $rows = [];
 
         foreach ($rawEvaluations as $item) {
-            $pct = $item['full_marks'] > 0 ? round(($item['obtained_marks'] / $item['full_marks']) * 100, 2) : 0.00;
+            $rawPercentage = $item['full_marks'] > 0 ? ($item['obtained_marks'] / $item['full_marks']) * 100 : 0.00;
+            $pct = round($rawPercentage, 2);
             $grading = $item['is_passed']
-                ? BangladeshGrading::fromPercentage($pct)
+                ? BangladeshGrading::fromPercentage($rawPercentage)
                 : ['grade' => 'F', 'point' => 0.00];
 
             $rows[] = [
@@ -506,11 +724,13 @@ class CalculateResultPublicationAction
             usort($items, fn ($a, $b) => ($a['paper_number'] ?? 0) <=> ($b['paper_number'] ?? 0));
 
             $first = $items[0];
-            $isAbsent = collect($items)->contains('is_absent', true);
+            // Absence is per paper: only a fully absent group is an absent combined subject,
+            // and the marks actually scored in the other paper must be preserved.
+            $allAbsent = collect($items)->every(fn ($item) => (bool) $item['is_absent']);
             $isFourth = collect($items)->contains('is_fourth_subject', true);
             $fullMarks = round(collect($items)->sum('full_marks'), 2);
             $passMarks = round(collect($items)->sum('pass_marks'), 2);
-            $obtained = $isAbsent ? 0.00 : round(collect($items)->sum('obtained_marks'), 2);
+            $obtained = round(collect($items)->sum('obtained_marks'), 2);
 
             $writtenSum = collect($items)->contains(fn ($i) => $i['written_marks'] !== null)
                 ? round(collect($items)->sum(fn ($i) => $i['written_marks'] ?? 0), 2)
@@ -522,10 +742,10 @@ class CalculateResultPublicationAction
                 ? round(collect($items)->sum(fn ($i) => $i['practical_marks'] ?? 0), 2)
                 : null;
 
-            $componentPassed = true;
+            $componentPassed = collect($items)->every(fn ($item) => $item['component_passed'] ?? true);
             $requireComponent = $isSingleExam && collect($items)->contains('require_component_pass', true);
 
-            if (! $isAbsent && $requireComponent) {
+            if (! $allAbsent && $requireComponent) {
                 $writtenPassSum = collect($items)->sum('written_pass');
                 $mcqPassSum = collect($items)->sum('mcq_pass');
                 $practicalPassSum = collect($items)->sum('practical_pass');
@@ -541,10 +761,11 @@ class CalculateResultPublicationAction
                 }
             }
 
-            $passed = ! $isAbsent && $componentPassed && $obtained >= $passMarks;
-            $pct = $fullMarks > 0 ? round(($obtained / $fullMarks) * 100, 2) : 0.00;
+            $passed = ! $allAbsent && $componentPassed && $obtained >= $passMarks;
+            $rawPercentage = $fullMarks > 0 ? ($obtained / $fullMarks) * 100 : 0.00;
+            $pct = round($rawPercentage, 2);
             $grading = $passed
-                ? BangladeshGrading::fromPercentage($pct)
+                ? BangladeshGrading::fromPercentage($rawPercentage)
                 : ['grade' => 'F', 'point' => 0.00];
 
             $codes = collect($items)->pluck('subject_code')->implode(' + ');
@@ -561,7 +782,7 @@ class CalculateResultPublicationAction
                 'paper_group_code' => $first['paper_group_code'],
                 'is_combined_paper' => true,
                 'is_fourth_subject' => $isFourth,
-                'is_absent' => $isAbsent,
+                'is_absent' => $allAbsent,
                 'full_marks' => $fullMarks,
                 'pass_marks' => $passMarks,
                 'written_marks' => $writtenSum,

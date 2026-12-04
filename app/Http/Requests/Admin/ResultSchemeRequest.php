@@ -13,7 +13,7 @@ class ResultSchemeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('results.manage') ?? false;
+        return $this->user()?->can('results.scheme.manage') ?? false;
     }
 
     protected function prepareForValidation(): void

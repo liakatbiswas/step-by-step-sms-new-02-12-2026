@@ -111,9 +111,11 @@ class PublicAdmissionController extends Controller
             'submitted_at' => now('Asia/Dhaka'),
         ]);
 
-        $signedReceiptUrl = URL::signedRoute('admission.receipt', [
-            'application' => $application->application_number,
-        ]);
+        $signedReceiptUrl = URL::temporarySignedRoute(
+            'admission.receipt',
+            now()->addMinutes(60),
+            ['application' => $application->application_number]
+        );
 
         return redirect()
             ->to($signedReceiptUrl)

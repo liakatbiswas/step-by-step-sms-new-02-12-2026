@@ -13,6 +13,12 @@ use Spatie\Permission\Models\Role;
 
 class ManageSuperAdminCommand extends Command
 {
+    /** Keep the CLI password policy aligned with the Super Admin seeder. */
+    private const WEAK_PASSWORD_FRAGMENTS = [
+        'password', 'passw0rd', '123456', '123123', 'qwerty',
+        'admin123', 'welcome1', 'letmein', 'changeme', 'abc123',
+    ];
+
     protected $signature = 'sms:super-admin';
 
     protected $description = 'Emergency CLI tool to create a Super Admin or reset an existing Super Admin password';
@@ -165,9 +171,13 @@ class ManageSuperAdminCommand extends Command
 
     private function promptConfirmedPassword(): ?string
     {
-        $password = (string) $this->secret('New Password (minimum 10 characters)');
-        if (mb_strlen($password) < 10) {
-            $this->error('Password must be at least 10 characters long.');
+        $password = (string) $this->secret('New Password (minimum 12 characters, mixed case, number and symbol)');
+
+        if (! $this->isStrongPassword($password)) {
+            $this->error(
+                'Password must be at least 12 characters with upper and lower case letters, '
+                .'a number and a symbol, and must not be a known default.'
+            );
 
             return null;
         }
@@ -180,5 +190,28 @@ class ManageSuperAdminCommand extends Command
         }
 
         return $password;
+    }
+
+    private function isStrongPassword(string $password): bool
+    {
+        if (mb_strlen($password) < 12
+            || preg_match('/[a-z]/', $password) !== 1
+            || preg_match('/[A-Z]/', $password) !== 1
+            || preg_match('/\d/', $password) !== 1
+            || preg_match('/[!@#$%^&*()_+\-=\[\]{};:\'"\\|,.<>\/?~]/', $password) !== 1
+            || preg_match('/^(\d+|(.)\2+)$/', $password) === 1
+        ) {
+            return false;
+        }
+
+        $lower = strtolower($password);
+
+        foreach (self::WEAK_PASSWORD_FRAGMENTS as $fragment) {
+            if (str_contains($lower, $fragment)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

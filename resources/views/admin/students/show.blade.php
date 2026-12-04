@@ -288,7 +288,7 @@
         <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-base font-bold text-slate-900 dark:text-white">{{ __('Linked Guardians') }}</h2>
-                @can('guardians.manage')
+                @can('guardians.link')
                     <a
                         href="{{ route('admin.students.guardians.create', $student) }}"
                         class="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-700"
@@ -331,7 +331,7 @@
                                 </a>
                             @endcan
 
-                            @can('guardians.manage')
+                            @can('guardians.unlink')
                                 <template x-if="!confirmUnlink">
                                     <button
                                         type="button"

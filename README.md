@@ -26,7 +26,7 @@ and `DB_PASSWORD` in `.env`.
 
 ```bash
 php artisan migrate
-php artisan db:seed      # optional: creates test@example.com
+php artisan db:seed      # optional demo data; requires SUPER_ADMIN_* in .env
 npm run build            # or `npm run dev` for watch mode
 ```
 
@@ -44,18 +44,43 @@ existing files out of public storage. New uploads are stored privately.
 | URL | Description |
 |-----|-------------|
 | `GET /` | Public landing page |
-| `GET /login`, `GET /register` | Fortify authentication |
+| `GET /login` | Fortify authentication |
+| `GET /register` | Public admission application (not user registration) |
 | `GET /dashboard` | Admin dashboard (requires login) |
 
-## Seed user
+## Seed accounts
 
-`test@example.com` / `password` (created by `DatabaseSeeder`).
+The initial Super Admin is created from `SUPER_ADMIN_EMAIL` and
+`SUPER_ADMIN_PASSWORD` in `.env`; no default credentials are provided and the
+seeder refuses to run without a strong, explicitly configured password. The
+local-only demo teacher account (`teacher@example.com`) is seeded with a
+temporary password that must be changed on first login.
 
 ## Configuration notes
 
 - Session, cache and queue drivers: `database`
 - Mail driver: `log` — no real emails are sent yet
 - `APP_URL` is set to `https://sms.test` in `.env.example`
+
+## Permissions
+
+All abilities are defined in `config/permissions.php`. Default role grants live
+in the `role_permissions` section of that same file and are applied by
+`RolesAndSuperAdminSeeder`, so removing an individual permission seeder can no
+longer silently drop role grants.
+
+These abilities are hard-bound to `super-admin` in `AppServiceProvider`; other
+roles cannot use them even if a permission is granted through role management:
+
+- `guardians.assign-role`
+- `results.approve`, `results.publish`, `results.correct-published`
+- `users.create`, `users.edit`, `users.delete`, `roles.manage`, `admission.manage`
+
+Office roles receive the smaller abilities instead: `guardians.verify`,
+`guardians.create-account`, `guardians.link`, `guardians.unlink`,
+`results.view`, `results.scheme.manage`, `results.calculate`,
+`reports.students.view` / `.print` / `.export`, `admissions.review`,
+`admissions.publish-list` and `admissions.unpublish-list`.
 
 ## Fonts
 

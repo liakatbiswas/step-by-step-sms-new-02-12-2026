@@ -97,7 +97,7 @@
                     method="POST"
                     action="{{ route('admin.students.transfer.store', $student) }}"
                     x-data="{
-                        destId: '{{ old('to_classroom_id', $transferDestinations->first()?->id) }}',
+                        destId: @js(old('to_classroom_id', $transferDestinations->first()?->id)),
                         meta: @js($destMeta),
                         overrideCapacity: @js((bool) old('override_capacity', false)),
                         get selectedMeta() {

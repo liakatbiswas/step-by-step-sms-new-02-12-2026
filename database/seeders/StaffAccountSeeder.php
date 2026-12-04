@@ -31,7 +31,8 @@ class StaffAccountSeeder extends Seeder
                 'password' => $config['password'],
                 'phone' => $config['phone'],
                 'is_active' => true,
-                'must_change_password' => false,
+                // The demo password is known, so it must be replaced on first login.
+                'must_change_password' => true,
             ]
         );
 

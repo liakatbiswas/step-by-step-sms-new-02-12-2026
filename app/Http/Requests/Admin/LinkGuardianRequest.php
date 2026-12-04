@@ -9,7 +9,7 @@ class LinkGuardianRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->can('guardians.manage') ?? false;
+        return $this->user()?->can('guardians.link') ?? false;
     }
 
     protected function prepareForValidation(): void

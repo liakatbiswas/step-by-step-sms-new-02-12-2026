@@ -14,7 +14,14 @@ class VerifyInitialSuperAdmin extends Command
 
     public function handle(VerifyUserContacts $verify): int
     {
-        $email = $this->argument('email') ?: config('permissions.super_admin.email');
+        $email = trim((string) ($this->argument('email') ?: config('permissions.super_admin.email')));
+
+        if ($email === '') {
+            $this->error('Provide a Super Admin email or configure SUPER_ADMIN_EMAIL first.');
+
+            return self::FAILURE;
+        }
+
         $user = User::where('email', $email)->first();
 
         if (! $user || ! $user->hasRole('super-admin')) {

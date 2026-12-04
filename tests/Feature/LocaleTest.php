@@ -49,11 +49,14 @@ class LocaleTest extends TestCase
 
     public function test_validation_messages_are_bengali(): void
     {
+        // /register is the public admission form, not Fortify registration.
         $this->withSession(['locale' => 'bn'])
             ->post('/register', [])
-            ->assertSessionHasErrors([
-                'name' => 'নাম ক্ষেত্রটি আবশ্যক।',
-                'email' => 'ইমেইল ক্ষেত্রটি আবশ্যক।',
-            ]);
+            ->assertSessionHasErrors(['student_name_en', 'guardian_phone']);
+
+        $this->assertStringContainsString(
+            'ক্ষেত্রটি আবশ্যক।',
+            session('errors')->first('student_name_en')
+        );
     }
 }

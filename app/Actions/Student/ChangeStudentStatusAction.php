@@ -2,6 +2,7 @@
 
 namespace App\Actions\Student;
 
+use App\Enums\EnrollmentStatus;
 use App\Enums\StudentStatus;
 use App\Models\Enrollment;
 use App\Models\EnrollmentHistory;
@@ -33,20 +34,26 @@ class ChangeStudentStatusAction
                 ]);
             }
 
+            // Completion requires an eligible published annual result and a Promotion record;
+            // it may only be reached through ExecutePromotionAction (§47), never by manual edit.
+            if ($newStatus === StudentStatus::Completed) {
+                throw ValidationException::withMessages([
+                    'status' => __('Students cannot be marked Completed manually. Use the promotion workflow with an eligible published annual result instead.'),
+                ]);
+            }
+
             $oldStatus = $lockedStudent->status;
             $lockedStudent->update(['status' => $newStatus]);
 
             $activeEnrollment = Enrollment::query()
                 ->where('student_id', $lockedStudent->id)
-                ->where('status', Enrollment::STATUS_ACTIVE)
+                ->where('status', EnrollmentStatus::Active)
                 ->latest('id')
                 ->lockForUpdate()
                 ->first();
 
             if ($activeEnrollment && $newStatus === StudentStatus::Left) {
-                $activeEnrollment->update(['status' => Enrollment::STATUS_LEFT]);
-            } elseif ($activeEnrollment && $newStatus === StudentStatus::Completed) {
-                $activeEnrollment->update(['status' => Enrollment::STATUS_COMPLETED]);
+                $activeEnrollment->update(['status' => EnrollmentStatus::Left]);
             }
 
             // NOTE: Intentionally do NOT modify $lockedStudent->user->is_active (Master Prompt §52).

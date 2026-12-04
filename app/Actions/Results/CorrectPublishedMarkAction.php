@@ -8,6 +8,7 @@ use App\Models\ExamSubject;
 use App\Models\Mark;
 use App\Models\MarkCorrectionLog;
 use App\Models\ResultPublication;
+use App\Models\StudentResult;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ class CorrectPublishedMarkAction
 
     /**
      * Correct a single student's mark for a published result scheme, record an immutable log,
-     * and trigger full recalculation (returning publication status to Calculated for re-approval).
+     * and recalculate while keeping the result Published and the original cohort intact.
      *
      * @param  array{
      *     entry_state: string,
@@ -62,6 +63,27 @@ class CorrectPublishedMarkAction
         if (! in_array((int) $mark->exam_id, $schemeExamIds, true)) {
             throw ValidationException::withMessages([
                 'mark' => __('The selected mark does not belong to any exam in this result scheme.'),
+            ]);
+        }
+
+        $studentResult = StudentResult::query()
+            ->where('result_publication_id', $publication->id)
+            ->where('student_id', $mark->student_id)
+            ->first();
+
+        if (! $studentResult) {
+            throw ValidationException::withMessages([
+                'mark' => __('The selected mark belongs to a student who is not part of this published result.'),
+            ]);
+        }
+
+        $scheme = $publication->resultScheme;
+        if (
+            (int) $studentResult->academic_year_id !== (int) $scheme->academic_year_id
+            || (int) $studentResult->school_class_id !== (int) $scheme->school_class_id
+        ) {
+            throw ValidationException::withMessages([
+                'mark' => __('The selected student does not belong to the academic year and class of this result scheme.'),
             ]);
         }
 
@@ -176,12 +198,14 @@ class CorrectPublishedMarkAction
                 'corrected_at' => now(),
             ]);
 
-            // Recalculate all results & merit positions, resetting status to Calculated
+            // Keep the result visible while correcting: recalculate marks and merit, but retain
+            // Published status and restore the original cohort instead of unpublishing/dropping students.
             $recalculatedPublication = $this->calculateAction->execute(
                 scheme: $publication->resultScheme,
                 actor: $actor,
                 note: __('Recalculated after published mark correction: :reason', ['reason' => $reason]),
                 allowPublishedRecalculation: true,
+                preservePublishedSnapshot: true,
             );
 
             return [

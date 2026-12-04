@@ -6,6 +6,7 @@ use App\Models\AcademicSubject;
 use App\Models\Classroom;
 use App\Models\Enrollment;
 use App\Models\Student;
+use App\Models\StudentResult;
 use App\Models\TeachingAssignment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -122,6 +123,63 @@ class TeacherScopeService
 
         return $this->accessibleEnrollmentsQuery($user)
             ->where('student_id', $student->id)
+            ->exists();
+    }
+
+    /**
+     * Scope published results to the teacher's own assignments, matching the
+     * result's enrollment and academic year snapshots (not the student's
+     * current enrollment). This prevents a current-year teacher from reading
+     * a different year's result for the same student.
+     *
+     * @param  Builder<StudentResult>  $query
+     * @return Builder<StudentResult>
+     */
+    public function scopeStudentResultsToAssignments(Builder $query, User $user): Builder
+    {
+        if ($this->hasBroadStudentAccess($user)) {
+            return $query;
+        }
+
+        $query->where(function (Builder $outer) use ($user): void {
+            // Class Teacher of the classroom recorded on the result, in that exact year.
+            $outer->whereExists(function ($sub) use ($user): void {
+                $sub->selectRaw(1)
+                    ->from('enrollments')
+                    ->join('classrooms', 'classrooms.id', '=', 'enrollments.classroom_id')
+                    ->whereColumn('enrollments.id', 'student_results.enrollment_id')
+                    ->whereColumn('enrollments.academic_year_id', 'student_results.academic_year_id')
+                    ->whereColumn('classrooms.id', 'student_results.classroom_id')
+                    ->where('classrooms.class_teacher_id', $user->id);
+            });
+
+            // Active Teaching Assignment for that classroom/year, honoring academic groups.
+            foreach ($this->activeTeachingAssignments($user) as $assignment) {
+                $groupValue = $assignment->academicSubject?->academic_group?->value;
+
+                $outer->orWhereExists(function ($sub) use ($assignment, $groupValue): void {
+                    $sub->selectRaw(1)
+                        ->from('enrollments')
+                        ->whereColumn('enrollments.id', 'student_results.enrollment_id')
+                        ->whereColumn('enrollments.academic_year_id', 'student_results.academic_year_id')
+                        ->whereColumn('enrollments.classroom_id', 'student_results.classroom_id')
+                        ->where('enrollments.classroom_id', $assignment->classroom_id)
+                        ->where('enrollments.academic_year_id', $assignment->academic_year_id);
+
+                    if ($groupValue !== null) {
+                        $sub->where('enrollments.academic_group', $groupValue);
+                    }
+                });
+            }
+        });
+
+        return $query;
+    }
+
+    public function canViewStudentResult(User $user, StudentResult $studentResult): bool
+    {
+        return $this->scopeStudentResultsToAssignments(StudentResult::query(), $user)
+            ->whereKey($studentResult->id)
             ->exists();
     }
 

@@ -9,19 +9,23 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a
-                    href="{{ route('admin.reports.students.print', request()->query()) }}"
-                    target="_blank"
-                    class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20"
-                >
-                    {{ __('Print Roster') }}
-                </a>
-                <a
-                    href="{{ route('admin.reports.students.csv', request()->query()) }}"
-                    class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
-                >
-                    {{ __('Export CSV (Excel)') }}
-                </a>
+                @can('reports.students.print')
+                    <a
+                        href="{{ route('admin.reports.students.print', request()->query()) }}"
+                        target="_blank"
+                        class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-500/20"
+                    >
+                        {{ __('Print Roster') }}
+                    </a>
+                @endcan
+                @can('reports.students.export')
+                    <a
+                        href="{{ route('admin.reports.students.csv', request()->query()) }}"
+                        class="inline-flex items-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/20"
+                    >
+                        {{ __('Export CSV (Excel)') }}
+                    </a>
+                @endcan
             </div>
         </div>
 

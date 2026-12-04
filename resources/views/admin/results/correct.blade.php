@@ -90,7 +90,7 @@
                 <div
                     x-data="{
                         open: {{ $isCurrentErrorMark ? 'true' : 'false' }},
-                        state: '{{ $isCurrentErrorMark ? old('entry_state', $mark->entry_state->value) : $mark->entry_state->value }}'
+                        state: @js($isCurrentErrorMark ? old('entry_state', $mark->entry_state->value) : $mark->entry_state->value)
                     }"
                     class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden"
                 >
@@ -122,7 +122,7 @@
                             @click="open = !open"
                             class="inline-flex items-center rounded-lg border border-indigo-300 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100 cursor-pointer"
                         >
-                            <span x-text="open ? '{{ __('Cancel') }}' : '{{ __('Correct This Mark') }}'"></span>
+                            <span x-text="open ? @js(__('Cancel')) : @js(__('Correct This Mark'))"></span>
                         </button>
                     </div>
 

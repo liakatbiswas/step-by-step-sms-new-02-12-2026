@@ -114,7 +114,7 @@
                         <span class="font-semibold">{{ __('No Published Final Annual Result Found') }}</span>
                         — {{ __('Normal promotion/completion proposals require a Published Final Annual Result for :class (:year).', ['class' => $selectedClass->school_class_name, 'year' => $selectedSourceYear->academic_year_name]) }}
                     </div>
-                    @can('results.manage')
+                    @can('results.scheme.manage')
                         <a href="{{ route('admin.result-schemes.index') }}" class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 focus:outline-none focus:ring-4 focus:ring-amber-500/20">
                             {{ __('Go to Result Schemes') }}
                         </a>
@@ -264,7 +264,7 @@
                                             method="POST"
                                             action="{{ route('admin.promotions.store', $enrollment) }}"
                                             x-data="{
-                                                decision: '{{ $defaultDecision }}',
+                                                decision: @js($defaultDecision),
                                                 promoteOptions: @js($promoteOptions),
                                                 retainOptions: @js($retainOptions),
                                                 promoteNeedsGroup: @js($promoteNeedsGroup),

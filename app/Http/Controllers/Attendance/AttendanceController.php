@@ -7,6 +7,7 @@ use App\Actions\Attendance\RecordClassroomAttendanceAction;
 use App\Enums\AttendanceStatus;
 use App\Enums\StudentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Attendance\RecordAttendanceRequest;
 use App\Models\AcademicYear;
 use App\Models\Attendance;
 use App\Models\AttendanceLog;
@@ -138,17 +139,9 @@ class AttendanceController extends Controller
         ));
     }
 
-    public function record(Request $request, RecordClassroomAttendanceAction $action): RedirectResponse
+    public function record(RecordAttendanceRequest $request, RecordClassroomAttendanceAction $action): RedirectResponse
     {
-        $todayDhaka = now('Asia/Dhaka')->toDateString();
-
-        $validated = $request->validate([
-            'classroom_id' => ['required', 'integer', 'exists:classrooms,id'],
-            'attendance_date' => ['required', 'date_format:Y-m-d', "before_or_equal:{$todayDhaka}"],
-            'entries' => ['required', 'array', 'min:1'],
-            'entries.*.status' => ['nullable', Rule::enum(AttendanceStatus::class)],
-            'entries.*.remark' => ['nullable', 'string', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         $classroom = Classroom::findOrFail($validated['classroom_id']);
 

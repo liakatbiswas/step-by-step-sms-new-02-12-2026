@@ -19,7 +19,7 @@
             action="{{ route('admin.admissions.update', $application) }}"
             enctype="multipart/form-data"
             x-data="{
-                selectedClassId: '{{ old('school_class_id', $application->school_class_id) }}',
+                selectedClassId: @js(old('school_class_id', $application->school_class_id)),
                 groupEnabledClassIds: @js($groupEnabledClassIds),
                 sameAddress: @js((bool) old('same_as_present_address', $application->present_address === $application->permanent_address && $application->permanent_address !== null)),
                 presentAddress: @js(old('present_address', $application->present_address)),

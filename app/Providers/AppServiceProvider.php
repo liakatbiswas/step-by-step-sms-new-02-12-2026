@@ -11,12 +11,33 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
+    /** Abilities that must never be exercised by a non-Super Admin. */
+    private const HARD_BOUND_ABILITIES = [
+        'users.create',
+        'users.edit',
+        'users.delete',
+        'roles.manage',
+        'admission.manage',
+        'guardians.assign-role',
+        'results.approve',
+        'results.publish',
+        'results.correct-published',
+    ];
+
     /**
      * Register any application services.
      */
     public function register(): void
     {
-        //
+        // Registered here, before Spatie's permission Gate::before is added in
+        // packageBooted(), so a granted permission cannot bypass this boundary.
+        Gate::before(function (User $user, string $ability): ?bool {
+            if (in_array($ability, self::HARD_BOUND_ABILITIES, true)) {
+                return $user->hasRole('super-admin');
+            }
+
+            return null;
+        });
     }
 
     /**
@@ -29,15 +50,6 @@ class AppServiceProvider extends ServiceProvider
         // Grant Super Admin full access to all abilities by default.
         Gate::before(function (User $user, string $ability): ?bool {
             return $user->hasRole('super-admin') ? true : null;
-        });
-
-        // Hard boundary: only Super Admin can manage administrative users and roles.
-        Gate::before(function (User $user, string $ability): ?bool {
-            if (in_array($ability, ['users.create', 'users.edit', 'users.delete', 'roles.manage', 'admission.manage'], true)) {
-                return $user->hasRole('super-admin');
-            }
-
-            return null;
         });
 
         Event::listen(Login::class, function (Login $event): void {

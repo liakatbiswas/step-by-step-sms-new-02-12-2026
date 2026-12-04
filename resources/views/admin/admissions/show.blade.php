@@ -207,12 +207,12 @@
                         @endif
                     </div>
 
-                    @can('admissions.select')
+                    @can('admissions.review')
                         @if ($application->isEditable())
                             <form
                                 method="POST"
                                 action="{{ route('admin.admissions.review', $application) }}"
-                                x-data="{ status: '{{ old('status', $application->status) }}' }"
+                                x-data="{ status: @js(old('status', $application->status)) }"
                                 class="space-y-4"
                             >
                                 @csrf

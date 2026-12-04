@@ -26,7 +26,9 @@ class MarksheetPdfService
 
         // Admin / Result Officer / Super Admin can access any status (draft preview or published)
         if (
-            $user->can('results.manage')
+            $user->can('results.scheme.manage')
+            || $user->can('results.calculate')
+            || $user->can('results.approve')
             || $user->can('results.publish')
             || $user->can('results.correct-published')
         ) {

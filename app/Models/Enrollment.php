@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AcademicGroup;
+use App\Enums\EnrollmentStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,15 +13,15 @@ class Enrollment extends Model
 {
     protected $table = 'enrollments';
 
-    public const STATUS_ACTIVE = 'active';
+    public const STATUS_ACTIVE = EnrollmentStatus::Active;
 
-    public const STATUS_TRANSFERRED = 'transferred';
+    public const STATUS_TRANSFERRED = EnrollmentStatus::Transferred;
 
-    public const STATUS_PROMOTED = 'promoted';
+    public const STATUS_PROMOTED = EnrollmentStatus::Promoted;
 
-    public const STATUS_LEFT = 'left';
+    public const STATUS_LEFT = EnrollmentStatus::Left;
 
-    public const STATUS_COMPLETED = 'completed';
+    public const STATUS_COMPLETED = EnrollmentStatus::Completed;
 
     protected $fillable = [
         'student_id',
@@ -42,6 +43,7 @@ class Enrollment extends Model
         return [
             'class_roll' => 'integer',
             'academic_group' => AcademicGroup::class,
+            'status' => EnrollmentStatus::class,
             'enrolled_at' => 'date',
             'is_capacity_override' => 'boolean',
             'capacity_override_at' => 'datetime',

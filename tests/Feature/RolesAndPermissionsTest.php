@@ -104,6 +104,70 @@ class RolesAndPermissionsTest extends TestCase
         $this->assertFalse($user->fresh()->can('users.delete'));
     }
 
+    public function test_role_grants_are_loaded_from_config(): void
+    {
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        foreach (config('permissions.role_permissions', []) as $roleName => $permissionNames) {
+            $role = Role::findByName($roleName, 'web');
+
+            foreach ($permissionNames as $permissionName) {
+                $this->assertTrue(
+                    $role->hasPermissionTo($permissionName),
+                    "{$roleName} role is missing {$permissionName}"
+                );
+            }
+        }
+    }
+
+    public function test_old_bundled_permissions_are_replaced_by_fine_grained_abilities(): void
+    {
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        foreach ([
+            'guardians.manage',
+            'guardians.attach-existing-role',
+            'results.manage',
+            'reports.students',
+            'admissions.select',
+        ] as $oldPermission) {
+            $this->assertDatabaseMissing('permissions', [
+                'name' => $oldPermission,
+                'guard_name' => 'web',
+            ]);
+        }
+    }
+
+    public function test_sensitive_abilities_are_hard_bound_to_super_admin(): void
+    {
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        $adminRole = Role::findByName('admin', 'web');
+        $adminRole->syncPermissions(array_keys(config('permissions.permissions')));
+
+        $admin = User::factory()->create();
+        $admin->assignRole('admin');
+
+        foreach ([
+            'guardians.assign-role',
+            'results.approve',
+            'results.publish',
+            'results.correct-published',
+            'users.create',
+            'roles.manage',
+        ] as $ability) {
+            $this->assertTrue($admin->fresh()->hasPermissionTo($ability));
+            $this->assertTrue(Gate::forUser($admin)->denies($ability), "{$ability} must be Super Admin only");
+        }
+
+        $this->assertTrue(Gate::forUser($admin)->allows('guardians.create-account'));
+
+        $superAdmin = User::whereEmail('super@example.test')->firstOrFail();
+        foreach (['guardians.assign-role', 'results.approve', 'results.publish'] as $ability) {
+            $this->assertTrue(Gate::forUser($superAdmin)->allows($ability));
+        }
+    }
+
     public function test_seeder_refuses_the_placeholder_password_in_production(): void
     {
         $this->app->detectEnvironment(fn () => 'production');

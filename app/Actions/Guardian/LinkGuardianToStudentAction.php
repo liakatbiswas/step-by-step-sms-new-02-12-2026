@@ -53,7 +53,7 @@ class LinkGuardianToStudentAction
                 }
 
                 if (! $existingUser->hasRole('guardian')) {
-                    if (! $actor->hasRole('super-admin') && ! $actor->can('guardians.attach-existing-role')) {
+                    if (! $actor->hasRole('super-admin') && ! $actor->can('guardians.assign-role')) {
                         throw ValidationException::withMessages([
                             'phone' => __('This verified mobile number belongs to an existing user (:name). Only Super Admin can attach the Guardian role to an existing account.', [
                                 'name' => $existingUser->name,
@@ -67,6 +67,12 @@ class LinkGuardianToStudentAction
 
                 $user = $existingUser;
             } else {
+                if (! $actor->can('guardians.create-account')) {
+                    throw ValidationException::withMessages([
+                        'phone' => __('You are not allowed to create a new Guardian account.'),
+                    ]);
+                }
+
                 // Check optional email uniqueness before creating a new user
                 if ($email !== null && User::query()->where('email', $email)->exists()) {
                     throw ValidationException::withMessages([

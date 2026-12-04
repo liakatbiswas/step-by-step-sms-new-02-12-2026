@@ -14,7 +14,7 @@
                     {{ $resultPublication->status->label() }}
                 </span>
 
-                @if (! $resultPublication->isPublished() && auth()->user()->can('results.manage'))
+                @if (! $resultPublication->isPublished() && auth()->user()->can('results.calculate'))
                     <form method="POST" action="{{ route('admin.result-schemes.calculate', $resultPublication->resultScheme) }}">
                         @csrf
                         <button type="submit" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -23,7 +23,7 @@
                     </form>
                 @endif
 
-                @can('results.publish')
+                @can('results.approve')
                     @if ($resultPublication->status === \App\Enums\ResultPublicationStatus::Calculated)
                         <form method="POST" action="{{ route('admin.results.approve', $resultPublication) }}">
                             @csrf
@@ -31,7 +31,11 @@
                                 {{ __('Approve Results') }}
                             </button>
                         </form>
-                    @elseif ($resultPublication->status === \App\Enums\ResultPublicationStatus::Approved)
+                    @endif
+                @endcan
+
+                @can('results.publish')
+                    @if ($resultPublication->status === \App\Enums\ResultPublicationStatus::Approved)
                         <form method="POST" action="{{ route('admin.results.publish', $resultPublication) }}"
                               onsubmit="return confirm('{{ __('Publish these results? Students and guardians will be able to view them immediately.') }}')">
                             @csrf

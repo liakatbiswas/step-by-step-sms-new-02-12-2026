@@ -88,7 +88,8 @@ class ConfirmAdmissionAction
                 ->where('status', Enrollment::STATUS_ACTIVE)
                 ->count();
 
-            $isOverCapacity = $activeCount >= $classroom->capacity;
+            // A capacity of 0 means "not configured / unlimited", matching promotion semantics.
+            $isOverCapacity = $classroom->capacity > 0 && $activeCount >= $classroom->capacity;
             $isCapacityOverride = false;
             $overrideReason = null;
 

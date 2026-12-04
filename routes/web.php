@@ -89,10 +89,14 @@ Route::middleware(['auth'])->group(function () {
     // Admin Routess
     Route::prefix('admin')->name('admin.')->group(function () {
         // Office Student Reports (Print & UTF-8 BOM CSV Export)
-        Route::middleware('permission:reports.students')->prefix('reports/students')->name('reports.students.')->group(function () {
+        Route::middleware('permission:reports.students.view')->prefix('reports/students')->name('reports.students.')->group(function () {
             Route::get('/', [StudentReportController::class, 'index'])->name('index');
-            Route::get('/print', [StudentReportController::class, 'print'])->name('print');
-            Route::get('/csv', [StudentReportController::class, 'exportCsv'])->name('csv');
+            Route::get('/print', [StudentReportController::class, 'print'])
+                ->middleware('permission:reports.students.print')
+                ->name('print');
+            Route::get('/csv', [StudentReportController::class, 'exportCsv'])
+                ->middleware('permission:reports.students.export')
+                ->name('csv');
         });
 
         // Centralized Audit Activity Log (§53)
@@ -190,11 +194,17 @@ Route::middleware(['auth'])->group(function () {
 
         // Admission Application Review & Selection
         Route::prefix('admissions')->name('admissions.')->group(function () {
-            Route::middleware('permission:admissions.select')->group(function () {
+            Route::middleware('permission:admissions.publish-list')->group(function () {
                 Route::post('/publish-selected', [AdmissionApplicationController::class, 'publishSelected'])
                     ->name('publish-selected');
+            });
+
+            Route::middleware('permission:admissions.unpublish-list')->group(function () {
                 Route::post('/unpublish-selected', [AdmissionApplicationController::class, 'unpublishSelected'])
                     ->name('unpublish-selected');
+            });
+
+            Route::middleware('permission:admissions.review')->group(function () {
                 Route::patch('/{admissionApplication}/review', [AdmissionApplicationController::class, 'review'])
                     ->name('review');
             });
@@ -252,11 +262,14 @@ Route::middleware(['auth'])->group(function () {
                 ->patch('/{student}/status', [StudentAcademicActionController::class, 'updateStatus'])
                 ->name('status.update');
 
-            Route::middleware('permission:guardians.manage')->group(function () {
+            Route::middleware('permission:guardians.link')->group(function () {
                 Route::get('/{student}/guardians/link', [StudentGuardianController::class, 'create'])->name('guardians.create');
                 Route::post('/{student}/guardians/link', [StudentGuardianController::class, 'store'])->name('guardians.store');
-                Route::delete('/{student}/guardians/{guardian}', [StudentGuardianController::class, 'destroy'])->name('guardians.destroy');
             });
+
+            Route::middleware('permission:guardians.unlink')
+                ->delete('/{student}/guardians/{guardian}', [StudentGuardianController::class, 'destroy'])
+                ->name('guardians.destroy');
 
             Route::middleware('permission:students.reset-password')->group(function () {
                 Route::post('/{student}/reset-password', [TemporaryPasswordResetController::class, 'resetStudent'])->name('reset-password');
@@ -299,15 +312,17 @@ Route::middleware(['auth'])->group(function () {
 
     // Step 24: Result Schemes, Calculation, Approval & Publication
     Route::prefix('admin')->name('admin.')->group(function () {
-        Route::middleware('permission:results.manage')->group(function () {
+        Route::middleware('permission:results.scheme.manage')->group(function () {
             Route::resource('result-schemes', ResultSchemeController::class)->except(['show']);
-            Route::post('result-schemes/{resultScheme}/calculate', [ResultPublicationController::class, 'calculate'])
-                ->name('result-schemes.calculate');
         });
+
+        Route::post('result-schemes/{resultScheme}/calculate', [ResultPublicationController::class, 'calculate'])
+            ->middleware('permission:results.calculate')
+            ->name('result-schemes.calculate');
 
         // Published Result Correction History (static path BEFORE results/{resultPublication}!)
         Route::get('results/correction-logs', [ResultCorrectionController::class, 'logs'])
-            ->middleware('permission:results.manage|results.publish|results.correct-published')
+            ->middleware('permission:results.view|results.scheme.manage|results.calculate|results.correct-published')
             ->name('results.correction-logs');
 
         // Published Result Correction (requires dedicated results.correct-published permission)
@@ -318,19 +333,20 @@ Route::middleware(['auth'])->group(function () {
                 ->name('results.correct.store');
         });
 
-        Route::middleware('permission:results.manage|results.publish')->group(function () {
+        Route::middleware('permission:results.view|results.scheme.manage|results.calculate')->group(function () {
             Route::get('results/{resultPublication}', [ResultPublicationController::class, 'show'])
                 ->name('results.show');
             Route::get('results/{resultPublication}/students/{studentResult}', [ResultPublicationController::class, 'studentResult'])
                 ->name('results.student');
         });
 
-        Route::middleware('permission:results.publish')->group(function () {
-            Route::post('results/{resultPublication}/approve', [ResultPublicationController::class, 'approve'])
-                ->name('results.approve');
-            Route::post('results/{resultPublication}/publish', [ResultPublicationController::class, 'publish'])
-                ->name('results.publish');
-        });
+        Route::post('results/{resultPublication}/approve', [ResultPublicationController::class, 'approve'])
+            ->middleware('permission:results.approve')
+            ->name('results.approve');
+
+        Route::post('results/{resultPublication}/publish', [ResultPublicationController::class, 'publish'])
+            ->middleware('permission:results.publish')
+            ->name('results.publish');
     });
 
     // Promotions & Next Academic Year Enrollments

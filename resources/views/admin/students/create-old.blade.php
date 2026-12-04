@@ -87,11 +87,11 @@
             action="{{ route('admin.students.old.store') }}"
             enctype="multipart/form-data"
             x-data="{
-                admissionYear: '{{ old('admission_year', '') }}',
-                admissionClassId: '{{ old('admission_school_class_id', '') }}',
-                admissionSerial: '{{ old('admission_serial', '') }}',
+                admissionYear: @js(old('admission_year', '')),
+                admissionClassId: @js(old('admission_school_class_id', '')),
+                admissionSerial: @js(old('admission_serial', '')),
                 classCodes: @js($classCodes),
-                classroomId: '{{ old('classroom_id', '') }}',
+                classroomId: @js(old('classroom_id', '')),
                 classroomMeta: @js($classroomMeta),
                 overrideCapacity: @js((bool) old('override_capacity', false)),
                 sameAddress: @js((bool) old('same_as_present_address', false)),

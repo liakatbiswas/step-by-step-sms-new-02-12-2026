@@ -64,7 +64,7 @@
                 method="POST"
                 action="{{ route('admin.admissions.confirm.store', $application) }}"
                 x-data="{
-                    classroomId: '{{ old('classroom_id', $classrooms->first()?->id) }}',
+                    classroomId: @js(old('classroom_id', $classrooms->first()?->id)),
                     meta: @js($classroomMeta),
                     overrideCapacity: @js((bool) old('override_capacity', false)),
                     get selectedMeta() {

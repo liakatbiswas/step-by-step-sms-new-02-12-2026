@@ -5,6 +5,9 @@ namespace App\Support;
 class BangladeshGrading
 {
     /**
+     * Single canonical rounding step for grade thresholds.
+     * Callers must pass the raw percentage; the rounded value is only for display/storage.
+     *
      * @return array{grade: string, point: float}
      */
     public static function fromPercentage(float $percentage): array

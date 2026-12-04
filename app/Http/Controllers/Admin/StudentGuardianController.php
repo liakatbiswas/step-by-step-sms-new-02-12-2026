@@ -37,7 +37,7 @@ class StudentGuardianController extends Controller
             'lookupPhone' => $defaultPhone,
             'existingUser' => $existingUser,
             'canAttachExistingRole' => auth()->user()->hasRole('super-admin')
-                || auth()->user()->can('guardians.attach-existing-role'),
+                || auth()->user()->can('guardians.assign-role'),
         ]);
     }
 

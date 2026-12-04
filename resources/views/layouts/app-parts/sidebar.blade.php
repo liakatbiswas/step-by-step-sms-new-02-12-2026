@@ -202,7 +202,7 @@
                 @endcanany
             </div>
 
-            @if (auth()->user()->can('exams.manage') || auth()->user()->can('results.manage') || auth()->user()->can('results.publish') || auth()->user()->can('teacher.view-assigned'))
+            @if (auth()->user()->can('exams.manage') || auth()->user()->can('results.view') || auth()->user()->can('results.scheme.manage') || auth()->user()->can('results.calculate') || auth()->user()->can('teacher.view-assigned'))
                 <button id="exams-results-toggle" type="button" data-submenu-toggle
                     :aria-expanded="openSubmenu === 'exams-results'" @click="toggleSubmenu('exams-results')"
                     aria-controls="exams-results-submenu"
@@ -231,7 +231,7 @@
                             <span>{{ __('Exams') }}</span>
                         </a>
                     @endcan
-                    @if (auth()->user()->can('results.manage') || auth()->user()->can('results.publish'))
+                    @if (auth()->user()->can('results.view') || auth()->user()->can('results.scheme.manage') || auth()->user()->can('results.calculate'))
                         <a href="{{ route('admin.result-schemes.index') }}" class="{{ request()->routeIs('admin.result-schemes.*', 'admin.results.*') ? 'is-active' : '' }}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M4 19h16M4 15l4-4 4 4 4-6 4 3" />
@@ -252,7 +252,7 @@
                 </div>
             @endif
 
-            @if (auth()->user()->can('reports.students') || auth()->user()->can('audit-logs.view'))
+            @if (auth()->user()->can('reports.students.view') || auth()->user()->can('audit-logs.view'))
                 <button id="reports-activity-toggle" type="button" data-submenu-toggle
                     :aria-expanded="openSubmenu === 'reports-activity'" @click="toggleSubmenu('reports-activity')"
                     aria-controls="reports-activity-submenu"
@@ -272,7 +272,7 @@
                 </button>
                 <div id="reports-activity-submenu" data-submenu x-cloak x-show="openSubmenu === 'reports-activity'" x-transition
                     class="sidebar-submenu" aria-label="{{ __('Reports & Activity submenu') }}">
-                    @can('reports.students')
+                    @can('reports.students.view')
                         <a href="{{ route('admin.reports.students.index') }}" class="{{ request()->routeIs('admin.reports.students.*') ? 'is-active' : '' }}">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M8 3H5a2 2 0 0 0-2 2v16h18V5a2 2 0 0 0-2-2h-3" />

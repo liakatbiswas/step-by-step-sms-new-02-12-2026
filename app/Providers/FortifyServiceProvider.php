@@ -45,7 +45,11 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = AuthenticateUser::normalizeIdentifier($request->input('login')).'|'.$request->ip();
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(5)->by($throttleKey),
+                // Throttle password spraying across many identifiers from one IP.
+                Limit::perMinute(20)->by($request->ip()),
+            ];
         });
     }
 }

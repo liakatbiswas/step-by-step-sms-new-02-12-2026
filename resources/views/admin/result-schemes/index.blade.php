@@ -7,7 +7,7 @@
                     {{ __('Define single-exam or weighted annual calculation schemes, generate results, and publish.') }}
                 </p>
             </div>
-            @can('results.manage')
+            @can('results.scheme.manage')
                 <a href="{{ route('admin.result-schemes.create', array_filter(['academic_year_id' => $selectedYearId, 'school_class_id' => $selectedClassId])) }}"
                    class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
                     + {{ __('Create Result Scheme') }}

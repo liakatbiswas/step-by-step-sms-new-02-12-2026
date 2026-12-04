@@ -134,6 +134,12 @@ class ResultPublicationController extends Controller
 
     public function approve(Request $request, ResultPublication $resultPublication): RedirectResponse
     {
+        abort_unless(
+            $request->user()->hasRole('super-admin'),
+            403,
+            __('Only Super Admin can approve results.')
+        );
+
         if ($resultPublication->status !== ResultPublicationStatus::Calculated) {
             return back()->with('error', __('Only calculated draft results can be approved.'));
         }
@@ -153,6 +159,12 @@ class ResultPublicationController extends Controller
 
     public function publish(Request $request, ResultPublication $resultPublication): RedirectResponse
     {
+        abort_unless(
+            $request->user()->hasRole('super-admin'),
+            403,
+            __('Only Super Admin can publish results.')
+        );
+
         if ($resultPublication->status !== ResultPublicationStatus::Approved) {
             return back()->with('error', __('Results must be approved before publishing.'));
         }

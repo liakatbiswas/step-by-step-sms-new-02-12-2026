@@ -27,6 +27,21 @@ class RecordClassroomAttendanceAction
             ]);
         }
 
+        $classroom->loadMissing('academicYear');
+        $academicYear = $classroom->academicYear;
+
+        $startDate = $academicYear?->start_date?->toDateString();
+        $endDate = $academicYear?->end_date?->toDateString();
+
+        if (($startDate !== null && $attendanceDate < $startDate) || ($endDate !== null && $attendanceDate > $endDate)) {
+            throw ValidationException::withMessages([
+                'attendance_date' => __('Attendance date must fall within the classroom academic year (:start to :end).', [
+                    'start' => $startDate ?? __('the start date'),
+                    'end' => $endDate ?? __('the end date'),
+                ]),
+            ]);
+        }
+
         $enrollmentIds = array_map('intval', array_keys($entries));
 
         $enrollments = Enrollment::query()
