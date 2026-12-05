@@ -62,7 +62,7 @@ class AdmissionActiveYearTest extends TestCase
             $this->assertArrayHasKey('application', $exception->errors());
         }
 
-        $this->assertDatabaseMissing('students', ['student_id' => '']);
+        $this->assertDatabaseCount('students', 0);
         $this->assertSame(AdmissionApplication::STATUS_SELECTED, $application->fresh()->status);
     }
 }
