@@ -134,6 +134,24 @@ class CalculateResultPublicationActionTest extends TestCase
             'published_at' => now(),
         ]);
 
+        // Simulate a later change to the student's live enrollment identity. The correction
+        // must recalculate marks without rewriting the original published class/shift/roll.
+        $newShift = Shift::create(['shift_name' => 'Evening']);
+        $newSection = Section::create(['section_name' => 'B']);
+        $newClassroom = Classroom::create([
+            'academic_year_id' => $fixture['scheme']->academic_year_id,
+            'school_class_id' => $fixture['scheme']->school_class_id,
+            'shift_id' => $newShift->id,
+            'section_id' => $newSection->id,
+        ]);
+
+        $fixture['enrollments']->first()->update([
+            'classroom_id' => $newClassroom->id,
+            'class_roll' => 99,
+        ]);
+        MarkSheet::query()->update(['classroom_id' => $newClassroom->id]);
+        Mark::query()->update(['classroom_id' => $newClassroom->id]);
+
         $permission = Permission::findOrCreate('results.correct-published', 'web');
         $fixture['actor']->givePermissionTo($permission);
 
@@ -168,7 +186,9 @@ class CalculateResultPublicationActionTest extends TestCase
 
         $this->assertSame(81.00, (float) $updatedResult->total_marks);
         $this->assertSame($originalResult->classroom_id, $updatedResult->classroom_id);
+        $this->assertSame($originalResult->shift_id, $updatedResult->shift_id);
         $this->assertSame($originalResult->class_roll_snapshot, $updatedResult->class_roll_snapshot);
+        $this->assertNotSame($newClassroom->id, $updatedResult->classroom_id);
     }
 
     /**
