@@ -193,16 +193,49 @@ class CalculateResultPublicationAction
                 $publicationData['note'] = mb_substr($note, 0, 500);
             }
 
+            $previousPublicationStatus = $scheme->publication?->status?->value
+                ?? ResultPublicationStatus::Calculated->value;
+            $previousApproval = [
+                'approved_by' => $scheme->publication?->approved_by,
+                'approved_at' => $scheme->publication?->approved_at?->toISOString(),
+                'published_by' => $scheme->publication?->published_by,
+                'published_at' => $scheme->publication?->published_at?->toISOString(),
+            ];
+
             $publication = ResultPublication::query()->updateOrCreate(
                 ['result_scheme_id' => $scheme->id],
                 $publicationData
             );
 
-            // A published correction must not remove students from the public result: keep the
-            // original cohort snapshot so rows can be restored after recalculation.
+            // Keep a complete immutable copy of the previous result before replacing rows.
+            // This preserves the exact published revision, including subject-level snapshots.
             $snapshotResults = $snapshotResultsByStudent;
 
-            // Clear previous calculated rows cleanly (cascade removes student_result_subjects)
+            if ($preservePublishedSnapshot && $snapshotResults->isNotEmpty()) {
+                $revisionNumber = (int) DB::table('result_publication_revisions')
+                    ->where('result_publication_id', $publication->id)
+                    ->max('revision_number') + 1;
+
+                DB::table('result_publication_revisions')->insert([
+                    'result_publication_id' => $publication->id,
+                    'revision_number' => $revisionNumber,
+                    'previous_status' => $previousPublicationStatus,
+                    'captured_by' => $actor->id,
+                    'captured_at' => now(),
+                    'reason' => $note,
+                    'snapshot' => json_encode([
+                        'publication' => $previousApproval,
+                        'students' => $snapshotResults->map(fn (StudentResult $result) => [
+                            'result' => $result->getAttributes(),
+                            'subjects' => $result->subjects->map(fn (StudentResultSubject $subject) => $subject->getAttributes())->all(),
+                        ])->values()->all(),
+                    ], JSON_THROW_ON_ERROR),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            // Clear current calculated rows only after the immutable revision is stored.
             $publication->studentResults()->delete();
 
             $createdResults = collect();
