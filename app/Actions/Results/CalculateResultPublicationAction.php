@@ -210,6 +210,10 @@ class CalculateResultPublicationAction
                     continue;
                 }
 
+                // A student's fourth subject is optional; eligiblePrimaryExamSubjects()
+                // already excludes unassigned fourth-subject exam subjects.
+                $fourthAcademicSubjectId = $enrollment->fourthSubject?->academic_subject_id;
+
                 // Evaluate each raw subject (single exam or weighted across scheme exams)
                 $rawSubjectEvaluations = [];
 

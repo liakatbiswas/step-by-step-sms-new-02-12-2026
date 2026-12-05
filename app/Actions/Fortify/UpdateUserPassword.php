@@ -30,6 +30,7 @@ class UpdateUserPassword implements UpdatesUserPasswords
             'must_change_password' => false,
             'temporary_password_expires_at' => null,
             'auth_version' => $user->auth_version + 1,
+            'remember_token' => null,
         ])->save();
 
         // Keep the current browser session valid while invalidating all older sessions.

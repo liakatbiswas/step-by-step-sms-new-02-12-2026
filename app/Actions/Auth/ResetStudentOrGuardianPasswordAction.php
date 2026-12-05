@@ -39,6 +39,7 @@ class ResetStudentOrGuardianPasswordAction
             'must_change_password' => true,
             'temporary_password_expires_at' => $expiresAt,
             'auth_version' => ((int) ($targetUser->auth_version ?? 1)) + 1,
+            'remember_token' => null,
         ])->save();
 
         return [

@@ -57,14 +57,10 @@ class MarksheetPdfService
             }
         }
 
-        // 3. Teacher accessing a student within their assigned classroom/subject scope
+        // 3. Teacher accessing a student within their assigned classroom, subject and academic group.
+        // Use the result's own enrollment/year snapshot, not the student's current enrollment.
         if ($user->can('teacher.view-assigned') && $studentResult->student) {
-            $academicYearId = $studentResult->publication->resultScheme->academic_year_id;
-            $classroomIds = $this->teacherScopeService->accessibleClassroomIds($user, $academicYearId);
-
-            if (in_array((int) $studentResult->classroom_id, $classroomIds, true)) {
-                return true;
-            }
+            return $this->teacherScopeService->canViewStudentResult($user, $studentResult);
         }
 
         return false;

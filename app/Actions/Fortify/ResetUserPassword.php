@@ -27,6 +27,8 @@ class ResetUserPassword implements ResetsUserPasswords
 
         $user->forceFill([
             'password' => Hash::make($input['password']),
+            'auth_version' => ((int) ($user->auth_version ?? 1)) + 1,
+            'remember_token' => null,
         ])->save();
     }
 }

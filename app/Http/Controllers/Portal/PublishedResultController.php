@@ -145,7 +145,7 @@ class PublishedResultController extends Controller
 
         if (
             ! $studentResult->publication?->isPublished()
-            || ! $this->teacherScope->canViewStudent($request->user(), $studentResult->student)
+            || ! $this->teacherScope->canViewStudentResult($request->user(), $studentResult)
         ) {
             abort(403);
         }
