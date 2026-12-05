@@ -59,7 +59,7 @@
                 <div>
                     <div class="text-xs text-slate-500">{{ __('Classroom & Roll') }}</div>
                     <div class="font-medium text-slate-800">{{ $studentResult->classroom->displayLabel() }}</div>
-                    <div class="text-xs text-slate-500">{{ __('Roll') }}: {{ $studentResult->enrollment?->class_roll ?? '—' }}</div>
+                    <div class="text-xs text-slate-500">{{ __('Roll') }}: {{ $studentResult->class_roll_snapshot ?? '—' }}</div>
                 </div>
                 <div>
                     <div class="text-xs text-slate-500">{{ __('Current GPA & Grade') }}</div>
