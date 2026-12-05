@@ -48,6 +48,12 @@ class ConfirmAdmissionAction
                 ]);
             }
 
+            if (! $lockedApplication->academicYear?->is_active) {
+                throw ValidationException::withMessages([
+                    'application' => __('Admission cannot be confirmed because the selected academic year is inactive.'),
+                ]);
+            }
+
             $classroom = Classroom::query()
                 ->with(['academicYear', 'schoolClass', 'shift', 'section'])
                 ->whereKey($data['classroom_id'])
