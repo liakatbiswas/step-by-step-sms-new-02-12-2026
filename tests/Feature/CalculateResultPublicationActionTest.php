@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Actions\Results\CalculateResultPublicationAction;
+use App\Actions\Results\CorrectPublishedMarkAction;
+use App\Enums\ResultPublicationStatus;
+use Spatie\Permission\Models\Permission;
 use App\Enums\ExamType;
 use App\Enums\MarkEntryState;
 use App\Enums\MarkWorkflowStatus;
@@ -115,6 +118,57 @@ class CalculateResultPublicationActionTest extends TestCase
         $this->assertSame(3.50, (float) $second->gpa);
         $this->assertSame('A-', $second->letter_grade);
         $this->assertSame(60.00, (float) $second->total_marks);
+    }
+
+    public function test_published_mark_correction_creates_revision_and_requires_reapproval(): void
+    {
+        $fixture = $this->makeCalculationFixture();
+        $publication = app(CalculateResultPublicationAction::class)->execute($fixture['scheme'], $fixture['actor']);
+        $originalResult = StudentResult::where('enrollment_id', $fixture['enrollments']->first()->id)->firstOrFail();
+
+        $publication->update([
+            'status' => ResultPublicationStatus::Published,
+            'approved_by' => $fixture['actor']->id,
+            'approved_at' => now(),
+            'published_by' => $fixture['actor']->id,
+            'published_at' => now(),
+        ]);
+
+        $permission = Permission::findOrCreate('results.correct-published', 'web');
+        $fixture['actor']->givePermissionTo($permission);
+
+        $mark = Mark::query()->firstOrFail();
+        $corrected = app(CorrectPublishedMarkAction::class)->execute(
+            publication: $publication->fresh(),
+            mark: $mark,
+            payload: [
+                'entry_state' => MarkEntryState::Scored->value,
+                'written_marks' => 81,
+                'reason' => 'Verified script recheck',
+            ],
+            actor: $fixture['actor'],
+        );
+
+        $this->assertSame(ResultPublicationStatus::Calculated, $corrected['publication']->fresh()->status);
+        $this->assertNull($corrected['publication']->fresh()->approved_by);
+        $this->assertNull($corrected['publication']->fresh()->published_by);
+
+        $revision = $corrected['publication']->revisions()->firstOrFail();
+        $this->assertSame('published', $revision->previous_status);
+        $this->assertSame(1, $revision->revision_number);
+        $this->assertSame(
+            (float) $originalResult->total_marks,
+            (float) $revision->snapshot['students'][0]['result']['total_marks']
+        );
+
+        $updatedResult = StudentResult::query()
+            ->where('result_publication_id', $corrected['publication']->id)
+            ->where('student_id', $mark->student_id)
+            ->firstOrFail();
+
+        $this->assertSame(81.00, (float) $updatedResult->total_marks);
+        $this->assertSame($originalResult->classroom_id, $updatedResult->classroom_id);
+        $this->assertSame($originalResult->class_roll_snapshot, $updatedResult->class_roll_snapshot);
     }
 
     /**
