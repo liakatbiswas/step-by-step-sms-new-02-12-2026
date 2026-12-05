@@ -111,16 +111,23 @@ class CalculateResultPublicationAction
             ]);
         }
 
-        // Load active enrollments for this academic year & class
+        // During a post-publication correction, the original published cohort is authoritative.
+        // Never add students who enrolled later, and never replace historical identity with live
+        // enrollment identity for students whose enrollment details have since changed.
+        $snapshotResultsByStudent = $preservePublishedSnapshot
+            ? ($scheme->publication?->studentResults()->with('subjects')->get() ?? collect())->keyBy('student_id')
+            : collect();
+
         $enrollments = Enrollment::query()
             ->with(['student', 'classroom', 'fourthSubject'])
             ->where('academic_year_id', $scheme->academic_year_id)
             ->where('status', Enrollment::STATUS_ACTIVE)
             ->whereHas('classroom', fn ($q) => $q->where('school_class_id', $scheme->school_class_id))
             ->whereHas('student', fn ($q) => $q->where('status', StudentStatus::Studying->value))
+            ->when($preservePublishedSnapshot, fn ($q) => $q->whereIn('student_id', $snapshotResultsByStudent->keys()))
             ->get();
 
-        if ($enrollments->isEmpty()) {
+        if ($enrollments->isEmpty() && ! ($preservePublishedSnapshot && $snapshotResultsByStudent->isNotEmpty())) {
             throw ValidationException::withMessages([
                 'scheme' => __('No active studying enrollments found for this class and academic year.'),
             ]);
@@ -144,14 +151,16 @@ class CalculateResultPublicationAction
             $approvedSheetsIndex[$sheet->exam_id][$sheet->exam_subject_id][$sheet->classroom_id][] = (int) $sheet->id;
         }
 
-        $this->assertCalculationDataIsComplete(
-            $scheme,
-            $enrollments,
-            $primaryExamSubjects,
-            $examSubjectsByExam,
-            $approvedSheetsIndex,
-            $marksIndex
-        );
+        if ($enrollments->isNotEmpty()) {
+            $this->assertCalculationDataIsComplete(
+                $scheme,
+                $enrollments,
+                $primaryExamSubjects,
+                $examSubjectsByExam,
+                $approvedSheetsIndex,
+                $marksIndex
+            );
+        }
 
         return DB::transaction(function () use (
             $scheme,
@@ -163,24 +172,22 @@ class CalculateResultPublicationAction
             $enrollments,
             $marksIndex,
             $note,
-            $preservePublishedSnapshot
+            $preservePublishedSnapshot,
+            $snapshotResultsByStudent
         ): ResultPublication {
+            // Every correction invalidates the previous approval/publication. The previous
+            // published cohort is retained below as immutable row data for restoration.
             $publicationData = [
                 'academic_year_id' => $scheme->academic_year_id,
                 'school_class_id' => $scheme->school_class_id,
+                'status' => ResultPublicationStatus::Calculated,
                 'calculated_by' => $actor->id,
                 'calculated_at' => now(),
+                'approved_by' => null,
+                'approved_at' => null,
+                'published_by' => null,
+                'published_at' => null,
             ];
-
-            if (! $preservePublishedSnapshot) {
-                $publicationData += [
-                    'status' => ResultPublicationStatus::Calculated,
-                    'approved_by' => null,
-                    'approved_at' => null,
-                    'published_by' => null,
-                    'published_at' => null,
-                ];
-            }
 
             if ($note !== null) {
                 $publicationData['note'] = mb_substr($note, 0, 500);
@@ -193,9 +200,7 @@ class CalculateResultPublicationAction
 
             // A published correction must not remove students from the public result: keep the
             // original cohort snapshot so rows can be restored after recalculation.
-            $snapshotResults = $preservePublishedSnapshot
-                ? $publication->studentResults()->with('subjects')->get()
-                : collect();
+            $snapshotResults = $snapshotResultsByStudent;
 
             // Clear previous calculated rows cleanly (cascade removes student_result_subjects)
             $publication->studentResults()->delete();
@@ -267,16 +272,20 @@ class CalculateResultPublicationAction
 
                 $letterGrade = BangladeshGrading::letterGradeFromGpa($finalGpa, $isPassed);
 
+                $originalSnapshot = $preservePublishedSnapshot
+                    ? $snapshotResults->get($enrollment->student_id)
+                    : null;
+
                 $studentResult = StudentResult::create([
                     'result_publication_id' => $publication->id,
-                    'academic_year_id' => $scheme->academic_year_id,
-                    'school_class_id' => $scheme->school_class_id,
-                    'shift_id' => $enrollment->classroom->shift_id,
-                    'classroom_id' => $enrollment->classroom_id,
-                    'enrollment_id' => $enrollment->id,
+                    'academic_year_id' => $originalSnapshot?->academic_year_id ?? $scheme->academic_year_id,
+                    'school_class_id' => $originalSnapshot?->school_class_id ?? $scheme->school_class_id,
+                    'shift_id' => $originalSnapshot?->shift_id ?? $enrollment->classroom->shift_id,
+                    'classroom_id' => $originalSnapshot?->classroom_id ?? $enrollment->classroom_id,
+                    'enrollment_id' => $originalSnapshot?->enrollment_id ?? $enrollment->id,
                     'student_id' => $enrollment->student_id,
-                    'academic_group' => $enrollment->academic_group?->value,
-                    'class_roll_snapshot' => $enrollment->class_roll,
+                    'academic_group' => $originalSnapshot?->getRawOriginal('academic_group') ?? $enrollment->academic_group?->value,
+                    'class_roll_snapshot' => $originalSnapshot?->class_roll_snapshot ?? $enrollment->class_roll,
                     'total_full_marks' => $totalFull,
                     'compulsory_total_marks' => $compulsoryTotal,
                     'total_marks' => $grandTotal,
@@ -318,8 +327,12 @@ class CalculateResultPublicationAction
                 $createdResults->push($studentResult);
             }
 
+            // Only currently recalculated members participate in a new merit calculation.
+            // Departed/promoted cohort members retain their previously published merit position.
+            $recalculatedResults = $createdResults->values();
+
             if ($preservePublishedSnapshot && $snapshotResults->isNotEmpty()) {
-                $recalculatedStudentIds = $createdResults
+                $recalculatedStudentIds = $recalculatedResults
                     ->map(fn (StudentResult $result) => (int) $result->student_id)
                     ->all();
 
@@ -345,7 +358,7 @@ class CalculateResultPublicationAction
             }
 
             // Compute Merit Positions (§49 & §50): same year + class + shift (+ group for 9-10) across all sections
-            $this->assignMeritPositions($createdResults, (bool) $scheme->schoolClass->has_group);
+            $this->assignMeritPositions($recalculatedResults, (bool) $scheme->schoolClass->has_group);
 
             AuditLogger::record(
                 category: AuditCategory::ResultCorrection,
