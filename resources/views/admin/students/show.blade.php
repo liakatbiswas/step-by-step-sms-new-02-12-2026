@@ -77,7 +77,7 @@
                     </div>
                     <div>
                         <p class="text-xs text-slate-500">{{ __('Temporary Password') }}</p>
-                        <p class="mt-0.5 font-mono text-base font-bold text-rose-600 dark:text-rose-400">{{ $creds['password'] }}</p>
+                        <p class="mt-0.5 font-mono text-base font-bold text-rose-600 dark:text-rose-400">{{ \\Illuminate\\Support\\Facades\\Crypt::decryptString($creds['password']) }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-slate-500">{{ __('Expires At (BST)') }}</p>
@@ -103,7 +103,7 @@
                     </div>
                     <div>
                         <p class="text-xs text-slate-500">{{ __('Temporary Password') }}</p>
-                        <p class="mt-0.5 font-mono text-base font-bold text-rose-600 dark:text-rose-400">{{ $gCreds['password'] }}</p>
+                        <p class="mt-0.5 font-mono text-base font-bold text-rose-600 dark:text-rose-400">{{ \\Illuminate\\Support\\Facades\\Crypt::decryptString($gCreds['password']) }}</p>
                     </div>
                     <div>
                         <p class="text-xs text-slate-500">{{ __('Expires At (BST)') }}</p>
