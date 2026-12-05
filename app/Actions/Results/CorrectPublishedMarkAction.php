@@ -21,8 +21,8 @@ class CorrectPublishedMarkAction
     ) {}
 
     /**
-     * Correct a single student's mark for a published result scheme, record an immutable log,
-     * and recalculate while keeping the result Published and the original cohort intact.
+     * Correct a published mark, record an immutable correction log, archive the previous result
+     * revision, and recalculate the original cohort as a draft requiring reapproval and republication.
      *
      * @param  array{
      *     entry_state: string,
@@ -198,8 +198,8 @@ class CorrectPublishedMarkAction
                 'corrected_at' => now(),
             ]);
 
-            // Keep the result visible while correcting: recalculate marks and merit, but retain
-            // Published status and restore the original cohort instead of unpublishing/dropping students.
+            // The correction invalidates the publication. The calculation action archives the prior
+            // revision, resets approval/publication metadata, and recalculates the original cohort.
             $recalculatedPublication = $this->calculateAction->execute(
                 scheme: $publication->resultScheme,
                 actor: $actor,
