@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Actions\Results\CalculateResultPublicationAction;
 use App\Actions\Results\CorrectPublishedMarkAction;
 use App\Enums\ResultPublicationStatus;
-use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 use App\Enums\ExamType;
 use App\Enums\MarkEntryState;
 use App\Enums\MarkWorkflowStatus;
@@ -152,8 +152,10 @@ class CalculateResultPublicationActionTest extends TestCase
         MarkSheet::query()->update(['classroom_id' => $newClassroom->id]);
         Mark::query()->update(['classroom_id' => $newClassroom->id]);
 
-        $permission = Permission::findOrCreate('results.correct-published', 'web');
-        $fixture['actor']->givePermissionTo($permission);
+        // This ability is deliberately hard-bound to the Super Admin role in
+        // AppServiceProvider; a standalone permission grant must not bypass it.
+        $superAdminRole = Role::findOrCreate('super-admin', 'web');
+        $fixture['actor']->assignRole($superAdminRole);
 
         $mark = Mark::query()->firstOrFail();
         $corrected = app(CorrectPublishedMarkAction::class)->execute(
