@@ -196,10 +196,14 @@ class CalculateResultPublicationAction
             $previousPublicationStatus = $scheme->publication?->status?->value
                 ?? ResultPublicationStatus::Calculated->value;
             $previousApproval = [
+                'status' => $previousPublicationStatus,
+                'calculated_by' => $scheme->publication?->calculated_by,
+                'calculated_at' => $scheme->publication?->calculated_at?->toISOString(),
                 'approved_by' => $scheme->publication?->approved_by,
                 'approved_at' => $scheme->publication?->approved_at?->toISOString(),
                 'published_by' => $scheme->publication?->published_by,
                 'published_at' => $scheme->publication?->published_at?->toISOString(),
+                'note' => $scheme->publication?->note,
             ];
 
             $publication = ResultPublication::query()->updateOrCreate(
