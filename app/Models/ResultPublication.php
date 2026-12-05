@@ -78,4 +78,10 @@ class ResultPublication extends Model
         return $this->hasMany(MarkCorrectionLog::class, 'result_publication_id')
             ->latest('corrected_at');
     }
+
+    public function revisions(): HasMany
+    {
+        return $this->hasMany(ResultPublicationRevision::class, 'result_publication_id')
+            ->orderByDesc('revision_number');
+    }
 }
