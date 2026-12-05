@@ -25,7 +25,7 @@ class TemporaryPasswordResetController extends Controller
             ->with('status', __('Student temporary password reset successfully. Active sessions have been revoked.'))
             ->with('temporary_credentials', [
                 'student_id' => $student->student_id,
-                'password' => \\Illuminate\\Support\\Facades\\Crypt::encryptString($result['temporary_password']),
+                'password' => \Illuminate\Support\Facades\Crypt::encryptString($result['temporary_password']),
                 'expires_at' => $result['expires_at']->timezone('Asia/Dhaka')->format('d M Y, h:i A'),
             ]);
     }
@@ -45,7 +45,7 @@ class TemporaryPasswordResetController extends Controller
             ->with('guardian_temporary_credentials', [
                 'name' => $guardian->user->name,
                 'phone' => $guardian->user->verified_phone,
-                'password' => \\Illuminate\\Support\\Facades\\Crypt::encryptString($result['temporary_password']),
+                'password' => \Illuminate\Support\Facades\Crypt::encryptString($result['temporary_password']),
                 'expires_at' => $result['expires_at']->timezone('Asia/Dhaka')->format('d M Y, h:i A'),
             ]);
     }
