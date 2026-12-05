@@ -1,15 +1,15 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Actions\\Student\\ChangeStudentStatusAction;
-use App\\Enums\\StudentStatus;
-use App\\Models\\SchoolClass;
-use App\\Models\\Student;
-use App\\Models\\User;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Validation\\ValidationException;
-use Tests\\TestCase;
+use App\Actions\Student\ChangeStudentStatusAction;
+use App\Enums\StudentStatus;
+use App\Models\SchoolClass;
+use App\Models\Student;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
 class StudentStatusTransitionTest extends TestCase
 {
