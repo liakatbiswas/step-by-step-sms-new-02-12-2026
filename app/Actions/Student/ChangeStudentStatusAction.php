@@ -42,6 +42,17 @@ class ChangeStudentStatusAction
                 ]);
             }
 
+            // A former student must go through the dedicated re-enrollment workflow.
+            // A status toggle alone must never reactivate a student without a new enrollment.
+            if (
+                $lockedStudent->status !== StudentStatus::Studying
+                && $newStatus === StudentStatus::Studying
+            ) {
+                throw ValidationException::withMessages([
+                    'status' => __('A former student cannot return to Studying through a status change. Create a new enrollment through the re-enrollment workflow.'),
+                ]);
+            }
+
             $oldStatus = $lockedStudent->status;
             $lockedStudent->update(['status' => $newStatus]);
 
