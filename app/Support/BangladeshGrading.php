@@ -12,15 +12,15 @@ class BangladeshGrading
      */
     public static function fromPercentage(float $percentage): array
     {
-        $pct = round($percentage, 2);
-
+        // Grade thresholds are evaluated against the unrounded percentage.
+        // Rounding is reserved for presentation/storage, never for grade boundaries.
         return match (true) {
-            $pct >= 80.00 => ['grade' => 'A+', 'point' => 5.00],
-            $pct >= 70.00 => ['grade' => 'A',  'point' => 4.00],
-            $pct >= 60.00 => ['grade' => 'A-', 'point' => 3.50],
-            $pct >= 50.00 => ['grade' => 'B',  'point' => 3.00],
-            $pct >= 40.00 => ['grade' => 'C',  'point' => 2.00],
-            $pct >= 33.00 => ['grade' => 'D',  'point' => 1.00],
+            $percentage >= 80.00 => ['grade' => 'A+', 'point' => 5.00],
+            $percentage >= 70.00 => ['grade' => 'A',  'point' => 4.00],
+            $percentage >= 60.00 => ['grade' => 'A-', 'point' => 3.50],
+            $percentage >= 50.00 => ['grade' => 'B',  'point' => 3.00],
+            $percentage >= 40.00 => ['grade' => 'C',  'point' => 2.00],
+            $percentage >= 33.00 => ['grade' => 'D',  'point' => 1.00],
             default => ['grade' => 'F', 'point' => 0.00],
         };
     }
