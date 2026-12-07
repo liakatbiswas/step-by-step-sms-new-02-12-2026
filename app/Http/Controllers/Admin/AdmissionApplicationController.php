@@ -214,7 +214,7 @@ class AdmissionApplicationController extends Controller
         }
 
         $validated = $request->validated();
-        $isSelected = $validated['status'] === AdmissionApplication::STATUS_SELECTED;
+        $isSelected = $validated['status'] === AdmissionApplication::STATUS_SELECTED->value;
         $hasGroup = (bool) $admissionApplication->schoolClass?->has_group;
 
         $admissionApplication->update([

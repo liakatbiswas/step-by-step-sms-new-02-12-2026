@@ -304,7 +304,9 @@ class CalculateResultPublicationAction
                         $fourthBonusGp = round($fourthRow['grade_point'] - 2.00, 2);
                     }
 
-                    $finalGpa = min(5.00, round(($compulsoryGpSum + $fourthBonusGp) / $compulsoryCount, 2));
+                    // NCTB practice: add the fourth-subject bonus to the averaged GPA,
+                    // not to the grade-point total before dividing by the subject count.
+                    $finalGpa = min(5.00, round($gpaWithoutFourth + $fourthBonusGp, 2));
                 }
 
                 $letterGrade = BangladeshGrading::letterGradeFromGpa($finalGpa, $isPassed);

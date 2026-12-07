@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Actions\Results\CalculateResultPublicationAction;
 use App\Enums\AcademicGroup;
+use App\Enums\AuditCategory;
 use App\Enums\ResultPublicationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Classroom;
@@ -11,6 +12,7 @@ use App\Models\ResultPublication;
 use App\Models\ResultScheme;
 use App\Models\Shift;
 use App\Models\StudentResult;
+use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -154,6 +156,16 @@ class ResultPublicationController extends Controller
             'approved_at' => now(),
         ]);
 
+        AuditLogger::record(
+            category: AuditCategory::ResultCorrection,
+            action: 'results_approved',
+            description: __('Result publication :publication approved.', ['publication' => $resultPublication->id]),
+            subject: $resultPublication,
+            subjectLabel: (string) $resultPublication->id,
+            newValues: ['status' => ResultPublicationStatus::Approved->value],
+            actor: $request->user(),
+        );
+
         return back()->with('status', __('Results approved successfully. You can now publish them.'));
     }
 
@@ -174,6 +186,16 @@ class ResultPublicationController extends Controller
             'published_by' => $request->user()->id,
             'published_at' => now(),
         ]);
+
+        AuditLogger::record(
+            category: AuditCategory::ResultCorrection,
+            action: 'results_published',
+            description: __('Result publication :publication published.', ['publication' => $resultPublication->id]),
+            subject: $resultPublication,
+            subjectLabel: (string) $resultPublication->id,
+            newValues: ['status' => ResultPublicationStatus::Published->value],
+            actor: $request->user(),
+        );
 
         return back()->with('status', __('Results published successfully! Students and guardians can now view them.'));
     }

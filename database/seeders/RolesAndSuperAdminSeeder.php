@@ -39,7 +39,8 @@ class RolesAndSuperAdminSeeder extends Seeder
 
         // Default role grants live in config so they cannot be lost when a permission seeder is removed.
         foreach (config('permissions.role_permissions', []) as $roleName => $permissionNames) {
-            Role::findByName($roleName, 'web')->givePermissionTo($permissionNames);
+            // syncPermissions also removes grants left behind by older permission models.
+            Role::findByName($roleName, 'web')->syncPermissions($permissionNames);
         }
 
         $name = config('permissions.super_admin.name');
@@ -59,15 +60,15 @@ class RolesAndSuperAdminSeeder extends Seeder
         );
 
         if (! $user->hasRole('super-admin')) {
-            $user->assignRole('super-admin');
-        }
-
-        // Require password change on first login without a 24-hour expiration for seeded Super Admin.
-        if ($user->wasRecentlyCreated) {
+            // An existing account must never be elevated with an unverified password.
+            // Re-running for an existing Super Admin still leaves its password untouched.
             $user->forceFill([
+                'password' => $password,
+                'is_active' => true,
                 'must_change_password' => true,
                 'temporary_password_expires_at' => null,
             ])->saveQuietly();
+            $user->assignRole('super-admin');
         }
     }
 

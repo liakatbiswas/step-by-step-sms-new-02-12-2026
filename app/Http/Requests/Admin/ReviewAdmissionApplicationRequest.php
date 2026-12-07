@@ -30,7 +30,7 @@ class ReviewAdmissionApplicationRequest extends FormRequest
     {
         /** @var AdmissionApplication|null $application */
         $application = $this->route('admissionApplication');
-        $isSelected = $this->input('status') === AdmissionApplication::STATUS_SELECTED;
+        $isSelected = $this->input('status') === AdmissionApplication::STATUS_SELECTED->value;
         $requiresGroup = $isSelected && (bool) $application?->schoolClass?->has_group;
 
         return [

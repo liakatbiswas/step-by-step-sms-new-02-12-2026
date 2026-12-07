@@ -122,7 +122,7 @@ class PromotionProposalService
                     $eligibilityReason = __('Passed all compulsory subjects.');
                 } else {
                     $failedNames = $compulsoryIssues
-                        ->map(fn ($s) => $s->subject_name.($s->is_absent ? ' ('.__('Absent').')' : ' ('.__('Failed').')'))
+                        ->map(fn ($s) => $s->displaySubjectName().($s->is_absent ? ' ('.__('Absent').')' : ' ('.__('Failed').')'))
                         ->implode(', ');
 
                     $eligibilityReason = $failedNames !== ''

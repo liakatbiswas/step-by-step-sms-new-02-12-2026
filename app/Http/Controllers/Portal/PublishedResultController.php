@@ -114,19 +114,22 @@ class PublishedResultController extends Controller
     public function teacherIndex(Request $request): View
     {
         $user = $request->user();
-        $accessibleEnrollmentIds = $this->teacherScope->accessibleEnrollmentsQuery($user)->pluck('id')->all();
 
-        $results = $accessibleEnrollmentIds !== []
-            ? StudentResult::query()
-                ->with(['publication.resultScheme', 'academicYear', 'schoolClass', 'shift', 'classroom.section', 'student'])
-                ->whereIn('enrollment_id', $accessibleEnrollmentIds)
-                ->whereHas('publication', fn ($q) => $q->where('status', ResultPublicationStatus::Published->value))
-                ->orderByDesc('academic_year_id')
-                ->orderBy('school_class_id')
-                ->orderBy('class_roll_snapshot')
-                ->paginate(30)
-                ->withQueryString()
-            : collect();
+        // Use the same snapshot-based scope as the detail action so a promoted,
+        // transferred or left student does not lose results from the index but
+        // remain reachable by direct URL (or vice versa).
+        $results = $this->teacherScope
+            ->scopeStudentResultsToAssignments(
+                StudentResult::query()
+                    ->whereHas('publication', fn ($q) => $q->where('status', ResultPublicationStatus::Published->value)),
+                $user
+            )
+            ->with(['publication.resultScheme', 'academicYear', 'schoolClass', 'shift', 'classroom.section', 'student'])
+            ->orderByDesc('academic_year_id')
+            ->orderBy('school_class_id')
+            ->orderBy('class_roll_snapshot')
+            ->paginate(30)
+            ->withQueryString();
 
         return view('portal.results.index', [
             'pageTitle' => __('Published Results (My Students)'),

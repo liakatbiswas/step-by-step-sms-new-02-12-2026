@@ -4,11 +4,10 @@ namespace Tests\Feature;
 
 use App\Actions\Results\CalculateResultPublicationAction;
 use App\Actions\Results\CorrectPublishedMarkAction;
-use App\Enums\ResultPublicationStatus;
-use Spatie\Permission\Models\Role;
 use App\Enums\ExamType;
 use App\Enums\MarkEntryState;
 use App\Enums\MarkWorkflowStatus;
+use App\Enums\ResultPublicationStatus;
 use App\Models\AcademicSubject;
 use App\Models\AcademicYear;
 use App\Models\Classroom;
@@ -30,6 +29,7 @@ use App\Models\Subject;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CalculateResultPublicationActionTest extends TestCase
@@ -99,6 +99,22 @@ class CalculateResultPublicationActionTest extends TestCase
 
         $this->assertTrue((bool) $optional->is_fourth_subject);
         $this->assertFalse((bool) $optional->is_passed);
+    }
+
+    public function test_fourth_subject_bonus_is_added_to_the_average_gpa_not_divided_by_subject_count(): void
+    {
+        // Three compulsory subjects at GP 3.00 (50 marks) plus a fourth subject at
+        // GP 4.00 (bonus 2.00): expected 5.00, not (9 + 2) / 3 = 3.67.
+        $fixture = $this->makeCalculationFixture([50], 70, 3);
+
+        app(CalculateResultPublicationAction::class)->execute($fixture['scheme'], $fixture['actor']);
+
+        $result = StudentResult::where('enrollment_id', $fixture['enrollments']->first()->id)->firstOrFail();
+
+        $this->assertSame(3.00, (float) $result->gpa_without_fourth);
+        $this->assertSame(2.00, (float) $result->fourth_subject_bonus_gp);
+        $this->assertSame(5.00, (float) $result->gpa);
+        $this->assertSame('A+', $result->letter_grade);
     }
 
     public function test_merit_positions_follow_gpa_then_total_marks(): void
@@ -203,7 +219,7 @@ class CalculateResultPublicationActionTest extends TestCase
      *     fourthAcademicSubject: ?AcademicSubject
      * }
      */
-    private function makeCalculationFixture(array $mainMarks = [80], ?int $fourthMark = null): array
+    private function makeCalculationFixture(array $mainMarks = [80], ?int $fourthMark = null, int $compulsorySubjectCount = 1): array
     {
         $actor = User::factory()->create(['name' => 'Result Calculator']);
 
@@ -239,13 +255,21 @@ class CalculateResultPublicationActionTest extends TestCase
             'is_primary' => true,
         ]);
 
-        $mainSubject = Subject::create(['subject_name' => 'Mathematics', 'subject_code' => 'CALC-MATH']);
-        $mainAcademicSubject = AcademicSubject::create([
-            'academic_year_id' => $year->id,
-            'school_class_id' => $schoolClass->id,
-            'subject_id' => $mainSubject->id,
-            'is_compulsory' => true,
-        ]);
+        $compulsoryAcademicSubjects = [];
+        for ($i = 1; $i <= $compulsorySubjectCount; $i++) {
+            $mainSubject = Subject::create([
+                'subject_name' => 'Compulsory '.$i,
+                'subject_code' => 'CALC-COMP-'.$i,
+            ]);
+            $compulsoryAcademicSubjects[] = AcademicSubject::create([
+                'academic_year_id' => $year->id,
+                'school_class_id' => $schoolClass->id,
+                'subject_id' => $mainSubject->id,
+                'is_compulsory' => true,
+                'sort_order' => $i,
+            ]);
+        }
+        $mainAcademicSubject = $compulsoryAcademicSubjects[0];
 
         $fourthAcademicSubject = null;
         if ($fourthMark !== null) {
@@ -263,13 +287,13 @@ class CalculateResultPublicationActionTest extends TestCase
             ]);
         }
 
-        $subjects = [[$mainAcademicSubject, 100, 33]];
+        $subjects = $compulsoryAcademicSubjects;
         if ($fourthAcademicSubject !== null) {
-            $subjects[] = [$fourthAcademicSubject, 100, 33];
+            $subjects[] = $fourthAcademicSubject;
         }
 
         $examSubjects = [];
-        foreach ($subjects as [$academicSubject]) {
+        foreach ($subjects as $academicSubject) {
             $examSubjects[] = ExamSubject::create([
                 'exam_id' => $exam->id,
                 'academic_subject_id' => $academicSubject->id,
@@ -318,7 +342,7 @@ class CalculateResultPublicationActionTest extends TestCase
             $enrollments->push($enrollment);
 
             foreach ($examSubjects as $examSubjectIndex => $examSubject) {
-                $obtained = $examSubjectIndex === 0 ? $mainMark : $fourthMark;
+                $obtained = $examSubjectIndex < $compulsorySubjectCount ? $mainMark : $fourthMark;
 
                 Mark::create([
                     'mark_sheet_id' => MarkSheet::where('exam_subject_id', $examSubject->id)->firstOrFail()->id,

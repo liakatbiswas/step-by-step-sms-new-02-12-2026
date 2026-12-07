@@ -168,6 +168,33 @@ class RolesAndPermissionsTest extends TestCase
         }
     }
 
+    public function test_seeder_enforces_the_configured_password_when_elevating_an_existing_account(): void
+    {
+        $existing = User::factory()->create([
+            'email' => 'super@example.test',
+            'password' => 'weak-password',
+        ]);
+
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        $existing->refresh();
+
+        $this->assertTrue($existing->hasRole('super-admin'));
+        $this->assertTrue(Hash::check('SuperSecret123!', $existing->password));
+        $this->assertTrue((bool) $existing->must_change_password);
+    }
+
+    public function test_seeder_removes_stale_role_permission_grants(): void
+    {
+        $stale = Permission::firstOrCreate(['name' => 'stale.legacy', 'guard_name' => 'web']);
+        $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $adminRole->givePermissionTo($stale);
+
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        $this->assertFalse(Role::findByName('admin', 'web')->hasPermissionTo('stale.legacy'));
+    }
+
     public function test_seeder_refuses_the_placeholder_password_in_production(): void
     {
         $this->app->detectEnvironment(fn () => 'production');
