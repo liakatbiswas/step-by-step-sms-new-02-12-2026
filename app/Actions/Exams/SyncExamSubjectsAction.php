@@ -106,6 +106,27 @@ class SyncExamSubjectsAction
             ];
         }
 
+        // Once marks exist for a subject, its full/pass configuration is locked:
+        // changing it would silently invalidate percentages already entered.
+        if ($preparedToSave !== []) {
+            $existingSubjects = ExamSubject::query()
+                ->where('exam_id', $exam->id)
+                ->whereIn('academic_subject_id', array_keys($preparedToSave))
+                ->withCount('marks')
+                ->get()
+                ->keyBy('academic_subject_id');
+
+            foreach ($preparedToSave as $academicSubjectId => $payload) {
+                $existing = $existingSubjects->get($academicSubjectId);
+
+                if ($existing && $existing->marks_count > 0 && $this->marksConfigurationDiffers($existing, $payload)) {
+                    $errors["subjects.{$academicSubjectId}"] = __(':subject: Marks configuration cannot be changed after marks have been entered for this subject.', [
+                        'subject' => $validSubjects->get($academicSubjectId)?->subject?->displayName() ?? (string) $academicSubjectId,
+                    ]);
+                }
+            }
+        }
+
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -146,5 +167,19 @@ class SyncExamSubjectsAction
             'saved' => $saved,
             'removed' => $removed,
         ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    private function marksConfigurationDiffers(ExamSubject $existing, array $payload): bool
+    {
+        foreach (['written_full_marks', 'written_pass_marks', 'mcq_full_marks', 'mcq_pass_marks', 'practical_full_marks', 'practical_pass_marks', 'total_full_marks', 'total_pass_marks'] as $field) {
+            if ((float) $existing->{$field} !== (float) ($payload[$field] ?? 0)) {
+                return true;
+            }
+        }
+
+        return (bool) $existing->require_component_pass !== (bool) ($payload['require_component_pass'] ?? false);
     }
 }

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PaperEvaluationMode;
+use App\Enums\ResultPublicationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ResultSchemeRequest;
 use App\Models\AcademicYear;
 use App\Models\Exam;
+use App\Models\ResultPublication;
 use App\Models\ResultScheme;
 use App\Models\SchoolClass;
 use Illuminate\Http\RedirectResponse;
@@ -90,10 +92,11 @@ class ResultSchemeController extends Controller
     {
         $resultScheme->load(['schemeExams', 'publication']);
 
-        if ($resultScheme->publication?->isPublished()) {
+        if ($resultScheme->publication
+            && in_array($resultScheme->publication->status, [ResultPublicationStatus::Approved, ResultPublicationStatus::Published], true)) {
             return redirect()
                 ->route('admin.result-schemes.index', ['academic_year_id' => $resultScheme->academic_year_id])
-                ->with('error', __('Published result schemes cannot be edited.'));
+                ->with('error', __('This result scheme cannot be edited because its results have been approved or published.'));
         }
 
         return $this->renderForm($request, $resultScheme);
@@ -105,7 +108,9 @@ class ResultSchemeController extends Controller
         $weights = $request->selectedExamWeights();
         $primaryExamId = $request->resolvedPrimaryExamId();
 
-        DB::transaction(function () use ($resultScheme, $validated, $weights, $primaryExamId): void {
+        $discardedCalculatedResults = false;
+
+        DB::transaction(function () use ($resultScheme, $validated, $weights, $primaryExamId, &$discardedCalculatedResults): void {
             $resultScheme->update([
                 'academic_year_id' => $validated['academic_year_id'],
                 'school_class_id' => $validated['school_class_id'],
@@ -125,6 +130,19 @@ class ResultSchemeController extends Controller
                     'is_primary' => $examId === $primaryExamId,
                 ]);
             }
+
+            // A merely calculated (not yet approved/published) result set was computed
+            // from the previous configuration. Editing the scheme invalidates it, so
+            // stale rows can never be approved as-is; a fresh calculation is required.
+            $publication = ResultPublication::query()
+                ->where('result_scheme_id', $resultScheme->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($publication && $publication->status === ResultPublicationStatus::Calculated) {
+                $publication->delete();
+                $discardedCalculatedResults = true;
+            }
         });
 
         return redirect()
@@ -132,15 +150,18 @@ class ResultSchemeController extends Controller
                 'academic_year_id' => $resultScheme->academic_year_id,
                 'school_class_id' => $resultScheme->school_class_id,
             ])
-            ->with('status', __('Result scheme updated successfully.'));
+            ->with('status', $discardedCalculatedResults
+                ? __('Result scheme updated successfully. Previous calculated results were discarded; please recalculate the results.')
+                : __('Result scheme updated successfully.'));
     }
 
     public function destroy(ResultScheme $resultScheme): RedirectResponse
     {
         $resultScheme->load('publication');
 
-        if ($resultScheme->publication?->isPublished()) {
-            return back()->with('error', __('Cannot delete a result scheme whose results are already published.'));
+        if ($resultScheme->publication
+            && in_array($resultScheme->publication->status, [ResultPublicationStatus::Approved, ResultPublicationStatus::Published], true)) {
+            return back()->with('error', __('Cannot delete a result scheme whose results have been approved or published.'));
         }
 
         $yearId = $resultScheme->academic_year_id;

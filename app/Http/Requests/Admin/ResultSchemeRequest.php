@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Enums\PaperEvaluationMode;
+use App\Enums\ResultPublicationStatus;
 use App\Models\Exam;
 use App\Models\ResultScheme;
 use Illuminate\Foundation\Http\FormRequest;
@@ -63,8 +64,12 @@ class ResultSchemeRequest extends FormRequest
 
             /** @var ResultScheme|null $scheme */
             $scheme = $this->route('result_scheme');
-            if ($scheme && $scheme->publication?->isPublished()) {
-                $validator->errors()->add('scheme_name', __('A published result scheme cannot be modified.'));
+            if ($scheme && in_array(
+                $scheme->publication?->status,
+                [ResultPublicationStatus::Approved, ResultPublicationStatus::Published],
+                true
+            )) {
+                $validator->errors()->add('scheme_name', __('This result scheme cannot be modified because its results have been approved or published.'));
 
                 return;
             }

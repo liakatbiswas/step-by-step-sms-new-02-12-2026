@@ -67,7 +67,10 @@ Route::get('/admission/receipt/{application:application_number}', [PublicAdmissi
 Route::get('/admission/selected-list', [PublicSelectedListController::class, 'index'])
     ->name('admission.selected-list');
 
+// PDF generation is comparatively expensive, so throttle it per IP (the HTML
+// list above stays unthrottled because it is paginated and cheap).
 Route::get('/admission/selected-list/pdf', [PublicSelectedListController::class, 'downloadPdf'])
+    ->middleware('throttle:5,1')
     ->name('admission.selected-list.pdf');
 
 /** Authenticated Routes */

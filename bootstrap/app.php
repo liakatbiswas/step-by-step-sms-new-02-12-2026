@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureProfileIsReady;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -24,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
         ]);
+
+        // Security headers wrap the whole web stack so every response carries them
+        $middleware->prependToGroup('web', SecurityHeaders::class);
 
         // Set application locale
         $middleware->appendToGroup('web', SetLocale::class);
