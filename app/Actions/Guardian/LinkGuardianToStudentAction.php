@@ -5,6 +5,7 @@ namespace App\Actions\Guardian;
 use App\Models\Guardian;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -83,21 +84,40 @@ class LinkGuardianToStudentAction
                 $plainTemporaryPassword = $this->generateReadableTemporaryPassword();
                 $expiresAt = $now->copy()->addHours(24);
 
-                $user = User::create([
-                    'name' => $data['name'],
-                    'email' => $email,
-                    'phone' => $phone,
-                    'verified_phone' => $phone,
-                    'phone_verified_at' => $now,
-                    'password' => Hash::make($plainTemporaryPassword),
-                    'is_active' => true,
-                    'must_change_password' => true,
-                    'temporary_password_expires_at' => $expiresAt,
-                    'auth_version' => 1,
-                ]);
+                try {
+                    $user = User::create([
+                        'name' => $data['name'],
+                        'email' => $email,
+                        'phone' => $phone,
+                        'verified_phone' => $phone,
+                        'phone_verified_at' => $now,
+                        'password' => Hash::make($plainTemporaryPassword),
+                        'is_active' => true,
+                        'must_change_password' => true,
+                        'temporary_password_expires_at' => $expiresAt,
+                        'auth_version' => 1,
+                    ]);
 
-                $user->assignRole('guardian');
-                $createdNewAccount = true;
+                    $user->assignRole('guardian');
+                    $createdNewAccount = true;
+                } catch (UniqueConstraintViolationException) {
+                    // Another concurrent guardian link created the account first.
+                    // Reuse that account instead of surfacing a unique-index 500.
+                    $user = User::query()
+                        ->where('verified_phone', $phone)
+                        ->lockForUpdate()
+                        ->firstOrFail();
+
+                    if (! $user->hasRole('guardian') && ($actor->hasRole('super-admin') || $actor->can('guardians.assign-role'))) {
+                        $user->assignRole('guardian');
+                        $attachedGuardianRole = true;
+                    }
+
+                    // Our generated password was never stored and must not be shown.
+                    $plainTemporaryPassword = null;
+                    $expiresAt = null;
+                    $createdNewAccount = false;
+                }
             }
 
             $guardian = Guardian::query()->where('user_id', $user->id)->first();

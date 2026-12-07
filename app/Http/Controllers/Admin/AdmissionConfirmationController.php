@@ -9,6 +9,7 @@ use App\Http\Requests\Admin\ConfirmAdmissionRequest;
 use App\Models\AdmissionApplication;
 use App\Models\Classroom;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\View\View;
 
 class AdmissionConfirmationController extends Controller
@@ -61,7 +62,7 @@ class AdmissionConfirmationController extends Controller
             ->with('status', __('Admission confirmed and student account created successfully.'))
             ->with('temporary_credentials', [
                 'student_id' => $result['student']->student_id,
-                'password' => \Illuminate\Support\Facades\Crypt::encryptString($result['temporary_password']),
+                'password' => Crypt::encryptString($result['temporary_password']),
                 'expires_at' => $result['expires_at']->timezone('Asia/Dhaka')->format('d M Y, h:i A'),
             ]);
     }

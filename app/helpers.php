@@ -2,6 +2,35 @@
 
 use Illuminate\Support\Facades\URL;
 
+if (! function_exists('trusted_proxy_addresses')) {
+    /**
+     * Proxy IPs/CIDRs declared via TRUSTED_PROXIES (comma-separated).
+     * Keeping this in one place makes the bootstrap configuration testable.
+     *
+     * @return list<string>
+     */
+    function trusted_proxy_addresses(): array
+    {
+        $raw = (string) env('TRUSTED_PROXIES', '');
+
+        return array_values(array_filter(array_map('trim', explode(',', $raw))));
+    }
+}
+
+if (! function_exists('today_in_dhaka')) {
+    /**
+     * Business date in the school's local timezone (Asia/Dhaka).
+     *
+     * The application timezone stays UTC for timestamps, but date-only
+     * business fields (enrollment dates, attendance dates, etc.) must follow
+     * the school's local calendar even near midnight.
+     */
+    function today_in_dhaka(): string
+    {
+        return now('Asia/Dhaka')->toDateString();
+    }
+}
+
 if (! function_exists('private_photo_url')) {
     /**
      * Short-lived signed URL for a photo stored on the private (local) disk.

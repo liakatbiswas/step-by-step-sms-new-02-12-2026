@@ -29,6 +29,16 @@ class EnsureProfileIsReady
                 'user-profile-information.update',
                 'password.change.required',
                 'user-password.update',
+                'password.confirm',
+                'password.confirmation',
+                'password.confirm.store',
+                'two-factor.enable',
+                'two-factor.confirm',
+                'two-factor.disable',
+                'two-factor.qr-code',
+                'two-factor.secret-key',
+                'two-factor.recovery-codes',
+                'two-factor.regenerate-recovery-codes',
                 'logout',
                 'locale.update'
             )

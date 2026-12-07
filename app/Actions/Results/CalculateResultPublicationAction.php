@@ -216,6 +216,14 @@ class CalculateResultPublicationAction
             $snapshotResults = $snapshotResultsByStudent;
 
             if ($preservePublishedSnapshot && $snapshotResults->isNotEmpty()) {
+                // Two concurrent corrections must not compute the same next revision
+                // number. Locking the publication row serializes this section; the
+                // unique (publication, revision_number) index remains the last guard.
+                DB::table('result_publications')
+                    ->where('id', $publication->id)
+                    ->lockForUpdate()
+                    ->first();
+
                 $revisionNumber = (int) DB::table('result_publication_revisions')
                     ->where('result_publication_id', $publication->id)
                     ->max('revision_number') + 1;

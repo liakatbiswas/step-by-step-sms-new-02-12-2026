@@ -209,6 +209,41 @@ class CalculateResultPublicationActionTest extends TestCase
         $this->assertNotSame($newClassroom->id, $updatedResult->classroom_id);
     }
 
+    public function test_repeated_corrections_create_sequential_revision_numbers(): void
+    {
+        $fixture = $this->makeCalculationFixture();
+        $publication = app(CalculateResultPublicationAction::class)->execute($fixture['scheme'], $fixture['actor']);
+        $publication->update([
+            'status' => ResultPublicationStatus::Published,
+            'approved_by' => $fixture['actor']->id,
+            'approved_at' => now(),
+            'published_by' => $fixture['actor']->id,
+            'published_at' => now(),
+        ]);
+
+        $fixture['actor']->assignRole(Role::findOrCreate('super-admin', 'web'));
+        $mark = Mark::query()->firstOrFail();
+
+        foreach ([81, 82] as $index => $writtenMark) {
+            app(CorrectPublishedMarkAction::class)->execute(
+                publication: $publication->fresh(),
+                mark: $mark,
+                payload: [
+                    'entry_state' => MarkEntryState::Scored->value,
+                    'written_marks' => $writtenMark,
+                    'reason' => 'Revision sequence check '.($index + 1),
+                ],
+                actor: $fixture['actor'],
+            );
+        }
+
+        $this->assertSame(
+            [2, 1],
+            $publication->fresh()->revisions()->pluck('revision_number')->all()
+        );
+        $this->assertSame(1, StudentResult::query()->count());
+    }
+
     /**
      * @param  list<int>  $mainMarks
      * @return array{

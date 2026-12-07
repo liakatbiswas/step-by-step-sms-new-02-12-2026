@@ -61,6 +61,28 @@ temporary password that must be changed on first login.
 - Session, cache and queue drivers: `database`
 - Mail driver: `log` — no real emails are sent yet
 - `APP_URL` is set to `https://sms.test` in `.env.example`
+- `TRUSTED_PROXIES`: comma-separated proxy IPs/CIDRs allowed to set `X-Forwarded-*` headers (leave empty for local development, set your load balancer address in production)
+- `REQUIRE_TWO_FACTOR_FOR_SUPER_ADMIN`: opt-in enforcement (default `false`); enable only after the Super Admin has enrolled
+- `AUDIT_LOG_RETENTION_DAYS`: audit history to keep (default 365); pruned daily by `audit:prune`
+
+## Two-factor authentication
+
+TOTP two-factor authentication is available for every account from **My Profile → Two-Factor Authentication**.
+Use an authenticator app to scan the QR code, confirm the 6-digit code and save the recovery codes.
+
+For production, after the Super Admin has completed enrollment and saved the recovery codes, set
+`REQUIRE_TWO_FACTOR_FOR_SUPER_ADMIN=true` in `.env`. Super Admin accounts without a confirmed
+second factor will then be taken to the profile page to complete setup.
+
+## Audit log retention
+
+Audit logs are pruned automatically once per day (`php artisan schedule:run`). To prune manually:
+
+```bash
+php artisan audit:prune                  # uses AUDIT_LOG_RETENTION_DAYS
+php artisan audit:prune --days=30        # override
+php artisan audit:prune --dry-run        # preview only
+```
 
 ## Permissions
 

@@ -307,7 +307,7 @@ class ExecutePromotionAction
                 'academic_group' => $resolvedGroup,
                 'class_roll' => $classRoll,
                 'status' => Enrollment::STATUS_ACTIVE,
-                'enrolled_at' => now()->toDateString(),
+                'enrolled_at' => today_in_dhaka(),
             ]);
 
             return Promotion::query()->create([

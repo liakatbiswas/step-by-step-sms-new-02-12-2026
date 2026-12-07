@@ -8,6 +8,7 @@ use App\Models\Attendance;
 use App\Models\Classroom;
 use App\Models\Enrollment;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -110,20 +111,28 @@ class RecordClassroomAttendanceAction
                     ? mb_substr(trim((string) $row['remark']), 0, 255)
                     : null;
 
-                Attendance::create([
-                    'academic_year_id' => $classroom->academic_year_id,
-                    'classroom_id' => $classroom->id,
-                    'enrollment_id' => $enrollment->id,
-                    'student_id' => $enrollment->student_id,
-                    'attendance_date' => $attendanceDate,
-                    'status' => $status,
-                    'remark' => $remark,
-                    'recorded_by' => $actor->id,
-                    'recorded_at' => $now,
-                ]);
+                try {
+                    Attendance::create([
+                        'academic_year_id' => $classroom->academic_year_id,
+                        'classroom_id' => $classroom->id,
+                        'enrollment_id' => $enrollment->id,
+                        'student_id' => $enrollment->student_id,
+                        'attendance_date' => $attendanceDate,
+                        'status' => $status,
+                        'remark' => $remark,
+                        'recorded_by' => $actor->id,
+                        'recorded_at' => $now,
+                    ]);
+
+                    $recorded++;
+                } catch (UniqueConstraintViolationException) {
+                    // A concurrent request inserted the same student/date row after
+                    // our locked lookup. Treat it as an already-recorded entry
+                    // instead of surfacing a 500 from the database unique index.
+                    $skippedExisting++;
+                }
 
                 $existingLookup[(int) $enrollment->student_id] = true;
-                $recorded++;
             }
         });
 

@@ -11,6 +11,7 @@ use App\Models\SchoolClass;
 use App\Models\Student;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Throwable;
@@ -96,7 +97,7 @@ class OldStudentController extends Controller
             ->with('status', __('Old student record and login account created successfully.'))
             ->with('temporary_credentials', [
                 'student_id' => $result['student']->student_id,
-                'password' => \Illuminate\Support\Facades\Crypt::encryptString($result['temporary_password']),
+                'password' => Crypt::encryptString($result['temporary_password']),
                 'expires_at' => $result['expires_at']->timezone('Asia/Dhaka')->format('d M Y, h:i A'),
             ]);
     }

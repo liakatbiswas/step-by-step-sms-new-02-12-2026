@@ -7,6 +7,12 @@
             </div>
         @endif
 
+        @if (session('warning'))
+            <div class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                {{ session('warning') }}
+            </div>
+        @endif
+
         @if (!$user->profileIsReady())
             <div
                 class="rounded-xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
@@ -148,6 +154,86 @@
                 </div>
             </form>
         </div>
+    </div>
+
+    {{-- Two-factor authentication --}}
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <div class="flex items-start justify-between gap-4">
+            <div>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ __('Two-Factor Authentication') }}</h2>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {{ __('Add a time-based one-time password (TOTP) layer to your account using an authenticator app.') }}
+                </p>
+            </div>
+            <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-medium {{ $user->two_factor_confirmed_at ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300' }}">
+                {{ $user->two_factor_confirmed_at ? __('Enabled') : __('Not enabled') }}
+            </span>
+        </div>
+
+        @if ($user->two_factor_secret && ! $user->two_factor_confirmed_at)
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                <div class="flex flex-col items-center gap-2">
+                    <img src="{{ route('two-factor.qr-code') }}" alt="{{ __('Authenticator QR code') }}"
+                         class="size-44 rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700">
+                    <span class="text-xs text-slate-500 dark:text-slate-400">{{ __('Scan with your authenticator app') }}</span>
+                </div>
+                <form method="POST" action="{{ route('two-factor.confirm') }}" class="space-y-3">
+                    @csrf
+                    <div>
+                        <label for="two_factor_code" class="mb-1 block text-sm font-medium text-slate-800 dark:text-slate-200">
+                            {{ __('6-digit code from the app') }}</label>
+                        <input id="two_factor_code" type="text" name="code" inputmode="numeric" autocomplete="one-time-code"
+                               required maxlength="6"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-widest dark:border-slate-700 dark:bg-slate-800 dark:text-white">
+                        @error('code')
+                            <p class="mt-1 text-xs text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <button type="submit"
+                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900">
+                        {{ __('Enable Two-Factor Authentication') }}
+                    </button>
+                </form>
+            </div>
+        @elseif (! $user->two_factor_secret)
+            <form method="POST" action="{{ route('two-factor.enable') }}" class="mt-5">
+                @csrf
+                <button type="submit"
+                        class="rounded-lg border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-300 dark:hover:bg-emerald-500/10">
+                    {{ __('Enable Two-Factor Authentication') }}
+                </button>
+            </form>
+        @endif
+
+        @if ($user->two_factor_confirmed_at)
+            <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+                <a href="{{ route('two-factor.recovery-codes') }}"
+                   class="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                    {{ __('View recovery codes') }}
+                </a>
+                <form method="POST" action="{{ route('two-factor.regenerate-recovery-codes') }}">
+                    @csrf
+                    <button type="submit" class="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                        {{ __('Regenerate recovery codes') }}
+                    </button>
+                </form>
+                <form method="POST" action="{{ route('two-factor.disable') }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400">
+                        {{ __('Disable Two-Factor Authentication') }}
+                    </button>
+                </form>
+            </div>
+        @elseif ($user->two_factor_secret)
+            <form method="POST" action="{{ route('two-factor.disable') }}" class="mt-4">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="text-xs font-medium text-rose-600 hover:underline dark:text-rose-400">
+                    {{ __('Cancel setup') }}
+                </button>
+            </form>
+        @endif
     </div>
 
     {{-- Photo crop / zoom dialog --}}
