@@ -29,6 +29,7 @@ use App\Http\Controllers\Admin\StudentGuardianController;
 use App\Http\Controllers\Admin\StudentParentController;
 use App\Http\Controllers\Admin\StudentReportController;
 use App\Http\Controllers\Admin\SubjectController;
+use App\Http\Controllers\Admin\TeacherController;
 use App\Http\Controllers\Admin\TeachingAssignmentController;
 use App\Http\Controllers\Admin\TemporaryPasswordResetController;
 use App\Http\Controllers\Admin\UserController;
@@ -162,6 +163,15 @@ Route::middleware(['auth'])->group(function () {
             Route::post('fourth-subjects/sync', [FourthSubjectController::class, 'sync'])
                 ->name('fourth-subjects.sync');
         });
+
+        // Teacher directory — shared entry point for the Teachers section.
+        Route::get('/teachers', [TeacherController::class, 'index'])
+            ->middleware('permission:users.view|teaching-assignments.manage')
+            ->name('teachers.index');
+
+        Route::get('/teachers/{teacher}', [TeacherController::class, 'show'])
+            ->middleware('permission:users.view|teaching-assignments.manage')
+            ->name('teachers.show');
 
         // Step 20: Class Teachers & Teaching Assignments
         Route::middleware('permission:teaching-assignments.manage')->group(function () {

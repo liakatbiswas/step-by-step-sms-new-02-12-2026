@@ -46,16 +46,57 @@
             class="sidebar-label sidebar-extra mt-6 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             {{ __('Management') }}</p>
         <nav class="space-y-1">
-            <a href="#"
-                class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white">
-                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-                <span class="sidebar-label">{{ __('Teachers') }}</span>
-            </a>
+            @if (auth()->user()->canany(['users.view', 'teaching-assignments.manage']))
+                <button id="teachers-toggle" type="button" data-submenu-toggle
+                    :aria-expanded="openSubmenu === 'teachers'" @click="toggleSubmenu('teachers')"
+                    aria-controls="teachers-submenu"
+                    class="nav-link flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium {{ request()->routeIs('admin.teachers.*', 'admin.class-teachers.*', 'admin.teaching-assignments.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span class="sidebar-label flex-1">{{ __('Teachers') }}</span>
+                    <svg class="sidebar-label submenu-chevron h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </button>
+                <div id="teachers-submenu" data-submenu x-cloak x-show="openSubmenu === 'teachers'" x-transition
+                    class="sidebar-submenu" aria-label="{{ __('Teachers submenu') }}">
+                    @canany(['users.view', 'teaching-assignments.manage'])
+                        <a href="{{ route('admin.teachers.index') }}"
+                           class="{{ request()->routeIs('admin.teachers.*') ? 'is-active' : '' }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                            </svg>
+                            <span>{{ __('Teacher List') }}</span>
+                        </a>
+                    @endcanany
+                    @can('teaching-assignments.manage')
+                        <a href="{{ route('admin.class-teachers.index') }}"
+                           class="{{ request()->routeIs('admin.class-teachers.*') ? 'is-active' : '' }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                <circle cx="9" cy="7" r="4" />
+                            </svg>
+                            <span>{{ __('Class Teachers') }}</span>
+                        </a>
+                        <a href="{{ route('admin.teaching-assignments.index') }}"
+                           class="{{ request()->routeIs('admin.teaching-assignments.*') ? 'is-active' : '' }}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                            </svg>
+                            <span>{{ __('Teaching Assignments') }}</span>
+                        </a>
+                    @endcan
+                </div>
+            @endif
             @if (auth()->user()->can('attendance.take') || auth()->user()->can('attendance.manage-all') || auth()->user()->can('attendance.correct'))
                 <button id="attendance-toggle" type="button" data-submenu-toggle
                     :aria-expanded="openSubmenu === 'attendance'" @click="toggleSubmenu('attendance')"
