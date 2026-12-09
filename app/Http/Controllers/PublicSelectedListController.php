@@ -63,14 +63,14 @@ class PublicSelectedListController extends Controller
             'tempDir' => $tempDir,
             'fontDir' => array_merge($defaultConfig['fontDir'], [storage_path('fonts')]),
             'fontdata' => $defaultFontConfig['fontdata'] + [
-                // Noto Sans Bengali (OFL) keeps web and PDF typography identical.
-                'notobengali' => [
-                    'R' => 'NotoSansBengali-Regular.ttf',
-                    'B' => 'NotoSansBengali-Bold.ttf',
+                // Use the Bengali font bundled in storage/fonts.
+                'kalpurush' => [
+                    'R' => 'kalpurush.ttf',
                     'useOTL' => 0xFF,
                     'useKashida' => 75,
                 ],
             ],
+            'default_font' => 'kalpurush',
             'autoScriptToLang' => true,
             'autoLangToFont' => false,
             'margin_top' => 14,

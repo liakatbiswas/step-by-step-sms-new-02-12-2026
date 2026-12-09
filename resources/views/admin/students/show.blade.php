@@ -175,7 +175,7 @@
                                     {{ $enrollment->academicYear?->academic_year_name }}
                                 </span>
                                 <span class="rounded-md bg-indigo-50 px-2 py-0.5 font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                                    {{ __(ucfirst($enrollment->status)) }}
+                                    {{ $enrollment->status->label() }}
                                 </span>
                             </div>
                             <p class="mt-2 font-medium text-slate-800 dark:text-slate-200">

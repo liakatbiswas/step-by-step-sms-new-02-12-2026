@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <style>
         body {
-            font-family: notobengali, sans-serif;
+            font-family: kalpurush, sans-serif;
             font-size: 11px;
             color: #1e293b;
         }
@@ -56,7 +56,7 @@
         }
 
         .mono {
-            font-family: notobengali, sans-serif;
+            font-family: kalpurush, sans-serif;
             font-weight: bold;
         }
 

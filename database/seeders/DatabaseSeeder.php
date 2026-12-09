@@ -17,7 +17,6 @@ class DatabaseSeeder extends Seeder
 
         $this->call([
             RolesAndSuperAdminSeeder::class,
-            StaffAccountSeeder::class,
             SubjectCatalogSeeder::class,
             AdmissionSettingSeeder::class,
             SchoolClassSeeder::class,
@@ -26,9 +25,13 @@ class DatabaseSeeder extends Seeder
             AcademicYearSeeder::class,
             AcademicSubjectSeeder::class,
             ClassroomSeeder::class,
-            ClassTeacherAssignmentSeeder::class,
-            DemoStudentSeeder::class,
         ]);
+
+        if (app()->environment('local')) {
+            $this->call([
+                DemoDataSeeder::class,
+            ]);
+        }
 
     }
 }
