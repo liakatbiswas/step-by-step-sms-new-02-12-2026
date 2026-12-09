@@ -320,7 +320,6 @@
                 </button>
                 <div id="academic-settings-submenu" data-submenu x-cloak x-show="openSubmenu === 'academic-settings'"
                     x-transition class="sidebar-submenu" aria-label="{{ __('Academic Setting submenu') }}">
-            @endif
             @can('academics.manage')
                 <a href="{{ route('admin.school-classes.index') }}"
                     class="nav-link flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('admin.school-classes.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white' }}">
@@ -371,6 +370,7 @@
                     </svg>
                     <span class="sidebar-label">{{ __('Classrooms') }}</span>
                 </a>
+            @endcan
 
                 @can('subjects.manage')
                     <a href="{{ route('admin.subjects.index') }}"
@@ -427,8 +427,8 @@
                         <span>{{ __('Admission Settings') }}</span>
                     </a>
                 @endcan
-        </div>
-        @endif
+                </div>
+            @endif
 
         {{-- Site Setting dropdown --}}
         <button id="site-settings-toggle" type="button" data-submenu-toggle
@@ -500,12 +500,24 @@
 
         @can('teacher.view-assigned')
             <a href="{{ route('teacher.assignments.index') }}"
-               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('teacher.assignments.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
-                <span>{{ __('My Teaching Assignments') }}</span>
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('teacher.assignments.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="3" width="16" height="18" rx="2" />
+                    <path d="M8 8h8M8 12h5M8 16h3" />
+                    <path d="m15 15 1.5 1.5L20 13" />
+                </svg>
+                <span class="sidebar-label">{{ __('My Teaching Assignments') }}</span>
             </a>
             <a href="{{ route('teacher.students.index') }}"
-               class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium {{ request()->routeIs('teacher.students.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
-                <span>{{ __('My Assigned Students') }}</span>
+               class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('teacher.students.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800' }}">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="8" r="3" />
+                    <path d="M3 20v-1a6 6 0 0 1 12 0v1H3z" />
+                    <path d="M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.6V20h-4" />
+                </svg>
+                <span class="sidebar-label">{{ __('My Assigned Students') }}</span>
             </a>
         @endcan
 

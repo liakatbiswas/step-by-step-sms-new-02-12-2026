@@ -42,7 +42,15 @@ class SecurityHeaders
     {
         $scriptSources = ["'self'", "'unsafe-inline'"];
         $styleSources = ["'self'", "'unsafe-inline'"];
+        $fontSources = ["'self'", 'data:'];
+        $imageSources = ["'self'", 'data:', 'blob:'];
         $connectSources = ["'self'"];
+
+        // Alpine's standard build evaluates expressions with Function(), which
+        // local development needs CSP to permit even when Vite is not running.
+        if (app()->environment('local')) {
+            $scriptSources[] = "'unsafe-eval'";
+        }
 
         // The Vite dev server (Herd/local) serves the HMR client from another
         // origin; relax the policy only for local development with a hot file.
@@ -52,7 +60,9 @@ class SecurityHeaders
 
             if ($viteOrigin !== '') {
                 $scriptSources[] = $viteOrigin;
-                $scriptSources[] = "'unsafe-eval'";
+                $styleSources[] = $viteOrigin;
+                $fontSources[] = $viteOrigin;
+                $imageSources[] = $viteOrigin;
                 $connectSources[] = $viteOrigin;
 
                 $parsed = parse_url($viteOrigin);
@@ -70,8 +80,8 @@ class SecurityHeaders
             "form-action 'self'",
             "frame-ancestors 'self'",
             "object-src 'none'",
-            "img-src 'self' data: blob:",
-            "font-src 'self' data:",
+            'img-src '.implode(' ', $imageSources),
+            'font-src '.implode(' ', $fontSources),
             'style-src '.implode(' ', $styleSources),
             'script-src '.implode(' ', $scriptSources),
             'connect-src '.implode(' ', $connectSources),
