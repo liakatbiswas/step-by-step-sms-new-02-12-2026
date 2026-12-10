@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Notice;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PublicNoticeBoardTest extends TestCase
@@ -53,6 +54,45 @@ class PublicNoticeBoardTest extends TestCase
         $this->get(route('notices.index'))
             ->assertOk()
             ->assertDontSee('Draft announcement');
+    }
+
+    public function test_only_published_notice_pdfs_are_available_to_guests(): void
+    {
+        Storage::fake('local');
+
+        $publishedPath = 'notices/published.pdf';
+        $draftPath = 'notices/draft.pdf';
+        Storage::disk('local')->put($publishedPath, '%PDF-1.4 published');
+        Storage::disk('local')->put($draftPath, '%PDF-1.4 draft');
+
+        $published = Notice::create([
+            'title_en' => 'Published notice',
+            'body_en' => 'Public body.',
+            'published_date' => '2026-12-10',
+            'is_published' => true,
+            'pdf_path' => $publishedPath,
+        ]);
+
+        $draft = Notice::create([
+            'title_en' => 'Draft notice',
+            'body_en' => 'Draft body.',
+            'published_date' => '2026-12-11',
+            'is_published' => false,
+            'pdf_path' => $draftPath,
+        ]);
+
+        $this->get(route('notices.index'))
+            ->assertOk()
+            ->assertSee(route('notices.pdf', $published))
+            ->assertSee('target="_blank"', false)
+            ->assertSee('rel="noopener noreferrer"', false)
+            ->assertDontSee(route('notices.pdf', $draft));
+
+        $this->get(route('notices.pdf', $published))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->get(route('notices.pdf', $draft))->assertNotFound();
     }
 
     public function test_guest_layout_notices_links_point_to_the_public_board(): void

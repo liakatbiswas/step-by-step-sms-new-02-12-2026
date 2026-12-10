@@ -45,6 +45,16 @@
                                     @if ($notice->title_bn && $notice->title_bn !== $notice->title_en)
                                         <div class="text-xs text-slate-500 dark:text-slate-400">{{ $notice->title_bn }}</div>
                                     @endif
+                                    @if ($notice->hasPdf())
+                                        <a href="{{ route('notices.pdf', $notice) }}" target="_blank" rel="noopener noreferrer"
+                                           class="mt-1 inline-flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400">
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M7 3h7l5 5v13H7zM14 3v5h5M9 13h6M9 17h6" />
+                                            </svg>
+                                            {{ __('PDF attachment') }}
+                                        </a>
+                                    @endif
                                 </td>
                                 <td class="whitespace-nowrap px-4 py-3.5 text-slate-600 dark:text-slate-300">
                                     {{ $notice->localizedCategory() ?: '—' }}

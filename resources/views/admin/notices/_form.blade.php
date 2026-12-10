@@ -37,6 +37,27 @@
                   class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">{{ old('body_bn', $notice->body_bn) }}</textarea>
     </div>
 
+    <div>
+        <label for="pdf" class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">{{ __('PDF attachment') }}</label>
+        <input id="pdf" name="pdf" type="file" accept="application/pdf,.pdf"
+               class="block w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-medium file:text-slate-700 hover:file:bg-slate-200 dark:text-slate-400 dark:file:bg-slate-700 dark:file:text-slate-200" />
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ __('Optional, PDF only, max 10MB.') }}</p>
+        @error('pdf')
+            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
+        @enderror
+        @if ($notice->hasPdf())
+            <div class="mt-2 flex flex-wrap items-center gap-4 text-xs">
+                <a href="{{ route('notices.pdf', $notice) }}" target="_blank" rel="noopener noreferrer"
+                   class="font-medium text-indigo-600 hover:underline dark:text-indigo-400">{{ __('View current PDF') }}</a>
+                <label class="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                    <input type="checkbox" name="remove_pdf" value="1" @checked(old('remove_pdf'))
+                           class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+                    {{ __('Remove PDF file') }}
+                </label>
+            </div>
+        @endif
+    </div>
+
     <div class="grid gap-4 sm:grid-cols-2">
         <div>
             <label for="published_date" class="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">{{ __('Published Date') }}</label>

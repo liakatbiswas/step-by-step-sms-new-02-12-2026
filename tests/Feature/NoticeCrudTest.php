@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\Notice;
 use Database\Seeders\RolesAndSuperAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class NoticeCrudTest extends TestCase
@@ -138,6 +140,148 @@ class NoticeCrudTest extends TestCase
             ->assertRedirect(route('admin.notices.index'));
 
         $this->assertDatabaseMissing('notices', ['id' => $notice->id]);
+    }
+
+    public function test_an_admin_can_upload_replace_and_delete_a_notice_pdf(): void
+    {
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        $admin = $this->verifiedUser(['name' => 'Office Admin']);
+        $admin->assignRole('admin');
+
+        Storage::fake('local');
+
+        $this->actingAs($admin)
+            ->post(route('admin.notices.store'), [
+                'title_en' => 'Exam routine',
+                'body_en' => 'See the attached routine.',
+                'published_date' => '2026-12-10',
+                'is_published' => 1,
+                'pdf' => UploadedFile::fake()->create('routine.pdf', 32, 'application/pdf'),
+            ])
+            ->assertRedirect(route('admin.notices.index'));
+
+        $notice = Notice::whereTitleEn('Exam routine')->firstOrFail();
+        $firstPath = $notice->pdf_path;
+
+        $this->assertNotNull($firstPath);
+        Storage::disk('local')->assertExists($firstPath);
+
+        $this->actingAs($admin)
+            ->put(route('admin.notices.update', $notice), [
+                'title_en' => 'Exam routine',
+                'body_en' => 'See the revised routine.',
+                'published_date' => '2026-12-11',
+                'is_published' => 1,
+                'pdf' => UploadedFile::fake()->create('revised.pdf', 32, 'application/pdf'),
+            ])
+            ->assertRedirect(route('admin.notices.index'));
+
+        $notice->refresh();
+
+        $this->assertNotNull($notice->pdf_path);
+        $this->assertNotSame($firstPath, $notice->pdf_path);
+        Storage::disk('local')->assertMissing($firstPath);
+        Storage::disk('local')->assertExists($notice->pdf_path);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.notices.destroy', $notice))
+            ->assertRedirect(route('admin.notices.index'));
+
+        Storage::disk('local')->assertMissing($notice->pdf_path);
+    }
+
+    public function test_removing_a_pdf_keeps_the_notice(): void
+    {
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        $admin = $this->verifiedUser(['name' => 'Office Admin']);
+        $admin->assignRole('admin');
+
+        Storage::fake('local');
+        $path = 'notices/old.pdf';
+        Storage::disk('local')->put($path, '%PDF-1.4 test');
+
+        $notice = Notice::create([
+            'title_en' => 'Notice with PDF',
+            'body_en' => 'Body text.',
+            'published_date' => '2026-12-10',
+            'is_published' => true,
+            'pdf_path' => $path,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.notices.edit', $notice))
+            ->assertOk()
+            ->assertSee(route('notices.pdf', $notice));
+
+        $this->actingAs($admin)
+            ->put(route('admin.notices.update', $notice), [
+                'title_en' => 'Notice with PDF',
+                'body_en' => 'Body text.',
+                'published_date' => '2026-12-10',
+                'is_published' => 1,
+                'remove_pdf' => 1,
+            ])
+            ->assertRedirect(route('admin.notices.index'));
+
+        $this->assertNull($notice->fresh()->pdf_path);
+        Storage::disk('local')->assertMissing($path);
+    }
+
+    public function test_pdf_upload_only_accepts_pdf_files_under_ten_megabytes(): void
+    {
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        $admin = $this->verifiedUser(['name' => 'Office Admin']);
+        $admin->assignRole('admin');
+
+        Storage::fake('local');
+
+        $this->actingAs($admin)
+            ->post(route('admin.notices.store'), [
+                'title_en' => 'Invalid file',
+                'body_en' => 'Body text.',
+                'published_date' => '2026-12-10',
+                'pdf' => UploadedFile::fake()->create('notes.txt', 16, 'text/plain'),
+            ])
+            ->assertSessionHasErrors('pdf');
+
+        $this->actingAs($admin)
+            ->post(route('admin.notices.store'), [
+                'title_en' => 'Oversized file',
+                'body_en' => 'Body text.',
+                'published_date' => '2026-12-10',
+                'pdf' => UploadedFile::fake()->create('large.pdf', 11 * 1024, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors('pdf');
+
+        $this->assertSame(0, Notice::count());
+    }
+
+    public function test_an_admin_can_open_a_draft_notice_pdf(): void
+    {
+        $this->seed(RolesAndSuperAdminSeeder::class);
+
+        $admin = $this->verifiedUser(['name' => 'Office Admin']);
+        $admin->assignRole('admin');
+
+        Storage::fake('local');
+        $path = 'notices/draft.pdf';
+        Storage::disk('local')->put($path, '%PDF-1.4 draft');
+
+        $notice = Notice::create([
+            'title_en' => 'Draft notice',
+            'body_en' => 'Draft body.',
+            'published_date' => '2026-12-10',
+            'is_published' => false,
+            'pdf_path' => $path,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('notices.pdf', $notice))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
     }
 
     public function test_the_admin_sidebar_shows_the_notices_link_to_authorized_users(): void

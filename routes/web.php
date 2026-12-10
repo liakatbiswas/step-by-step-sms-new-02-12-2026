@@ -45,6 +45,7 @@ use App\Http\Controllers\Portal\PublishedResultController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
 use App\Http\Controllers\PublicNoticeController;
+use App\Http\Controllers\PublicNoticePdfController;
 use App\Http\Controllers\PublicSelectedListController;
 use App\Http\Controllers\Teacher\TeacherPortalController;
 use Illuminate\Support\Facades\Route;
@@ -78,6 +79,7 @@ Route::get('/admission/selected-list/pdf', [PublicSelectedListController::class,
 
 // Public notice board — notices are managed from the admin panel.
 Route::get('/notices', PublicNoticeController::class)->name('notices.index');
+Route::get('/notices/{notice}/pdf', PublicNoticePdfController::class)->name('notices.pdf');
 
 /** Authenticated Routes */
 Route::middleware(['auth'])->group(function () {

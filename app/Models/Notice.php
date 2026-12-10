@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Str;
 
 class Notice extends Model
 {
@@ -18,6 +19,7 @@ class Notice extends Model
         'body_bn',
         'category_en',
         'category_bn',
+        'pdf_path',
         'published_date',
         'is_published',
         'created_by',
@@ -65,6 +67,23 @@ class Notice extends Model
     public function localizedCategory(): string
     {
         return $this->localized('category');
+    }
+
+    public function hasPdf(): bool
+    {
+        return is_string($this->pdf_path) && $this->pdf_path !== '';
+    }
+
+    public function pdfUrl(): string
+    {
+        return route('notices.pdf', $this);
+    }
+
+    public function pdfFilename(): string
+    {
+        $name = Str::slug($this->localizedTitle());
+
+        return ($name !== '' ? $name : 'notice').'.pdf';
     }
 
     private function localized(string $field): string

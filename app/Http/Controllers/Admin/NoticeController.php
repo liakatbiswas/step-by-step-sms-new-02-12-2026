@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\NoticeRequest;
 use App\Models\Notice;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class NoticeController extends Controller
@@ -31,6 +32,7 @@ class NoticeController extends Controller
     {
         $data = $this->validatedData($request);
         $data['created_by'] = $request->user()->id;
+        $data['pdf_path'] = $this->storePdf($request);
 
         Notice::create($data);
 
@@ -48,7 +50,15 @@ class NoticeController extends Controller
         $data = $this->validatedData($request);
         $data['updated_by'] = $request->user()->id;
 
+        $oldPath = $notice->pdf_path;
+        $data['pdf_path'] = $this->storePdf($request)
+            ?? ($request->boolean('remove_pdf') ? null : $oldPath);
+
         $notice->update($data);
+
+        if ($oldPath && $oldPath !== $notice->pdf_path) {
+            Storage::disk('local')->delete($oldPath);
+        }
 
         return redirect()->route('admin.notices.index')
             ->with('status', __('Notice updated.'));
@@ -57,6 +67,10 @@ class NoticeController extends Controller
     public function destroy(Notice $notice): RedirectResponse
     {
         $notice->delete();
+
+        if ($notice->pdf_path) {
+            Storage::disk('local')->delete($notice->pdf_path);
+        }
 
         return redirect()->route('admin.notices.index')
             ->with('status', __('Notice deleted.'));
@@ -77,8 +91,17 @@ class NoticeController extends Controller
     private function validatedData(NoticeRequest $request): array
     {
         $data = $request->validated();
+        unset($data['pdf'], $data['remove_pdf']);
+
         $data['is_published'] = (bool) ($data['is_published'] ?? false);
 
         return $data;
+    }
+
+    private function storePdf(NoticeRequest $request): ?string
+    {
+        $path = $request->file('pdf')?->store('notices', 'local');
+
+        return $path ?: null;
     }
 }

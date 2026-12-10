@@ -17,7 +17,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('admin.notices.update', $notice) }}"
+        <form method="POST" action="{{ route('admin.notices.update', $notice) }}" enctype="multipart/form-data"
               class="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             @csrf
             @method('PUT')

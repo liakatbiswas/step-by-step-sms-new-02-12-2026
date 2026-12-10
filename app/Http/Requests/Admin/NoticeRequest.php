@@ -20,6 +20,8 @@ class NoticeRequest extends FormRequest
             'body_bn' => ['nullable', 'string', 'max:5000'],
             'category_en' => ['nullable', 'string', 'max:80'],
             'category_bn' => ['nullable', 'string', 'max:80'],
+            'pdf' => ['nullable', 'file', 'mimes:pdf', 'max:10240'],
+            'remove_pdf' => ['nullable', 'boolean'],
             'published_date' => ['required', 'date_format:Y-m-d'],
             'is_published' => ['nullable', 'boolean'],
         ];
