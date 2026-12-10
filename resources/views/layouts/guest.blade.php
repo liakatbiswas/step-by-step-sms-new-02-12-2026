@@ -46,7 +46,7 @@
             </div>
 
             <nav class="flex flex-wrap items-center gap-x-4 gap-y-1" aria-label="{{ __('Utility') }}">
-                <a href="#" class="transition hover:text-white">{{ __('Notice board') }}</a>
+                <a href="{{ route('notices.index') }}" class="transition hover:text-white">{{ __('Notice board') }}</a>
                 <a href="#" class="transition hover:text-white">{{ __('Exam results') }}</a>
                 <a href="{{ Route::has('register') ? route('register') : '#' }}"
                     class="transition hover:text-white">{{ __('Online admission') }}</a>
@@ -234,7 +234,7 @@
 
                 <a href="#"
                     class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Admission') }}</a>
-                <a href="#"
+                <a href="{{ route('notices.index') }}"
                     class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Notices') }}</a>
                 <a href="#"
                     class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Gallery') }}</a>
@@ -293,7 +293,7 @@
                     class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Academics') }}</a>
                 <a href="#"
                     class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Admission') }}</a>
-                <a href="#"
+                <a href="{{ route('notices.index') }}"
                     class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Notices') }}</a>
                 <a href="#"
                     class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Gallery') }}</a>
@@ -365,7 +365,7 @@
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('About us') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Academics') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Admission') }}</a></li>
-                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Notices') }}</a></li>
+                        <li><a href="{{ route('notices.index') }}" class="transition hover:text-amber-400">{{ __('Notices') }}</a></li>
                     </ul>
                 </div>
 

@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\ExamController;
 use App\Http\Controllers\Admin\ExamSubjectController;
 use App\Http\Controllers\Admin\FourthSubjectController;
 use App\Http\Controllers\Admin\GuardianController;
+use App\Http\Controllers\Admin\NoticeController;
 use App\Http\Controllers\Admin\OldStudentController;
 use App\Http\Controllers\Admin\PromotionController;
 use App\Http\Controllers\Admin\ResultCorrectionController;
@@ -43,6 +44,7 @@ use App\Http\Controllers\MarksheetController;
 use App\Http\Controllers\Portal\PublishedResultController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
+use App\Http\Controllers\PublicNoticeController;
 use App\Http\Controllers\PublicSelectedListController;
 use App\Http\Controllers\Teacher\TeacherPortalController;
 use Illuminate\Support\Facades\Route;
@@ -74,6 +76,9 @@ Route::get('/admission/selected-list/pdf', [PublicSelectedListController::class,
     ->middleware('throttle:5,1')
     ->name('admission.selected-list.pdf');
 
+// Public notice board — notices are managed from the admin panel.
+Route::get('/notices', PublicNoticeController::class)->name('notices.index');
+
 /** Authenticated Routes */
 Route::middleware(['auth'])->group(function () {
 
@@ -92,6 +97,13 @@ Route::middleware(['auth'])->group(function () {
 
     // Admin Routess
     Route::prefix('admin')->name('admin.')->group(function () {
+        // Public notice management (site content)
+        Route::middleware('can:site-content.manage')->group(function () {
+            Route::resource('notices', NoticeController::class)->except(['show']);
+            Route::patch('notices/{notice}/toggle', [NoticeController::class, 'toggle'])
+                ->name('notices.toggle');
+        });
+
         // Office Student Reports (Print & UTF-8 BOM CSV Export)
         Route::middleware('permission:reports.students.view')->prefix('reports/students')->name('reports.students.')->group(function () {
             Route::get('/', [StudentReportController::class, 'index'])->name('index');
