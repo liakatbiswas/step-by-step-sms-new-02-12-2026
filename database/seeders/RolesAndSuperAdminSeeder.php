@@ -4,11 +4,9 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use RuntimeException;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\PermissionRegistrar;
 
 class RolesAndSuperAdminSeeder extends Seeder
 {
@@ -20,33 +18,29 @@ class RolesAndSuperAdminSeeder extends Seeder
 
     public function run(): void
     {
-        // Clear cached roles and permissions before seeding.
-        app(PermissionRegistrar::class)->forgetCachedPermissions();
+        // Roles and permissions are seeded independently so they exist even
+        // when Super Admin credentials have to be generated.
+        $this->call(RolesAndPermissionsSeeder::class);
 
-        foreach (array_keys(config('permissions.permissions')) as $permissionName) {
-            Permission::firstOrCreate([
-                'name' => $permissionName,
-                'guard_name' => 'web',
-            ]);
-        }
-
-        foreach (config('permissions.protected_roles') as $roleName) {
-            Role::firstOrCreate([
-                'name' => $roleName,
-                'guard_name' => 'web',
-            ]);
-        }
-
-        // Default role grants live in config so they cannot be lost when a permission seeder is removed.
-        foreach (config('permissions.role_permissions', []) as $roleName => $permissionNames) {
-            // syncPermissions also removes grants left behind by older permission models.
-            Role::findByName($roleName, 'web')->syncPermissions($permissionNames);
-        }
-
-        $name = config('permissions.super_admin.name');
+        $name = config('permissions.super_admin.name') ?: 'Super Admin';
         $email = config('permissions.super_admin.email');
         $password = config('permissions.super_admin.password');
+        $generatedCredentials = false;
 
+        // A fresh deploy must always yield a usable account. Missing
+        // credentials produce a random temporary password instead of a
+        // shipped default; it is announced once and must be changed.
+        if (! is_string($email) || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $email = 'super-admin@example.test';
+            $generatedCredentials = true;
+        }
+
+        if (! is_string($password) || $password === '') {
+            $password = Str::password(24);
+            $generatedCredentials = true;
+        }
+
+        // Configured passwords are still validated (weak/placeholder values are rejected).
         $this->assertCredentialsAreUsable($name, $email, $password);
 
         // firstOrCreate ensures re-running the seeder never resets an existing Super Admin password.
@@ -56,6 +50,8 @@ class RolesAndSuperAdminSeeder extends Seeder
                 'name' => $name,
                 'password' => $password,
                 'is_active' => true,
+                'email_verified_at' => $generatedCredentials ? now() : null,
+                'must_change_password' => $generatedCredentials,
             ]
         );
 
@@ -69,6 +65,29 @@ class RolesAndSuperAdminSeeder extends Seeder
                 'temporary_password_expires_at' => null,
             ])->saveQuietly();
             $user->assignRole('super-admin');
+        }
+
+        if ($generatedCredentials && $user->wasRecentlyCreated) {
+            $this->announceTemporaryCredentials($email, $password);
+        }
+    }
+
+    /**
+     * Show the generated credentials once in the console and the log so a
+     * deploy that captured no console output can still recover them.
+     */
+    private function announceTemporaryCredentials(string $email, string $password): void
+    {
+        $message = 'No SUPER_ADMIN_* credentials were configured. A temporary Super Admin was created — '
+            ."email: {$email}, password: {$password}. Change it at first login.";
+
+        Log::warning($message);
+
+        if ($this->command) {
+            $this->command->warn($message);
+            $this->command->warn(
+                'After login: add a mobile number, then run php artisan sms:verify-super-admin.'
+            );
         }
     }
 

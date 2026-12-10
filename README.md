@@ -25,10 +25,17 @@ Create a MySQL database named `sms`, then set `DB_DATABASE`, `DB_USERNAME`
 and `DB_PASSWORD` in `.env`.
 
 ```bash
-php artisan migrate
-php artisan db:seed      # optional demo data; requires SUPER_ADMIN_* in .env
-npm run build            # or `npm run dev` for watch mode
+php artisan migrate:fresh --seed   # reference data + Super Admin (see below)
+npm run build                      # or `npm run dev` for watch mode
 ```
+
+Seeding is environment-aware:
+
+- **production** — only permissions, roles, default grants and the Super Admin.
+- **local/testing** — the above plus reference data (classes, shifts, sections,
+  academic years, subjects, classrooms, admission setting, notice board).
+- **local + `SEED_DEMO_DATA=true`** — additionally seeds demo students, teachers
+  and results. Never enable this in production.
 
 After deploying this update to an installation that already has student or
 admission photos, run `php artisan photos:secure-student-records` to move those
@@ -50,11 +57,16 @@ existing files out of public storage. New uploads are stored privately.
 
 ## Seed accounts
 
-The initial Super Admin is created from `SUPER_ADMIN_EMAIL` and
-`SUPER_ADMIN_PASSWORD` in `.env`; no default credentials are provided and the
-seeder refuses to run without a strong, explicitly configured password. The
-local-only demo teacher account (`teacher@example.com`) is seeded with a
-temporary password that must be changed on first login.
+`migrate:fresh --seed` always creates a Super Admin. Set `SUPER_ADMIN_EMAIL`
+and a strong `SUPER_ADMIN_PASSWORD` in `.env` to choose the credentials
+yourself (weak or placeholder values are rejected). If they are not set, the
+seeder generates a random temporary password, prints it once to the console
+and the log, and requires a password change at first login — no default
+credential is ever shipped. After login, add a mobile number and run
+`php artisan sms:verify-super-admin` once.
+
+Demo accounts are not seeded by default; set `SEED_DEMO_DATA=true` in `.env`
+before seeding in a local environment.
 
 ## Configuration notes
 

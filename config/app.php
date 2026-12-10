@@ -43,6 +43,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Seed Data
+    |--------------------------------------------------------------------------
+    |
+    | Local development only: when true, `migrate:fresh --seed` also seeds
+    | demo students, teachers and results. Never enable in production.
+    |
+    */
+
+    'seed_demo_data' => (bool) env('SEED_DEMO_DATA', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application URL
     |--------------------------------------------------------------------------
     |
