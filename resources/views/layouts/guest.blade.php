@@ -175,25 +175,17 @@
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
 
             <nav class="hidden items-center gap-6 lg:flex xl:gap-8" aria-label="{{ __('Main') }}">
-                {{-- Home (active) --}}
-                <a href="{{ url('/') }}" @class([
-                    'relative py-4 text-sm',
-                    'font-semibold text-emerald-950 dark:text-white' => request()->is('/'),
-                    'font-medium transition hover:text-amber-600 dark:hover:text-amber-400' => !request()->is(
-                        '/'),
-                ])>
+                {{-- Home --}}
+                <a href="{{ url('/') }}" class="public-nav-link"
+                    @if (request()->is('/')) aria-current="page" @endif>
                     {{ __('Home') }}
-                    @if (request()->is('/'))
-                        <span class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-amber-500"></span>
-                    @endif
                 </a>
 
                 {{-- About us --}}
                 <div class="group relative">
-                    <a href="#"
-                        class="inline-flex items-center gap-1 py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">
+                    <a href="#" class="public-nav-link">
                         {{ __('About us') }}
-                        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180"
+                        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m6 9 6 6 6-6" />
@@ -212,10 +204,9 @@
 
                 {{-- Academics --}}
                 <div class="group relative">
-                    <a href="#"
-                        class="inline-flex items-center gap-1 py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">
+                    <a href="#" class="public-nav-link">
                         {{ __('Academics') }}
-                        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180"
+                        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180 group-focus-within:rotate-180"
                             viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m6 9 6 6 6-6" />
@@ -232,16 +223,12 @@
                     </div>
                 </div>
 
-                <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Admission') }}</a>
-                <a href="{{ route('notices.index') }}"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Notices') }}</a>
-                <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Gallery') }}</a>
-                <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Events') }}</a>
-                <a href="#"
-                    class="py-4 text-sm font-medium transition hover:text-amber-600 dark:hover:text-amber-400">{{ __('Contact') }}</a>
+                <a href="#" class="public-nav-link">{{ __('Admission') }}</a>
+                <a href="{{ route('notices.index') }}" class="public-nav-link"
+                    @if (request()->routeIs('notices.*')) aria-current="page" @endif>{{ __('Notices') }}</a>
+                <a href="#" class="public-nav-link">{{ __('Gallery') }}</a>
+                <a href="#" class="public-nav-link">{{ __('Events') }}</a>
+                <a href="#" class="public-nav-link">{{ __('Contact') }}</a>
             </nav>
 
             <div class="hidden items-center gap-5 lg:flex">
@@ -281,26 +268,24 @@
         <div id="mobileNav"
             class="hidden border-t border-stone-200 bg-white px-4 py-3 lg:hidden dark:border-white/10 dark:bg-emerald-950">
             <nav class="grid gap-1 text-sm" aria-label="{{ __('Mobile') }}">
-                <a href="{{ url('/') }}" @class([
-                    'rounded-lg px-3 py-2',
-                    'bg-amber-500/10 font-semibold text-amber-600 dark:text-amber-400' => request()->is(
-                        '/'),
-                    'transition hover:bg-stone-50 dark:hover:bg-white/5' => !request()->is('/'),
-                ])>{{ __('Home') }}</a>
+                <a href="{{ url('/') }}"
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5 @if (request()->is('/')) bg-amber-500/10 text-amber-600 dark:text-amber-400 @endif"
+                    @if (request()->is('/')) aria-current="page" @endif>{{ __('Home') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('About us') }}</a>
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('About us') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Academics') }}</a>
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Academics') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Admission') }}</a>
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Admission') }}</a>
                 <a href="{{ route('notices.index') }}"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Notices') }}</a>
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5 @if (request()->routeIs('notices.*')) bg-amber-500/10 text-amber-600 dark:text-amber-400 @endif"
+                    @if (request()->routeIs('notices.*')) aria-current="page" @endif>{{ __('Notices') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Gallery') }}</a>
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Gallery') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Events') }}</a>
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Events') }}</a>
                 <a href="#"
-                    class="rounded-lg px-3 py-2 transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Contact') }}</a>
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Contact') }}</a>
             </nav>
             <div class="mt-3 grid grid-cols-2 gap-2 border-t border-stone-200 pt-3 dark:border-white/10">
                 <a href="#"
