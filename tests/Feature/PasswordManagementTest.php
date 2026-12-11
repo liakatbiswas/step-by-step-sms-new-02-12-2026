@@ -83,6 +83,28 @@ class PasswordManagementTest extends TestCase
         ])->assertSessionHasErrors('email', null, 'updateProfileInformation');
     }
 
+    public function test_password_can_be_confirmed_without_a_login_column(): void
+    {
+        $user = User::factory()->create(['password' => 'CurrentPassword123!']);
+
+        $this->actingAs($user)
+            ->post('/user/confirm-password', ['password' => 'CurrentPassword123!'])
+            ->assertRedirect();
+
+        $this->assertNotNull(session('auth.password_confirmed_at'));
+    }
+
+    public function test_wrong_password_is_not_confirmed(): void
+    {
+        $user = User::factory()->create(['password' => 'CurrentPassword123!']);
+
+        $this->actingAs($user)
+            ->post('/user/confirm-password', ['password' => 'WrongPassword123!'])
+            ->assertSessionHasErrors('password');
+
+        $this->assertNull(session('auth.password_confirmed_at'));
+    }
+
     public function test_password_update_requires_authentication(): void
     {
         $this->put('/user/password', [

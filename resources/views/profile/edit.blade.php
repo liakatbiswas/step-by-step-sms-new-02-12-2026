@@ -157,7 +157,7 @@
     </div>
 
     {{-- Two-factor authentication --}}
-    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+    <div class="mx-auto mt-8 max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-start justify-between gap-4">
             <div>
                 <h2 class="text-base font-semibold text-slate-900 dark:text-white">{{ __('Two-Factor Authentication') }}</h2>
@@ -173,8 +173,11 @@
         @if ($user->two_factor_secret && ! $user->two_factor_confirmed_at)
             <div class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div class="flex flex-col items-center gap-2">
-                    <img src="{{ route('two-factor.qr-code') }}" alt="{{ __('Authenticator QR code') }}"
-                         class="size-44 rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700">
+                    {{-- Fortify's two-factor.qr-code route returns JSON, not an image; render its SVG inline. --}}
+                    <div class="size-44 overflow-hidden rounded-lg border border-slate-200 bg-white p-2 dark:border-slate-700 [&>svg]:size-full"
+                         role="img" aria-label="{{ __('Authenticator QR code') }}">
+                        {!! $user->twoFactorQrCodeSvg() !!}
+                    </div>
                     <span class="text-xs text-slate-500 dark:text-slate-400">{{ __('Scan with your authenticator app') }}</span>
                 </div>
                 <form method="POST" action="{{ route('two-factor.confirm') }}" class="space-y-3">
@@ -190,19 +193,36 @@
                         @enderror
                     </div>
                     <button type="submit"
-                            class="rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-900">
+                            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
                         {{ __('Enable Two-Factor Authentication') }}
                     </button>
                 </form>
             </div>
         @elseif (! $user->two_factor_secret)
-            <form method="POST" action="{{ route('two-factor.enable') }}" class="mt-5">
-                @csrf
-                <button type="submit"
-                        class="rounded-lg border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-800 hover:bg-emerald-50 dark:border-emerald-500 dark:text-emerald-300 dark:hover:bg-emerald-500/10">
-                    {{ __('Enable Two-Factor Authentication') }}
-                </button>
-            </form>
+            <div class="mt-5 flex flex-col gap-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-800/40">
+                <div class="flex items-start gap-3">
+                    <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="text-sm font-medium text-slate-800 dark:text-slate-100">{{ __('Secure your account with 2FA') }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                            {{ __('Use an authenticator app to scan the QR code and confirm a 6-digit code.') }}
+                        </p>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('two-factor.enable') }}" class="shrink-0">
+                    @csrf
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                        {{ __('Enable Two-Factor Authentication') }}
+                    </button>
+                </form>
+            </div>
         @endif
 
         @if ($user->two_factor_confirmed_at)

@@ -50,6 +50,19 @@ class TwoFactorAuthenticationTest extends TestCase
         ])->assertRedirect(route('two-factor.login'));
     }
 
+    public function test_qr_code_is_rendered_inline_during_two_factor_setup(): void
+    {
+        $user = $this->verifiedUser(['must_change_password' => false], '01788888888');
+        $user->forceFill(['two_factor_secret' => encrypt('JBSWY3DPEHPK3PXP')])->saveQuietly();
+
+        $this->actingAs($user)
+            ->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('aria-label="Authenticator QR code"', false)
+            ->assertSee('<svg', false)
+            ->assertDontSee('src="'.route('two-factor.qr-code').'"', false);
+    }
+
     public function test_super_admin_enforcement_is_opt_in_and_allows_profile_setup(): void
     {
         config()->set('security.require_two_factor_for_super_admin', true);

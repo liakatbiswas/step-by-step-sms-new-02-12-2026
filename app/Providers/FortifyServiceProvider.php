@@ -9,6 +9,7 @@ use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Fortify;
@@ -42,6 +43,13 @@ class FortifyServiceProvider extends ServiceProvider
 
         // 3. Unified email / verified-mobile login with per-identifier throttling.
         Fortify::authenticateUsing(app(AuthenticateUser::class));
+
+        // Fortify's default password confirmation validates via Fortify::username()
+        // ('login'), which is not a real users column in this app. Check the
+        // authenticated user's password directly instead.
+        Fortify::confirmPasswordsUsing(function ($user, ?string $password): bool {
+            return is_string($password) && Hash::check($password, $user->getAuthPassword());
+        });
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = AuthenticateUser::normalizeIdentifier($request->input('login')).'|'.$request->ip();
