@@ -73,7 +73,7 @@ return [
         'audit-logs.view' => 'View central audit activity logs',
         'teaching-assignments.manage' => 'Manage class teachers and teaching assignments',
         'teacher.view-assigned' => 'View own assigned classrooms, students and results',
-        'site-content.manage' => 'Manage public site content (notices)',
+        'site-content.manage' => 'Manage public site content (notices and contacts)',
     ],
 
     // Default role grants, centralized so the refactor cannot silently drop them.

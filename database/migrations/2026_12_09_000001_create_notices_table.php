@@ -16,6 +16,7 @@ return new class extends Migration
             $table->text('body_bn')->nullable();
             $table->string('category_en')->nullable();
             $table->string('category_bn')->nullable();
+            $table->string('pdf_path')->nullable();
             $table->date('published_date');
             $table->boolean('is_published')->default(true);
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();

@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdmissionSettingController;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\ClassroomController;
 use App\Http\Controllers\Admin\ClassTeacherController;
+use App\Http\Controllers\Admin\ContactController;
 use App\Http\Controllers\Admin\ContactVerificationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExamController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\MarksheetController;
 use App\Http\Controllers\Portal\PublishedResultController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicAdmissionController;
+use App\Http\Controllers\PublicContactController;
 use App\Http\Controllers\PublicNoticeController;
 use App\Http\Controllers\PublicNoticePdfController;
 use App\Http\Controllers\PublicSelectedListController;
@@ -81,6 +83,9 @@ Route::get('/admission/selected-list/pdf', [PublicSelectedListController::class,
 Route::get('/notices', PublicNoticeController::class)->name('notices.index');
 Route::get('/notices/{notice}/pdf', PublicNoticePdfController::class)->name('notices.pdf');
 
+// Public contact page — entries are managed from the admin panel.
+Route::get('/contacts', PublicContactController::class)->name('contacts.index');
+
 /** Authenticated Routes */
 Route::middleware(['auth'])->group(function () {
 
@@ -104,6 +109,11 @@ Route::middleware(['auth'])->group(function () {
             Route::resource('notices', NoticeController::class)->except(['show']);
             Route::patch('notices/{notice}/toggle', [NoticeController::class, 'toggle'])
                 ->name('notices.toggle');
+
+            Route::get('contact/edit', [ContactController::class, 'edit'])
+                ->name('contact.edit');
+            Route::put('contact', [ContactController::class, 'update'])
+                ->name('contact.update');
         });
 
         // Office Student Reports (Print & UTF-8 BOM CSV Export)

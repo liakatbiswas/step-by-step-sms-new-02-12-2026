@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         if (! app()->isProduction()) {
             $this->call([
                 NoticeSeeder::class,
+                ContactSeeder::class,
                 SubjectCatalogSeeder::class,
                 AdmissionSettingSeeder::class,
                 SchoolClassSeeder::class,

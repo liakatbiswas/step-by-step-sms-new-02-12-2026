@@ -52,7 +52,7 @@
                     class="transition hover:text-white">{{ __('Online admission') }}</a>
                 <a href="{{ route('admission.selected-list') }}"
                     class="font-semibold text-amber-400 transition hover:text-amber-300">{{ __('Selected List') }}</a>
-                <a href="#" class="transition hover:text-white">{{ __('Contact') }}</a>
+                <a href="{{ route('contacts.index') }}" class="transition hover:text-white">{{ __('Contact') }}</a>
                 <span class="hidden h-3 w-px bg-white/20 sm:block"></span>
 
                 @auth
@@ -228,7 +228,8 @@
                     @if (request()->routeIs('notices.*')) aria-current="page" @endif>{{ __('Notices') }}</a>
                 <a href="#" class="public-nav-link">{{ __('Gallery') }}</a>
                 <a href="#" class="public-nav-link">{{ __('Events') }}</a>
-                <a href="#" class="public-nav-link">{{ __('Contact') }}</a>
+                <a href="{{ route('contacts.index') }}" class="public-nav-link"
+                    @if (request()->routeIs('contacts.*')) aria-current="page" @endif>{{ __('Contact') }}</a>
             </nav>
 
             <div class="hidden items-center gap-5 lg:flex">
@@ -284,8 +285,9 @@
                     class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Gallery') }}</a>
                 <a href="#"
                     class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Events') }}</a>
-                <a href="#"
-                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5">{{ __('Contact') }}</a>
+                <a href="{{ route('contacts.index') }}"
+                    class="rounded-lg px-3 py-2 font-medium transition hover:bg-stone-50 dark:hover:bg-white/5 @if (request()->routeIs('contacts.*')) bg-amber-500/10 text-amber-600 dark:text-amber-400 @endif"
+                    @if (request()->routeIs('contacts.*')) aria-current="page" @endif>{{ __('Contact') }}</a>
             </nav>
             <div class="mt-3 grid grid-cols-2 gap-2 border-t border-stone-200 pt-3 dark:border-white/10">
                 <a href="#"
@@ -362,7 +364,7 @@
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Results') }}</a></li>
                         <li><a href="#" class="transition hover:text-amber-400">{{ __('Admission guide') }}</a>
                         </li>
-                        <li><a href="#" class="transition hover:text-amber-400">{{ __('Contact') }}</a></li>
+                        <li><a href="{{ route('contacts.index') }}" class="transition hover:text-amber-400">{{ __('Contact') }}</a></li>
                     </ul>
                 </div>
 

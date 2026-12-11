@@ -79,6 +79,7 @@ class SecurityHeaders
             "base-uri 'self'",
             "form-action 'self'",
             "frame-ancestors 'self'",
+            "frame-src 'self' https://www.google.com https://maps.google.com https://www.openstreetmap.org",
             "object-src 'none'",
             'img-src '.implode(' ', $imageSources),
             'font-src '.implode(' ', $fontSources),

@@ -53,6 +53,8 @@ existing files out of public storage. New uploads are stored privately.
 | `GET /` | Public landing page |
 | `GET /login` | Fortify authentication |
 | `GET /register` | Public admission application (not user registration) |
+| `GET /notices` | Public notice board |
+| `GET /contacts` | Public contact page |
 | `GET /dashboard` | Admin dashboard (requires login) |
 
 ## Seed accounts
