@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $application->application_number }} — {{ __('Admission Application Receipt') }}</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}">
+    <link rel="icon" href="{{ $site->faviconUrl() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased print:bg-white">
@@ -36,11 +36,11 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 print:rounded-none print:border-0 print:p-4 print:shadow-none">
             <div class="flex flex-col items-start justify-between gap-4 border-b border-slate-200 pb-6 sm:flex-row sm:items-center">
                 <div class="flex items-center gap-4">
-                    @if (file_exists(public_path('logo.jpg')))
-                        <img src="{{ asset('logo.jpg') }}" alt="NGHS Logo" class="h-16 w-16 rounded-xl border border-slate-200 object-cover">
+                    @if ($site->logo_path || file_exists(public_path('logo.jpg')))
+                        <img src="{{ $site->logoUrl() }}" alt="{{ __('School Logo') }}" class="h-16 w-16 rounded-xl border border-slate-200 object-cover">
                     @endif
                     <div>
-                        <h1 class="text-xl font-bold text-slate-900">{{ __('Nasirabad Girls\' High School') }}</h1>
+                        <h1 class="text-xl font-bold text-slate-900">{{ $site->localizedSchoolName() }}</h1>
                         <p class="text-sm font-medium text-slate-600">{{ __('Admission Application Form') }}</p>
                         <p class="mt-1 text-xs text-slate-500">
                             {{ __('Submitted At') }}: {{ $application->submitted_at->timezone('Asia/Dhaka')->format('d M Y, h:i A') }} (BST)

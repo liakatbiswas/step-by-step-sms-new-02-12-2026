@@ -74,6 +74,7 @@ return [
         'teaching-assignments.manage' => 'Manage class teachers and teaching assignments',
         'teacher.view-assigned' => 'View own assigned classrooms, students and results',
         'site-content.manage' => 'Manage public site content (notices and contacts)',
+        'site-settings.manage' => 'Manage general site settings (Super Admin only)',
     ],
 
     // Default role grants, centralized so the refactor cannot silently drop them.
@@ -148,5 +149,6 @@ return [
         'teaching-assignments' => 'Teaching Assignments',
         'teacher' => 'Teacher Portal',
         'site-content' => 'Site Content',
+        'site-settings' => 'Site Settings',
     ],
 ];

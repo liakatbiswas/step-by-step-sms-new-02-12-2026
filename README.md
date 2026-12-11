@@ -26,6 +26,7 @@ and `DB_PASSWORD` in `.env`.
 
 ```bash
 php artisan migrate:fresh --seed   # reference data + Super Admin (see below)
+php artisan storage:link           # for uploaded site logo/favicon
 npm run build                      # or `npm run dev` for watch mode
 ```
 
@@ -56,6 +57,7 @@ existing files out of public storage. New uploads are stored privately.
 | `GET /notices` | Public notice board |
 | `GET /contacts` | Public contact page |
 | `GET /dashboard` | Admin dashboard (requires login) |
+| `GET /admin/settings/site` | General site settings (Super Admin only) |
 
 ## Seed accounts
 
@@ -110,7 +112,7 @@ roles cannot use them even if a permission is granted through role management:
 
 - `guardians.assign-role`
 - `results.approve`, `results.publish`, `results.correct-published`
-- `users.create`, `users.edit`, `users.delete`, `roles.manage`, `admission.manage`
+- `users.create`, `users.edit`, `users.delete`, `roles.manage`, `admission.manage`, `site-settings.manage`
 
 Office roles receive the smaller abilities instead: `guardians.verify`,
 `guardians.create-account`, `guardians.link`, `guardians.unlink`,

@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             $this->call([
                 NoticeSeeder::class,
                 ContactSeeder::class,
+                SiteSettingSeeder::class,
                 SubjectCatalogSeeder::class,
                 AdmissionSettingSeeder::class,
                 SchoolClassSeeder::class,

@@ -3,11 +3,11 @@
     :class="{ '-translate-x-full': !sidebarOpen }" @click="onSidebarClick($event)" aria-label="{{ __('Sidebar') }}">
     <div class="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4 dark:border-slate-800">
         <a href="{{ route('dashboard') }}" class="brand flex items-center gap-2.5 overflow-hidden">
-            <img src="{{ asset('logo.jpg') }}" alt="{{ __(config('app.name')) }}"
+            <img src="{{ $site->logoUrl() }}" alt="{{ $site->localizedSchoolName() }}"
                 class="h-9 w-auto shrink-0 rounded-[10px]">
             <span
                 class="sidebar-label brand-text line-clamp-2 text-sm leading-tight font-bold tracking-tight text-slate-800 dark:text-white"
-                title="{{ __(config('app.name')) }}">{{ __(config('app.name')) }}</span>
+                title="{{ $site->localizedSchoolName() }}">{{ $site->localizedSchoolName() }}</span>
         </a>
         <button id="sidebar-close" type="button"
             class="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
@@ -486,7 +486,7 @@
         <button id="site-settings-toggle" type="button" data-submenu-toggle
             :aria-expanded="openSubmenu === 'site-settings'" @click="toggleSubmenu('site-settings')"
             aria-controls="site-settings-submenu"
-            class="nav-link flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium {{ request()->routeIs('admin.users.*', 'admin.contact-verifications.*', 'admin.roles.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white' }}">
+            class="nav-link flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium {{ request()->routeIs('admin.users.*', 'admin.contact-verifications.*', 'admin.roles.*', 'admin.settings.site.*') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300' : 'text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white' }}">
             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="12" r="3" />
@@ -533,6 +533,18 @@
                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                     </svg>
                     <span class="sidebar-label">{{ __('Roles') }}</span>
+                </a>
+            @endcan
+
+            @can('site-settings.manage')
+                <a href="{{ route('admin.settings.site.edit') }}" @if (request()->routeIs('admin.settings.site.*')) aria-current="page" @endif
+                   class="nav-link flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm {{ request()->routeIs('admin.settings.site.*') ? 'bg-indigo-50 font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400' : 'font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-white' }}">
+                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                    <span class="sidebar-label">{{ __('General Settings') }}</span>
                 </a>
             @endcan
 

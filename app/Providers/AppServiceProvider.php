@@ -2,11 +2,16 @@
 
 namespace App\Providers;
 
+use App\Models\Contact;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Services\AuditEventRegistrar;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -22,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
         'results.approve',
         'results.publish',
         'results.correct-published',
+        'site-settings.manage',
     ];
 
     /**
@@ -46,6 +52,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         AuditEventRegistrar::register();
+
+        // Public layout values come from one cached settings row, not hardcoded markup.
+        View::composer(['layouts.guest', 'layouts.app', 'public.admission.receipt'], function ($view): void {
+            // The database cache is configured with serializable_classes=false,
+            // so only plain arrays may be cached — never a model instance.
+            $siteData = Cache::rememberForever('site-settings', fn (): array => SiteSetting::current()->toArray());
+
+            $view->with([
+                'site' => new SiteSetting($siteData),
+                'siteContact' => Schema::hasTable('contacts') ? Contact::query()->first() : null,
+            ]);
+        });
 
         // Grant Super Admin full access to all abilities by default.
         Gate::before(function (User $user, string $ability): ?bool {

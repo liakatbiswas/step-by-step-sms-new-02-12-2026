@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SchoolClassController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\ShiftController;
+use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\StudentAcademicActionController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\StudentGuardianController;
@@ -406,6 +407,15 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/', 'edit')->name('edit');
             Route::post('/toggle', 'toggle')->name('toggle');
             Route::post('/deadline', 'updateDeadline')->name('deadline');
+        });
+
+    Route::prefix('admin/settings/site')
+        ->name('admin.settings.site.')
+        ->middleware('can:site-settings.manage')
+        ->controller(SiteSettingController::class)
+        ->group(function () {
+            Route::get('/', 'edit')->name('edit');
+            Route::put('/', 'update')->name('update');
         });
 
     // Step 21: Daily Attendance & Permission-Controlled Corrections
