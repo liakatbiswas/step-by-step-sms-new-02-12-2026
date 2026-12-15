@@ -27,76 +27,12 @@
     @endphp
 
     <div class="space-y-6"
-         x-data="{
+         x-data="examSubjects({
              rows: @js($initialRows),
              subjectCodes: @js($subjectCodes),
              isClassTest: @js($exam->exam_type === \App\Enums\ExamType::ClassTest),
-             hasGroup: @js((bool) $exam->schoolClass->has_group),
-             rowTotalFull(id) {
-                 const r = this.rows[id];
-                 if (!r) return 0;
-                 const sum = (parseFloat(r.written_full_marks) || 0)
-                     + (parseFloat(r.mcq_full_marks) || 0)
-                     + (parseFloat(r.practical_full_marks) || 0);
-                 return Math.round(sum * 100) / 100;
-             },
-             applyPreset(id, preset) {
-                 const r = this.rows[id];
-                 if (!r || !preset) return;
-                 r.enabled = true;
-                 if (preset === 'w70_m30') {
-                     r.written_full_marks = 70; r.written_pass_marks = 23;
-                     r.mcq_full_marks = 30; r.mcq_pass_marks = 10;
-                     r.practical_full_marks = 0; r.practical_pass_marks = 0;
-                     r.total_pass_marks = 33; r.require_component_pass = this.hasGroup;
-                 } else if (preset === 'w50_m25_p25') {
-                     r.written_full_marks = 50; r.written_pass_marks = 17;
-                     r.mcq_full_marks = 25; r.mcq_pass_marks = 8;
-                     r.practical_full_marks = 25; r.practical_pass_marks = 8;
-                     r.total_pass_marks = 33; r.require_component_pass = this.hasGroup;
-                 } else if (preset === 'w100') {
-                     r.written_full_marks = 100; r.written_pass_marks = 33;
-                     r.mcq_full_marks = 0; r.mcq_pass_marks = 0;
-                     r.practical_full_marks = 0; r.practical_pass_marks = 0;
-                     r.total_pass_marks = 33; r.require_component_pass = false;
-                 } else if (preset === 'm25_p25') {
-                     r.written_full_marks = 0; r.written_pass_marks = 0;
-                     r.mcq_full_marks = 25; r.mcq_pass_marks = 8;
-                     r.practical_full_marks = 25; r.practical_pass_marks = 8;
-                     r.total_pass_marks = 17; r.require_component_pass = this.hasGroup;
-                 } else if (preset === 'ct20') {
-                     r.written_full_marks = 20; r.written_pass_marks = 7;
-                     r.mcq_full_marks = 0; r.mcq_pass_marks = 0;
-                     r.practical_full_marks = 0; r.practical_pass_marks = 0;
-                     r.total_pass_marks = 7; r.require_component_pass = false;
-                 }
-             },
-             applySmartDefaults() {
-                 const practicalCodes = ['136', '137', '138', '126', '134', '151'];
-                 const writtenOnlyCodes = ['102', '107', '108'];
-                 Object.keys(this.rows).forEach(id => {
-                     if (this.isClassTest) {
-                         this.applyPreset(id, 'ct20');
-                         return;
-                     }
-                     const code = this.subjectCodes[id] || '';
-                     if (code === '154') {
-                         this.applyPreset(id, 'm25_p25');
-                     } else if (practicalCodes.includes(code)) {
-                         this.applyPreset(id, 'w50_m25_p25');
-                     } else if (writtenOnlyCodes.includes(code)) {
-                         this.applyPreset(id, 'w100');
-                     } else {
-                         this.applyPreset(id, 'w70_m30');
-                     }
-                 });
-             },
-             toggleAll(state) {
-                 Object.keys(this.rows).forEach(id => {
-                     this.rows[id].enabled = state;
-                 });
-             }
-         }">
+             hasGroup: @js((bool) $exam->schoolClass->has_group)
+         })">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ $exam->displayName() }}</h1>
@@ -217,7 +153,7 @@
                                         </div>
                                     </td>
                                     <td class="px-3 py-3">
-                                        <select @change="applyPreset({{ $as->id }}, $event.target.value); $event.target.value = ''"
+                                        <select @change="applyPresetFromSelect({{ $as->id }}, $event.target)"
                                                 class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
                                             <option value="">{{ __('Apply...') }}</option>
                                             <option value="w70_m30">70+30 (100)</option>

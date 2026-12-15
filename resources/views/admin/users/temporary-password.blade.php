@@ -23,7 +23,7 @@
                 </div>
             </dl>
 
-            <div class="mt-4" x-data="{ copied: false }">
+            <div class="mt-4" x-data="temporaryPassword({ password: @js($temporaryPassword) })">
                 <label
                     class="mb-1 block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     {{ __('Temporary Password') }}
@@ -32,7 +32,7 @@
                     <code
                         class="flex-1 select-all rounded-lg border border-slate-200 bg-slate-100 px-3 py-2.5 font-mono text-base font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-white">{{ $temporaryPassword }}</code>
                     <button type="button"
-                        @click="navigator.clipboard?.writeText(@js($temporaryPassword)); copied = true; setTimeout(() => copied = false, 2000)"
+                        @click="copy()"
                         class="cursor-pointer rounded-lg bg-indigo-600 px-3.5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700">
                         <span x-show="!copied">{{ __('Copy') }}</span>
                         <span x-show="copied" x-cloak>{{ __('Copied') }}</span>

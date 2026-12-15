@@ -20,34 +20,12 @@
     @endphp
 
     <div class="space-y-6"
-         x-data="{
+         x-data="marksEntry({
              rows: @js($initialRows),
              hasWritten: @js($hasWritten),
              hasMcq: @js($hasMcq),
-             hasPractical: @js($hasPractical),
-             onMarkInput(id) {
-                 if (this.rows[id] && this.rows[id].entry_state !== 'scored') {
-                     this.rows[id].entry_state = 'scored';
-                 }
-             },
-             setState(id, state) {
-                 if (!this.rows[id]) return;
-                 this.rows[id].entry_state = state;
-                 if (state !== 'scored') {
-                     this.rows[id].written_marks = '';
-                     this.rows[id].mcq_marks = '';
-                     this.rows[id].practical_marks = '';
-                 }
-             },
-             rowTotal(id) {
-                 const r = this.rows[id];
-                 if (!r || r.entry_state !== 'scored') return '—';
-                 const sum = (this.hasWritten ? (parseFloat(r.written_marks) || 0) : 0)
-                     + (this.hasMcq ? (parseFloat(r.mcq_marks) || 0) : 0)
-                     + (this.hasPractical ? (parseFloat(r.practical_marks) || 0) : 0);
-                 return Math.round(sum * 100) / 100;
-             }
-         }">
+             hasPractical: @js($hasPractical)
+         })">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 dark:text-white">

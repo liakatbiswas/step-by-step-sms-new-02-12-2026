@@ -25,12 +25,12 @@
     <h2 class="text-sm font-semibold text-slate-800 dark:text-white">{{ __('Permissions') }}</h2>
 
     @foreach ($permissionGroups as $groupKey => $group)
-        <fieldset class="rounded-xl border border-slate-200 p-4 dark:border-slate-800" x-data>
+        <fieldset class="rounded-xl border border-slate-200 p-4 dark:border-slate-800" x-data="permissionsGroup">
             <div class="mb-3 flex items-center justify-between">
                 <legend class="text-sm font-medium text-slate-800 dark:text-white">{{ __($group['label']) }}</legend>
                 <label class="flex cursor-pointer items-center gap-1.5 text-xs text-indigo-600 dark:text-indigo-400">
                     <input type="checkbox" class="size-3.5 accent-indigo-600"
-                        @change="$el.closest('fieldset').querySelectorAll('input[name=\'permissions[]\']').forEach(cb => cb.checked = $el.checked)">
+                        @change="toggleAll($el)">
                     {{ __('Select all') }}
                 </label>
             </div>

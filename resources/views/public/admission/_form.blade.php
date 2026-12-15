@@ -6,21 +6,13 @@
             @endif
 
             <form method="POST" action="{{ route('admission.store') }}" enctype="multipart/form-data"
-                x-data="{
+                x-data="admissionForm({
                     selectedClassId: @js(old('school_class_id', '')),
                     groupEnabledClassIds: @js($groupEnabledClassIds),
                     sameAddress: @js((bool) old('same_as_present_address', false)),
                     presentAddress: @js(old('present_address', '')),
-                    permanentAddress: @js(old('permanent_address', '')),
-                    get requiresGroup() {
-                        return this.groupEnabledClassIds.includes(Number(this.selectedClassId));
-                    },
-                    syncAddress() {
-                        if (this.sameAddress) {
-                            this.permanentAddress = this.presentAddress;
-                        }
-                    }
-                }" class="space-y-6">
+                    permanentAddress: @js(old('permanent_address', ''))
+                })" class="space-y-6">
                 @csrf
 
                 {{-- Section 1: Academic Preference --}}

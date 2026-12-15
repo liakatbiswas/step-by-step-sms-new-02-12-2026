@@ -17,25 +17,7 @@
     @endphp
 
     <div class="mx-auto max-w-3xl space-y-6"
-         x-data="{
-             examRows: @js($initialExams),
-             totalWeight() {
-                 let sum = 0;
-                 Object.values(this.examRows).forEach(r => {
-                     if (r.enabled) sum += (parseFloat(r.weight_percent) || 0);
-                 });
-                 return Math.round(sum * 100) / 100;
-             },
-             onToggleExam(id) {
-                 const enabledIds = Object.keys(this.examRows).filter(k => this.examRows[k].enabled);
-                 if (enabledIds.length === 1 && this.examRows[id].enabled && !this.examRows[id].weight_percent) {
-                     this.examRows[id].weight_percent = 100;
-                 }
-                 if (!this.examRows[id].enabled) {
-                     this.examRows[id].weight_percent = '';
-                 }
-             }
-         }">
+         x-data="resultSchemeForm({ examRows: @js($initialExams) })">
         <div class="flex items-center justify-between">
             <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
                 {{ $resultScheme ? __('Edit Result Scheme') : __('Create Result Scheme') }}

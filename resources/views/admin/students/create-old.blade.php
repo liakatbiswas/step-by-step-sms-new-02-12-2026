@@ -86,7 +86,7 @@
             method="POST"
             action="{{ route('admin.students.old.store') }}"
             enctype="multipart/form-data"
-            x-data="{
+            x-data="studentCreateOld({
                 admissionYear: @js(old('admission_year', '')),
                 admissionClassId: @js(old('admission_school_class_id', '')),
                 admissionSerial: @js(old('admission_serial', '')),
@@ -96,25 +96,8 @@
                 overrideCapacity: @js((bool) old('override_capacity', false)),
                 sameAddress: @js((bool) old('same_as_present_address', false)),
                 presentAddress: @js(old('present_address', '')),
-                permanentAddress: @js(old('permanent_address', '')),
-                get previewStudentId() {
-                    const y = String(this.admissionYear || '').trim();
-                    const code = this.classCodes[this.admissionClassId] || '';
-                    const s = Number(this.admissionSerial);
-                    if (!/^\d{4}$/.test(y) || !code || !Number.isInteger(s) || s < 1 || s > 99999) {
-                        return 'NGHSYYYYGGSSSSS';
-                    }
-                    return 'NGHS' + y + code + String(s).padStart(5, '0');
-                },
-                get selectedClassroom() {
-                    return this.classroomMeta[this.classroomId] || { used: 0, capacity: 0, full: false, has_group: false };
-                },
-                syncAddress() {
-                    if (this.sameAddress) {
-                        this.permanentAddress = this.presentAddress;
-                    }
-                }
-            }"
+                permanentAddress: @js(old('permanent_address', ''))
+            })"
             class="space-y-6"
         >
             @csrf

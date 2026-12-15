@@ -63,14 +63,11 @@
             <form
                 method="POST"
                 action="{{ route('admin.admissions.confirm.store', $application) }}"
-                x-data="{
+                x-data="admissionConfirm({
                     classroomId: @js(old('classroom_id', $classrooms->first()?->id)),
                     meta: @js($classroomMeta),
-                    overrideCapacity: @js((bool) old('override_capacity', false)),
-                    get selectedMeta() {
-                        return this.meta[this.classroomId] || { used: 0, capacity: 0, full: false };
-                    }
-                }"
+                    overrideCapacity: @js((bool) old('override_capacity', false))
+                })"
                 class="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
             >
                 @csrf

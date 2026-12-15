@@ -18,21 +18,13 @@
             method="POST"
             action="{{ route('admin.admissions.update', $application) }}"
             enctype="multipart/form-data"
-            x-data="{
+            x-data="admissionForm({
                 selectedClassId: @js(old('school_class_id', $application->school_class_id)),
                 groupEnabledClassIds: @js($groupEnabledClassIds),
                 sameAddress: @js((bool) old('same_as_present_address', $application->present_address === $application->permanent_address && $application->permanent_address !== null)),
                 presentAddress: @js(old('present_address', $application->present_address)),
-                permanentAddress: @js(old('permanent_address', $application->permanent_address ?? '')),
-                get requiresGroup() {
-                    return this.groupEnabledClassIds.includes(Number(this.selectedClassId));
-                },
-                syncAddress() {
-                    if (this.sameAddress) {
-                        this.permanentAddress = this.presentAddress;
-                    }
-                }
-            }"
+                permanentAddress: @js(old('permanent_address', $application->permanent_address ?? ''))
+            })"
             class="space-y-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
         >
             @csrf

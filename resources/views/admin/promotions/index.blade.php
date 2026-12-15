@@ -263,23 +263,13 @@
                                         <form
                                             method="POST"
                                             action="{{ route('admin.promotions.store', $enrollment) }}"
-                                            x-data="{
+                                            x-data="promotionDecision({
                                                 decision: @js($defaultDecision),
                                                 promoteOptions: @js($promoteOptions),
                                                 retainOptions: @js($retainOptions),
                                                 promoteNeedsGroup: @js($promoteNeedsGroup),
-                                                retainNeedsGroup: @js($retainNeedsGroup),
-                                                get currentOptions() {
-                                                    return this.decision === 'retained' ? this.retainOptions : this.promoteOptions;
-                                                },
-                                                get needsEnrollment() {
-                                                    return this.decision !== 'completed';
-                                                },
-                                                get needsGroup() {
-                                                    if (!this.needsEnrollment) return false;
-                                                    return this.decision === 'retained' ? this.retainNeedsGroup : this.promoteNeedsGroup;
-                                                }
-                                            }"
+                                                retainNeedsGroup: @js($retainNeedsGroup)
+                                            })"
                                             class="space-y-4"
                                         >
                                             @csrf

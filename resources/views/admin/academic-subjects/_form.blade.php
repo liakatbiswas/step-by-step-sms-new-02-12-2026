@@ -4,13 +4,10 @@
     $initialClassId = (string) old('school_class_id', $academicSubject?->school_class_id ?? ($defaultClassId ?? ''));
 @endphp
 
-<div x-data="{
+<div x-data="groupClassForm({
     classMap: @js($classHasGroupMap),
-    selectedClassId: @js($initialClassId),
-    get hasGroup() {
-        return Boolean(this.classMap[this.selectedClassId]);
-    }
-}">
+    selectedClassId: @js($initialClassId)
+})">
     <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
             <label class="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300">

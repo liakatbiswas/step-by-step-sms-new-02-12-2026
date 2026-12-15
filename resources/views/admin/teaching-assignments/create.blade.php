@@ -22,16 +22,11 @@
         </form>
 
         <form method="POST" action="{{ route('admin.teaching-assignments.store') }}"
-              x-data="{
+              x-data="teachingAssignmentCreate({
                   classroomClassMap: @js($classroomClassMap),
                   subjectsByClass: @js($subjectsByClass),
-                  selectedClassroomId: @js((string) old('classroom_id', '')),
-                  get availableSubjects() {
-                      const classId = this.classroomClassMap[this.selectedClassroomId];
-                      if (!classId) return [];
-                      return this.subjectsByClass[String(classId)] || [];
-                  }
-              }"
+                  selectedClassroomId: @js((string) old('classroom_id', ''))
+              })"
               class="space-y-5 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
             @csrf
             <input type="hidden" name="academic_year_id" value="{{ $selectedYearId }}">
@@ -98,7 +93,7 @@
                             <input type="checkbox" name="academic_subject_ids[]" :value="item.id"
                                    class="mt-0.5 size-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
                             <span class="text-sm">
-                                <span class="font-medium text-slate-900 dark:text-white" x-text="`[${item.code}] ${item.name}`"></span>
+                                <span class="font-medium text-slate-900 dark:text-white" x-text="itemLabel(item)"></span>
                                 <span class="block text-xs text-slate-500 dark:text-slate-400" x-text="item.group"></span>
                             </span>
                         </label>

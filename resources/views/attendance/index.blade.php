@@ -1,26 +1,6 @@
 <x-app-layout :title="__('Daily Attendance')">
     <div class="space-y-6"
-         x-data="{
-             correctionModalOpen: false,
-             correctionUrl: '',
-             correctionStudent: '',
-             correctionStatus: 'present',
-             correctionRemark: '',
-             correctionReason: '',
-             openCorrection(url, studentLabel, currentStatus, currentRemark) {
-                 this.correctionUrl = url;
-                 this.correctionStudent = studentLabel;
-                 this.correctionStatus = currentStatus;
-                 this.correctionRemark = currentRemark || '';
-                 this.correctionReason = '';
-                 this.correctionModalOpen = true;
-             },
-             markAllUnrecordedPresent() {
-                 document.querySelectorAll('input[data-unrecorded-present]').forEach(el => {
-                     el.checked = true;
-                 });
-             }
-         }">
+         x-data="attendanceIndex">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ __('Daily Attendance') }}</h1>

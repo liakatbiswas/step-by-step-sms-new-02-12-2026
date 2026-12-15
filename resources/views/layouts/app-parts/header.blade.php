@@ -52,7 +52,7 @@
         </button>
 
         <!-- Profile menu -->
-        <div class="relative" @click.outside="if (openMenu === 'profile') openMenu = null">
+        <div class="relative" @click.outside="closeProfileMenu()">
             <button id="profile-btn" type="button"
                 class="flex items-center gap-2 rounded-lg p-1.5 transition hover:bg-slate-100 dark:hover:bg-slate-800"
                 aria-label="{{ __('Open profile menu') }}" aria-haspopup="true" aria-controls="profile-menu"

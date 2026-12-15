@@ -96,14 +96,11 @@
                 <form
                     method="POST"
                     action="{{ route('admin.students.transfer.store', $student) }}"
-                    x-data="{
+                    x-data="studentTransferForm({
                         destId: @js(old('to_classroom_id', $transferDestinations->first()?->id)),
                         meta: @js($destMeta),
-                        overrideCapacity: @js((bool) old('override_capacity', false)),
-                        get selectedMeta() {
-                            return this.meta[this.destId] || { used: 0, capacity: 0, full: false };
-                        }
-                    }"
+                        overrideCapacity: @js((bool) old('override_capacity', false))
+                    })"
                     class="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
                 >
                     @csrf

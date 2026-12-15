@@ -1,7 +1,12 @@
 import './bootstrap';
-import Alpine from 'alpinejs';
+import Alpine from '@alpinejs/csp';
+import registerAlpineComponents from './alpine-components';
 
 window.Alpine = Alpine;
+
+// Components with real JS logic live in the bundle so the CSP build never has
+// to evaluate statements/arrow functions from HTML attributes.
+registerAlpineComponents(Alpine);
 
 /* ---------- Shared: theme (dashboard + frontend একই key) ---------- */
 var THEME_KEY = 'theme';
@@ -51,6 +56,9 @@ document.addEventListener('alpine:init', function () {
 
       toggleMenu: function (name) {
         this.openMenu = this.openMenu === name ? null : name;
+      },
+      closeProfileMenu: function () {
+        if (this.openMenu === 'profile') this.openMenu = null;
       },
       toggleSubmenu: function (name) {
         if (this.sidebarCollapsed) return;

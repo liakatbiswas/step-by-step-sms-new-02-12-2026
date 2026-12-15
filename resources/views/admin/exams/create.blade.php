@@ -6,7 +6,7 @@
     @endphp
 
     <div class="mx-auto max-w-3xl space-y-6"
-         x-data="{
+         x-data="examCreate({
              yearMap: @js($yearNumberMap),
              templates: @js($typeTemplates),
              existingSingle: @js($existingSingleExams),
@@ -15,57 +15,8 @@
              examType: @js((string) old('exam_type', \App\Enums\ExamType::HalfYearly->value)),
              examNameEn: @js((string) old('exam_name', '')),
              examNameBn: @js((string) old('exam_name_bn', '')),
-             selectedClasses: @js($initialClassIds),
-             toBnDigits(str) {
-                 const map = { '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯' };
-                 return String(str).replace(/[0-9]/g, d => map[d]);
-             },
-             isClassTenOnly() {
-                 return Boolean(this.templates[this.examType]?.class_ten_only);
-             },
-             isAlreadyCreated(classId) {
-                 const byYear = this.existingSingle[this.yearId];
-                 if (!byYear || !byYear[this.examType]) return false;
-                 return byYear[this.examType].includes(Number(classId));
-             },
-             isClassDisabled(cls) {
-                 if (this.isClassTenOnly() && cls.numeric_value !== 10) return true;
-                 return this.isAlreadyCreated(cls.id);
-             },
-             applyAutoFill(forceNames = true) {
-                 const year = this.yearMap[this.yearId] || '';
-                 const tpl = this.templates[this.examType];
-                 if (tpl && forceNames) {
-                     this.examNameEn = tpl.en.replace('{year}', year);
-                     this.examNameBn = tpl.bn.replace('{year_bn}', this.toBnDigits(year));
-                 }
-
-                 if (this.isClassTenOnly()) {
-                     const classTen = this.classes.find(c => c.numeric_value === 10);
-                     this.selectedClasses = (classTen && !this.isAlreadyCreated(classTen.id)) ? [classTen.id] : [];
-                 } else {
-                     this.selectedClasses = this.selectedClasses.filter(id => {
-                         const cls = this.classes.find(c => c.id === Number(id));
-                         return cls && !this.isClassDisabled(cls);
-                     });
-                 }
-             },
-             selectAllEligible() {
-                 this.selectedClasses = this.classes
-                     .filter(c => !this.isClassDisabled(c))
-                     .map(c => c.id);
-             },
-             clearAllClasses() {
-                 this.selectedClasses = [];
-             },
-             init() {
-                 if (!this.examNameEn) {
-                     this.applyAutoFill(true);
-                 } else {
-                     this.applyAutoFill(false);
-                 }
-             }
-         }">
+             selectedClasses: @js($initialClassIds)
+         })">
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ __('Create Exam') }}</h1>
