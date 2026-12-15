@@ -23,8 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Trust reverse proxies declared in TRUSTED_PROXIES so client IPs and
         // HTTPS detection stay correct behind a load balancer / CDN.
+        // Proxy IPs are intentionally not set here: config is not loaded when
+        // the kernel is resolved. Laravel's TrustProxies middleware reads
+        // config('trustedproxy.proxies') at request time instead, which also
+        // survives `php artisan config:cache`.
         $middleware->trustProxies(
-            at: trusted_proxy_addresses(),
             headers: Request::HEADER_X_FORWARDED_FOR
                 | Request::HEADER_X_FORWARDED_HOST
                 | Request::HEADER_X_FORWARDED_PORT

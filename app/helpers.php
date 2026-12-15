@@ -5,15 +5,16 @@ use Illuminate\Support\Facades\URL;
 if (! function_exists('trusted_proxy_addresses')) {
     /**
      * Proxy IPs/CIDRs declared via TRUSTED_PROXIES (comma-separated).
-     * Keeping this in one place makes the bootstrap configuration testable.
+     * Read from config so the value survives `php artisan config:cache`;
+     * env() must only be called from configuration files.
      *
      * @return list<string>
      */
     function trusted_proxy_addresses(): array
     {
-        $raw = (string) env('TRUSTED_PROXIES', '');
+        $addresses = config('trustedproxy.proxies', []);
 
-        return array_values(array_filter(array_map('trim', explode(',', $raw))));
+        return array_values(array_filter(is_array($addresses) ? $addresses : []));
     }
 }
 
