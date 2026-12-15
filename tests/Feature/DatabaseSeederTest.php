@@ -9,7 +9,9 @@ use App\Models\Subject;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\NoticeSeeder;
+use Database\Seeders\RolesAndSuperAdminSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use RuntimeException;
 use Tests\TestCase;
 
 class DatabaseSeederTest extends TestCase
@@ -71,20 +73,29 @@ class DatabaseSeederTest extends TestCase
         $this->assertSame(0, Notice::count());
     }
 
-    public function test_missing_credentials_generate_a_temporary_super_admin(): void
+    public function test_missing_credentials_are_rejected_in_every_environment(): void
     {
         config([
             'permissions.super_admin.email' => null,
             'permissions.super_admin.password' => null,
         ]);
 
+        $this->expectException(RuntimeException::class);
+
         $this->seed(DatabaseSeeder::class);
+    }
 
-        $admin = User::whereEmail('super-admin@example.test')->firstOrFail();
+    public function test_missing_credentials_are_rejected_in_production(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+        config([
+            'permissions.super_admin.email' => null,
+            'permissions.super_admin.password' => null,
+        ]);
 
-        $this->assertTrue($admin->hasRole('super-admin'));
-        $this->assertTrue((bool) $admin->must_change_password);
-        $this->assertSame(1, User::count());
+        $this->expectException(RuntimeException::class);
+
+        (new RolesAndSuperAdminSeeder)->run();
     }
 
     public function test_demo_data_requires_the_opt_in_flag(): void

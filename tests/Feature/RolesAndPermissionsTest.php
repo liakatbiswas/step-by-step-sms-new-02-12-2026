@@ -168,20 +168,23 @@ class RolesAndPermissionsTest extends TestCase
         }
     }
 
-    public function test_seeder_enforces_the_configured_password_when_elevating_an_existing_account(): void
+    public function test_seeder_refuses_to_elevate_an_existing_account(): void
     {
         $existing = User::factory()->create([
             'email' => 'super@example.test',
             'password' => 'weak-password',
         ]);
 
-        $this->seed(RolesAndSuperAdminSeeder::class);
+        $this->expectException(RuntimeException::class);
 
-        $existing->refresh();
+        try {
+            (new RolesAndSuperAdminSeeder)->run();
+        } finally {
+            $existing->refresh();
 
-        $this->assertTrue($existing->hasRole('super-admin'));
-        $this->assertTrue(Hash::check('SuperSecret123!', $existing->password));
-        $this->assertTrue((bool) $existing->must_change_password);
+            $this->assertFalse($existing->hasRole('super-admin'));
+            $this->assertTrue(Hash::check('weak-password', $existing->password));
+        }
     }
 
     public function test_seeder_removes_stale_role_permission_grants(): void

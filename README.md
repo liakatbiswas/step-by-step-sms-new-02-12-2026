@@ -61,13 +61,17 @@ existing files out of public storage. New uploads are stored privately.
 
 ## Seed accounts
 
-`migrate:fresh --seed` always creates a Super Admin. Set `SUPER_ADMIN_EMAIL`
-and a strong `SUPER_ADMIN_PASSWORD` in `.env` to choose the credentials
-yourself (weak or placeholder values are rejected). If they are not set, the
-seeder generates a random temporary password, prints it once to the console
-and the log, and requires a password change at first login — no default
-credential is ever shipped. After login, add a mobile number and run
-`php artisan sms:verify-super-admin` once.
+`migrate:fresh --seed` requires `SUPER_ADMIN_EMAIL` and a strong
+`SUPER_ADMIN_PASSWORD` in `.env` in **every** environment (weak or placeholder
+values are rejected). Missing values make seeding fail — no password is ever
+generated, printed, or logged. For local development, run
+`php artisan sms:bootstrap-super-admin` once: it generates a strong password
+and writes the `SUPER_ADMIN_*` values into the gitignored `.env` without
+displaying the secret (use `--force` to replace existing values). Supply
+production credentials through your secret manager instead. Re-running seeding
+never resets an existing Super Admin password, and an account with that email
+that is not a Super Admin is refused rather than elevated. After login, add a
+mobile number and run `php artisan sms:verify-super-admin` once.
 
 Demo accounts are not seeded by default; set `SEED_DEMO_DATA=true` in `.env`
 before seeding in a local environment.

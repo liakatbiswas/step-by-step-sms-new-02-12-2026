@@ -47,6 +47,21 @@ jobs:
       - name: Run test suite
         run: php artisan test --compact
 
+      - name: Verify Super Admin seeding contract
+        run: |
+          trap 'rm -f database/smoke.sqlite' EXIT
+          touch database/smoke.sqlite
+          export DB_CONNECTION=sqlite
+          export DB_DATABASE="$(pwd)/database/smoke.sqlite"
+          php artisan migrate --force --no-interaction
+          SUPER_ADMIN_EMAIL="ci-admin@example.test" SUPER_ADMIN_PASSWORD="CiSecret123!" \
+            php artisan db:seed --force --no-interaction
+          if APP_ENV=production SUPER_ADMIN_EMAIL= SUPER_ADMIN_PASSWORD= \
+            php artisan db:seed --force --no-interaction; then
+            echo "Expected seeding to fail without Super Admin credentials" >&2
+            exit 1
+          fi
+
       - name: Check code style
         run: vendor/bin/pint --test
 
