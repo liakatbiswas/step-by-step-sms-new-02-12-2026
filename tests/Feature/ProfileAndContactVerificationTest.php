@@ -79,6 +79,46 @@ class ProfileAndContactVerificationTest extends TestCase
         $this->actingAs($admin)->get('/dashboard')->assertOk();
     }
 
+    public function test_cli_can_set_and_verify_super_admin_mobile_number_in_one_step(): void
+    {
+        $admin = $this->seededSuperAdmin();
+
+        $this->artisan('sms:verify-super-admin 01722222222')->assertSuccessful();
+
+        $admin->refresh();
+        $this->assertSame('01722222222', $admin->phone);
+        $this->assertSame('01722222222', $admin->verified_phone);
+        $this->assertNotNull($admin->phone_verified_at);
+        $this->assertTrue($admin->profileIsReady());
+    }
+
+    public function test_cli_refuses_to_change_super_admin_mobile_number_in_production_without_force(): void
+    {
+        $admin = $this->seededSuperAdmin();
+        $this->app->detectEnvironment(fn () => 'production');
+
+        $this->artisan('sms:verify-super-admin 01733333333')
+            ->assertFailed()
+            ->expectsOutputToContain('--force');
+
+        $admin->refresh();
+        $this->assertNull($admin->phone);
+        $this->assertNull($admin->phone_verified_at);
+    }
+
+    public function test_force_allows_changing_super_admin_mobile_number_in_production(): void
+    {
+        $admin = $this->seededSuperAdmin();
+        $this->app->detectEnvironment(fn () => 'production');
+
+        $this->artisan('sms:verify-super-admin 01733333333 --force')->assertSuccessful();
+
+        $admin->refresh();
+        $this->assertSame('01733333333', $admin->phone);
+        $this->assertSame('01733333333', $admin->verified_phone);
+        $this->assertNotNull($admin->phone_verified_at);
+    }
+
     public function test_authorized_admin_can_manually_verify_another_users_contacts(): void
     {
         $admin = $this->verifiedSuperAdmin();

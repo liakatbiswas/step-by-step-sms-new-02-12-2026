@@ -70,8 +70,20 @@ and writes the `SUPER_ADMIN_*` values into the gitignored `.env` without
 displaying the secret (use `--force` to replace existing values). Supply
 production credentials through your secret manager instead. Re-running seeding
 never resets an existing Super Admin password, and an account with that email
-that is not a Super Admin is refused rather than elevated. After login, add a
-mobile number and run `php artisan sms:verify-super-admin` once.
+that is not a Super Admin is refused rather than elevated. After login, either add a
+mobile number in My Profile and run `php artisan sms:verify-super-admin` once,
+or do both in one step from the CLI:
+
+```bash
+php artisan sms:verify-super-admin 01712345678
+```
+
+(The mobile number is optional as a positional argument; pass an email first
+to target a specific Super Admin, e.g. `sms:verify-super-admin admin@example.test 01712345678`.)
+In production the command refuses to **change** an existing mobile number
+without `--force`, because `verified_phone` is also a login identifier; use the
+admin contact-verification screen there instead. Verification-only runs (no
+mobile argument) still work unchanged.
 
 Demo accounts are not seeded by default; set `SEED_DEMO_DATA=true` in `.env`
 before seeding in a local environment.
